@@ -1,14 +1,21 @@
-Notebook eksplorasi untuk CSV sandbox yang sudah dibersihkan: `Modelling_Pertumbuhan_Lele_Sandbox.ipynb` (audit, EDA, pasangan fitur tanpa kebocoran waktu, baseline persistence, dan perbandingan Ridge dengan validasi per siklus).
+# Modelling
 
-# Modelling pertumbuhan lele v5
+Folder ini menyimpan data, notebook, hasil eksperimen, referensi, dan bahan laporan. Nama folder berawalan angka agar urut sesuai alur kerja.
 
-Notebook: `Modelling_Pertumbuhan_Lele_v5.ipynb`
+## Peta folder
 
-Input: dua CSV raw v5 di folder `data/`. Dataset tetap raw; seluruh fitur ringkasan dibuat saat modelling.
+- `00_Referensi/` — panduan proyek dan bahan rujukan.
+- `01_Data/mentah/` — dataset v5 raw pembanding.
+- `01_Data/bersih/` — dataset sandbox yang sudah dibersihkan dan dipakai pada eksperimen pertumbuhan.
+- `02_Notebook/Pertumbuhan/` — notebook eksplorasi/pemodelan pertumbuhan sandbox dan v5.
+- `03_Hasil/Pertumbuhan/` — tabel evaluasi, prediksi, model tersimpan, metadata, dan koefisien.
+- `04_Laporan/Bab_3_Data_Analitik/` — laporan Bab 3 serta gambar EDA yang dipakai di dalamnya.
 
-Model memprediksi bobot rata-rata pada sampling pertumbuhan berikutnya menggunakan Ridge Regression; fitur hanya memakai interval yang sudah selesai sebelum sampling prediksi dan membandingkannya dengan baseline persistence. Evaluasi menahan siklus secara utuh. Untuk dijalankan, gunakan Python dengan `numpy` dan `pandas` tersedia.
+## Alur kerja
 
-Panduan pemetaan input dari API sandbox ke skema v5, gap field lapangan, dan referensi paper ada di folder `API/`.
+1. Data sumber berada di `01_Data/` dan file README-nya menjelaskan isi serta pembedaan raw/bersih.
+2. Notebook pertumbuhan ada di `02_Notebook/Pertumbuhan/`. Notebook sandbox membaca data bersih; notebook v5 membaca data raw v5.
+3. Saat notebook dijalankan, hasil eksperimen pertumbuhan tersimpan di `03_Hasil/Pertumbuhan/`.
+4. Ringkasan audit/EDA dan laporan berada di `04_Laporan/Bab_3_Data_Analitik/`.
 
-Batasan: input v5 sepenuhnya sintetis. Hasil tidak layak disebut akurasi lapangan. Prediksi satu interval ke depan belum otomatis menjadi ETA panen; ETA di halaman sebaiknya disebut sementara sampai divalidasi dengan pengamatan kolam nyata dan pengujian multi-langkah. Landasan sumber harga, data produsen bulanan Sulawesi Selatan, dan rancangan model harga tersedia di folder `Harga/`. Data tersebut belum mendukung prediksi harian untuk rekomendasi 1–7 hari.
-
+Data sandbox berasal dari simulasi dan hasilnya belum merupakan validasi lapangan. Dataset v5 raw adalah pembanding sintetis.

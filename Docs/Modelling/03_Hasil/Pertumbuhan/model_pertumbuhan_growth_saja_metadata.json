@@ -1,0 +1,27 @@
+{
+  "model": "LinearRegression (tanpa regularisasi)",
+  "alpha": null,
+  "target": "target_bobot_berikutnya_g",
+  "target_definition": "bobot rata-rata pada sampling berikutnya dalam siklus yang sama",
+  "features": [
+    "bobot_rata_rata_sampel_g",
+    "umur_hari",
+    "hari_ke_sampling_sebelumnya",
+    "pakan_interval_g",
+    "jumlah_ikan_mati_interval_ekor"
+  ],
+  "feature_note": "hari_ke_sampling_sebelumnya untuk sampling pertama diisi umur_hari - 1",
+  "training_rows": 318,
+  "training_cycles": 32,
+  "ponds": [
+    "K04",
+    "K05"
+  ],
+  "prediction_horizon_days_min": 7.0,
+  "prediction_horizon_days_max": 15.0,
+  "nested_outer_cv_mae_g": 2.3112761408945333,
+  "nested_outer_cv_rmse_g": 3.693096595967977,
+  "nested_outer_cv_r2": 0.98934541000188,
+  "data_scope": "sandbox; bukan validasi lapangan",
+  "scikit_learn_version": "1.6.1"
+}
