@@ -1,0 +1,7 @@
+name: modelling-harga-lele
+version: 1
+kind: documentation-and-source-data
+contents:
+  - README.md
+  - harga_produsen_lele_sulsel_2019_2022.csv
+status: monthly-baseline-only
