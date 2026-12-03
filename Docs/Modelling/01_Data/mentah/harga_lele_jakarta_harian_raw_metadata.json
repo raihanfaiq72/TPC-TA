@@ -1,0 +1,18 @@
+{
+  "komoditas": "Ikan Lele",
+  "commodity_id": 30,
+  "wilayah": "DKI Jakarta",
+  "level_harga": "eceran pasar",
+  "satuan": "Rp/kg",
+  "sumber": "Info Pangan Jakarta (Pemprov DKI Jakarta)",
+  "endpoint": "https://infopangan.jakarta.go.id/api2/v1/public/master-data/commodity/transaction/daily",
+  "rentang_diminta": [
+    "2024-01-01",
+    "2026-12-03"
+  ],
+  "jumlah_baris": 1065,
+  "tanggal_pertama": "2024-01-01",
+  "tanggal_terakhir": "2026-12-03",
+  "tanggal_ambil": "2026-12-03T22:23:24",
+  "catatan": "Harga eceran pasar tingkat provinsi DKI Jakarta. Bukan harga yang diterima pembudidaya dan bukan harga Banten."
+}

@@ -1,0 +1,395 @@
+{
+  "komoditas": "Ikan Lele",
+  "satuan": "Rp/kg",
+  "level_harga": "eceran pasar",
+  "wilayah_acuan": "DKI Jakarta",
+  "sumber": "Info Pangan Jakarta (Pemprov DKI Jakarta)",
+  "harga_terakhir": {
+    "tanggal": "2026-12-03",
+    "harga_rp": 31458
+  },
+  "model": {
+    "nama": "Rata-rata 30 hari",
+    "mape_persen": {
+      "1": 1.35,
+      "7": 1.31,
+      "14": 1.39,
+      "30": 1.7,
+      "45": 1.58
+    },
+    "catatan": "Model level sederhana dipilih karena musiman dan autokorelasi harga lemah."
+  },
+  "prakiraan": [
+    {
+      "tanggal": "2026-12-04",
+      "horizon_hari": 1,
+      "harga_rp": 31015,
+      "batas_bawah_rp": 30190,
+      "batas_atas_rp": 31857,
+      "perubahan_relatif": -0.01408
+    },
+    {
+      "tanggal": "2026-12-05",
+      "horizon_hari": 2,
+      "harga_rp": 31015,
+      "batas_bawah_rp": 30151,
+      "batas_atas_rp": 31932,
+      "perubahan_relatif": -0.01408
+    },
+    {
+      "tanggal": "2026-12-06",
+      "horizon_hari": 3,
+      "harga_rp": 31015,
+      "batas_bawah_rp": 30106,
+      "batas_atas_rp": 31949,
+      "perubahan_relatif": -0.01408
+    },
+    {
+      "tanggal": "2026-12-07",
+      "horizon_hari": 4,
+      "harga_rp": 31015,
+      "batas_bawah_rp": 30055,
+      "batas_atas_rp": 31985,
+      "perubahan_relatif": -0.01408
+    },
+    {
+      "tanggal": "2026-12-08",
+      "horizon_hari": 5,
+      "harga_rp": 31015,
+      "batas_bawah_rp": 30106,
+      "batas_atas_rp": 31982,
+      "perubahan_relatif": -0.01408
+    },
+    {
+      "tanggal": "2026-12-09",
+      "horizon_hari": 6,
+      "harga_rp": 31015,
+      "batas_bawah_rp": 30088,
+      "batas_atas_rp": 31962,
+      "perubahan_relatif": -0.01408
+    },
+    {
+      "tanggal": "2026-12-10",
+      "horizon_hari": 7,
+      "harga_rp": 31015,
+      "batas_bawah_rp": 30131,
+      "batas_atas_rp": 31980,
+      "perubahan_relatif": -0.01408
+    },
+    {
+      "tanggal": "2026-12-11",
+      "horizon_hari": 8,
+      "harga_rp": 31015,
+      "batas_bawah_rp": 30111,
+      "batas_atas_rp": 32046,
+      "perubahan_relatif": -0.01408
+    },
+    {
+      "tanggal": "2026-12-12",
+      "horizon_hari": 9,
+      "harga_rp": 31015,
+      "batas_bawah_rp": 30081,
+      "batas_atas_rp": 32074,
+      "perubahan_relatif": -0.01408
+    },
+    {
+      "tanggal": "2026-12-13",
+      "horizon_hari": 10,
+      "harga_rp": 31015,
+      "batas_bawah_rp": 29969,
+      "batas_atas_rp": 32092,
+      "perubahan_relatif": -0.01408
+    },
+    {
+      "tanggal": "2026-12-14",
+      "horizon_hari": 11,
+      "harga_rp": 31015,
+      "batas_bawah_rp": 30024,
+      "batas_atas_rp": 32112,
+      "perubahan_relatif": -0.01408
+    },
+    {
+      "tanggal": "2026-12-15",
+      "horizon_hari": 12,
+      "harga_rp": 31015,
+      "batas_bawah_rp": 30071,
+      "batas_atas_rp": 32111,
+      "perubahan_relatif": -0.01408
+    },
+    {
+      "tanggal": "2026-12-16",
+      "horizon_hari": 13,
+      "harga_rp": 31015,
+      "batas_bawah_rp": 30113,
+      "batas_atas_rp": 32052,
+      "perubahan_relatif": -0.01408
+    },
+    {
+      "tanggal": "2026-12-17",
+      "horizon_hari": 14,
+      "harga_rp": 31015,
+      "batas_bawah_rp": 30064,
+      "batas_atas_rp": 32053,
+      "perubahan_relatif": -0.01408
+    },
+    {
+      "tanggal": "2026-12-18",
+      "horizon_hari": 15,
+      "harga_rp": 31015,
+      "batas_bawah_rp": 30071,
+      "batas_atas_rp": 32177,
+      "perubahan_relatif": -0.01408
+    },
+    {
+      "tanggal": "2026-12-19",
+      "horizon_hari": 16,
+      "harga_rp": 31015,
+      "batas_bawah_rp": 30024,
+      "batas_atas_rp": 32135,
+      "perubahan_relatif": -0.01408
+    },
+    {
+      "tanggal": "2026-12-20",
+      "horizon_hari": 17,
+      "harga_rp": 31015,
+      "batas_bawah_rp": 30047,
+      "batas_atas_rp": 32117,
+      "perubahan_relatif": -0.01408
+    },
+    {
+      "tanggal": "2026-12-21",
+      "horizon_hari": 18,
+      "harga_rp": 31015,
+      "batas_bawah_rp": 30108,
+      "batas_atas_rp": 32169,
+      "perubahan_relatif": -0.01408
+    },
+    {
+      "tanggal": "2026-12-22",
+      "horizon_hari": 19,
+      "harga_rp": 31015,
+      "batas_bawah_rp": 30085,
+      "batas_atas_rp": 32124,
+      "perubahan_relatif": -0.01408
+    },
+    {
+      "tanggal": "2026-12-23",
+      "horizon_hari": 20,
+      "harga_rp": 31015,
+      "batas_bawah_rp": 30090,
+      "batas_atas_rp": 32112,
+      "perubahan_relatif": -0.01408
+    },
+    {
+      "tanggal": "2026-12-24",
+      "horizon_hari": 21,
+      "harga_rp": 31015,
+      "batas_bawah_rp": 30109,
+      "batas_atas_rp": 32065,
+      "perubahan_relatif": -0.01408
+    },
+    {
+      "tanggal": "2026-12-25",
+      "horizon_hari": 22,
+      "harga_rp": 31015,
+      "batas_bawah_rp": 30086,
+      "batas_atas_rp": 32136,
+      "perubahan_relatif": -0.01408
+    },
+    {
+      "tanggal": "2026-12-26",
+      "horizon_hari": 23,
+      "harga_rp": 31015,
+      "batas_bawah_rp": 30117,
+      "batas_atas_rp": 32154,
+      "perubahan_relatif": -0.01408
+    },
+    {
+      "tanggal": "2026-12-27",
+      "horizon_hari": 24,
+      "harga_rp": 31015,
+      "batas_bawah_rp": 30114,
+      "batas_atas_rp": 32217,
+      "perubahan_relatif": -0.01408
+    },
+    {
+      "tanggal": "2026-12-28",
+      "horizon_hari": 25,
+      "harga_rp": 31015,
+      "batas_bawah_rp": 30039,
+      "batas_atas_rp": 32136,
+      "perubahan_relatif": -0.01408
+    },
+    {
+      "tanggal": "2026-12-29",
+      "horizon_hari": 26,
+      "harga_rp": 31015,
+      "batas_bawah_rp": 30072,
+      "batas_atas_rp": 32155,
+      "perubahan_relatif": -0.01408
+    },
+    {
+      "tanggal": "2026-12-30",
+      "horizon_hari": 27,
+      "harga_rp": 31015,
+      "batas_bawah_rp": 30091,
+      "batas_atas_rp": 32216,
+      "perubahan_relatif": -0.01408
+    },
+    {
+      "tanggal": "2026-12-31",
+      "horizon_hari": 28,
+      "harga_rp": 31015,
+      "batas_bawah_rp": 30060,
+      "batas_atas_rp": 32185,
+      "perubahan_relatif": -0.01408
+    },
+    {
+      "tanggal": "2027-01-01",
+      "horizon_hari": 29,
+      "harga_rp": 31015,
+      "batas_bawah_rp": 30071,
+      "batas_atas_rp": 32141,
+      "perubahan_relatif": -0.01408
+    },
+    {
+      "tanggal": "2027-01-02",
+      "horizon_hari": 30,
+      "harga_rp": 31015,
+      "batas_bawah_rp": 30039,
+      "batas_atas_rp": 32142,
+      "perubahan_relatif": -0.01408
+    },
+    {
+      "tanggal": "2027-01-03",
+      "horizon_hari": 31,
+      "harga_rp": 31015,
+      "batas_bawah_rp": 30076,
+      "batas_atas_rp": 32147,
+      "perubahan_relatif": -0.01408
+    },
+    {
+      "tanggal": "2027-01-04",
+      "horizon_hari": 32,
+      "harga_rp": 31015,
+      "batas_bawah_rp": 30080,
+      "batas_atas_rp": 32127,
+      "perubahan_relatif": -0.01408
+    },
+    {
+      "tanggal": "2027-01-05",
+      "horizon_hari": 33,
+      "harga_rp": 31015,
+      "batas_bawah_rp": 30112,
+      "batas_atas_rp": 32221,
+      "perubahan_relatif": -0.01408
+    },
+    {
+      "tanggal": "2027-01-06",
+      "horizon_hari": 34,
+      "harga_rp": 31015,
+      "batas_bawah_rp": 30149,
+      "batas_atas_rp": 32258,
+      "perubahan_relatif": -0.01408
+    },
+    {
+      "tanggal": "2027-01-07",
+      "horizon_hari": 35,
+      "harga_rp": 31015,
+      "batas_bawah_rp": 30125,
+      "batas_atas_rp": 32225,
+      "perubahan_relatif": -0.01408
+    },
+    {
+      "tanggal": "2027-01-08",
+      "horizon_hari": 36,
+      "harga_rp": 31015,
+      "batas_bawah_rp": 30145,
+      "batas_atas_rp": 32224,
+      "perubahan_relatif": -0.01408
+    },
+    {
+      "tanggal": "2027-01-09",
+      "horizon_hari": 37,
+      "harga_rp": 31015,
+      "batas_bawah_rp": 30079,
+      "batas_atas_rp": 32297,
+      "perubahan_relatif": -0.01408
+    },
+    {
+      "tanggal": "2027-01-10",
+      "horizon_hari": 38,
+      "harga_rp": 31015,
+      "batas_bawah_rp": 30078,
+      "batas_atas_rp": 32287,
+      "perubahan_relatif": -0.01408
+    },
+    {
+      "tanggal": "2027-01-11",
+      "horizon_hari": 39,
+      "harga_rp": 31015,
+      "batas_bawah_rp": 30138,
+      "batas_atas_rp": 32309,
+      "perubahan_relatif": -0.01408
+    },
+    {
+      "tanggal": "2027-01-12",
+      "horizon_hari": 40,
+      "harga_rp": 31015,
+      "batas_bawah_rp": 30109,
+      "batas_atas_rp": 32314,
+      "perubahan_relatif": -0.01408
+    },
+    {
+      "tanggal": "2027-01-13",
+      "horizon_hari": 41,
+      "harga_rp": 31015,
+      "batas_bawah_rp": 30069,
+      "batas_atas_rp": 32285,
+      "perubahan_relatif": -0.01408
+    },
+    {
+      "tanggal": "2027-01-14",
+      "horizon_hari": 42,
+      "harga_rp": 31015,
+      "batas_bawah_rp": 30114,
+      "batas_atas_rp": 32271,
+      "perubahan_relatif": -0.01408
+    },
+    {
+      "tanggal": "2027-01-15",
+      "horizon_hari": 43,
+      "harga_rp": 31015,
+      "batas_bawah_rp": 30094,
+      "batas_atas_rp": 32268,
+      "perubahan_relatif": -0.01408
+    },
+    {
+      "tanggal": "2027-01-16",
+      "horizon_hari": 44,
+      "harga_rp": 31015,
+      "batas_bawah_rp": 30038,
+      "batas_atas_rp": 32260,
+      "perubahan_relatif": -0.01408
+    },
+    {
+      "tanggal": "2027-01-17",
+      "horizon_hari": 45,
+      "harga_rp": 31015,
+      "batas_bawah_rp": 30033,
+      "batas_atas_rp": 32249,
+      "perubahan_relatif": -0.01408
+    }
+  ],
+  "ambang_keputusan": {
+    "definisi": "harga break-even = (nilai panen sekarang + biaya pakan menunggu) / bobot tunggu",
+    "margin_break_even_persen": {
+      "median": 17.4,
+      "p10": 5.2,
+      "p90": 33.4
+    },
+    "aturan": "panen sekarang bila prakiraan harga < harga break-even"
+  },
+  "cara_pakai": "Gunakan perubahan_relatif terhadap harga lokal terakhir, bukan harga absolut, karena seri acuan berasal dari DKI Jakarta.",
+  "batas": "Prototipe pada data sandbox; bukan validasi lapangan."
+}

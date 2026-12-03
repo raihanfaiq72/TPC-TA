@@ -1,0 +1,31 @@
+model,horizon,MAE_rp,MAPE_persen
+Drift 30 hari,1,418.22,1.43
+Drift 30 hari,7,545.33,1.83
+Drift 30 hari,14,692.86,2.32
+Drift 30 hari,30,1026.58,3.44
+Drift 30 hari,45,1213.94,4.06
+Naive (harga terakhir),1,409.08,1.39
+Naive (harga terakhir),7,489.82,1.64
+Naive (harga terakhir),14,529.71,1.77
+Naive (harga terakhir),30,613.79,2.06
+Naive (harga terakhir),45,582.34,1.95
+Rata-rata 30 hari,1,398.22,1.35
+Rata-rata 30 hari,7,393.43,1.31
+Rata-rata 30 hari,14,417.74,1.39
+Rata-rata 30 hari,30,506.78,1.7
+Rata-rata 30 hari,45,474.61,1.58
+Rata-rata 7 hari,1,388.36,1.32
+Rata-rata 7 hari,7,401.36,1.35
+Rata-rata 7 hari,14,416.04,1.38
+Rata-rata 7 hari,30,495.35,1.66
+Rata-rata 7 hari,45,460.47,1.53
+Ridge kalender,1,995.06,3.29
+Ridge kalender,7,1118.93,3.68
+Ridge kalender,14,1176.78,3.87
+Ridge kalender,30,1293.25,4.26
+Ridge kalender,45,1350.9,4.44
+Seasonal naive (7 hari),1,543.53,1.84
+Seasonal naive (7 hari),7,563.66,1.89
+Seasonal naive (7 hari),14,566.81,1.88
+Seasonal naive (7 hari),30,675.38,2.26
+Seasonal naive (7 hari),45,570.67,1.9
