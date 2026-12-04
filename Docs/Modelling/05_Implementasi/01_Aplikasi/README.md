@@ -127,16 +127,109 @@ margin_%       = (1 − break_even / harga_sekarang) × 100
 | `target_bobot_g` | `siklus_kolams.target_bobot_g` |
 | `jumlah_ikan_ditebar` | `siklus_kolams.jumlah_tebar` |
 | `jumlah_ikan_mati_kumulatif` | `siklus_kolams.jumlah_mati` |
-| `jumlah_ikan_mati_interval_ekor` | `sampling_pertumbuhans.jumlah_mati` |
+| `jumlah_ikan_mati_interval_ekor` | `ikans` (status mati + `tanggal_mati`); fallback `sampling_pertumbuhans.jumlah_mati` |
 | `pakan_interval_g` | agregat `log_pakans` antara dua sampling |
 | `umur_hari` | selisih tanggal sampling dan `siklus_kolams.tanggal_mulai` |
 | `hari_ke_sampling_sebelumnya` | selisih tanggal dua sampling berurutan |
 | `harga_sekarang_rp` | tabel harga pasar, baris terakhir |
 | `harga_harian_terakhir` | 30 baris terakhir tabel harga pasar |
 
-Keluaran `estimasi_hari_ke_target`, `status`, dan `alasan` cocok langsung dengan kolom `rekomendasi_panens`. Kolom harga dan break-even belum ada di skema; menambahkannya keputusan tim backend.
+Keluaran `estimasi_hari_ke_target`, `status`, dan `alasan` cocok langsung dengan kolom `rekomendasi_panens`. Kolom harga dan break-even sudah ditambahkan lewat migration `2026_12_04_000000_add_harga_to_rekomendasi_panens_table`.
 
 **Catatan penting:** `pakan_interval_g` harus agregat pakan **sejak sampling sebelumnya**, bukan pakan harian. Ini koefisien terbesar (0,0156 per gram); salah satuan langsung merusak prediksi.
+
+## Dua kalender yang tidak boleh dicampur
+
+Ini hal yang paling mudah disalahpahami saat melihat aplikasi:
+
+| | Pertumbuhan | Harga |
+|---|---|---|
+| Sumber | **Sandbox sintetis** | **Data pasar nyata** |
+| Rentang | 2026-09 s.d. 2030 | 2024-01-01 s.d. 2026-12-03 |
+| Sifat | Kalender dipercepat, bukan tanggal nyata | Tanggal dan nilai sebenarnya |
+
+Karena siklus sandbox berjalan sampai 2030 sedangkan harga nyata berhenti Desember 2026, keduanya **tidak bisa dipasangkan begitu saja**. Aturan yang dipakai:
+
+1. **Tanggal pertumbuhan tidak pernah diubah.** Semua perhitungan umur, SGR, dan target memakai kalender sandbox apa adanya.
+2. **Harga memakai tanggal nyata terakhir** yang tersedia (2026-12-03), dan UI menyebutnya "harga pasar nyata s.d. 3 Des 2026".
+3. **Untuk tanggal target yang melewati data nyata**, angka harga ditandai `skenario_pola_musiman`: pola musiman 2024–2026 dikalikan level acuan. Bukan prakiraan, dan UI menyebutnya begitu.
+
+Endpoint mengirim bagian `penjelasan` agar antarmuka tidak perlu menebak:
+
+| Kunci | Isi |
+|---|---|
+| `waktu` | Tanggal evaluasi, penanda `kalender: sandbox`, dan catatan bahwa tanggal bukan tanggal nyata |
+| `harga` | Nilai, tanggal nyata, umur data dalam hari, status `historis`/`terkini`, sumber, level, wilayah, dan arti harga eceran |
+| `harga_target` | Status `prakiraan` atau `skenario`, batas rentang, dan penjelasan kenapa |
+| `break_even` | Rumus, angka yang disubstitusi, cara baca, dan asumsi harga pakan |
+| `keputusan` | Ringkasan satu kalimat dan arti tingkat kepastian |
+
+Contoh `break_even` yang dikirim:
+
+```json
+{
+  "nilai_rp": 28357.21,
+  "margin_persen": 9.86,
+  "rumus": "(nilai panen sekarang + biaya pakan menunggu) ÷ bobot saat target",
+  "contoh": {
+    "nilai_sekarang_rp": 403048.7,
+    "biaya_pakan_rp": 51233.74,
+    "biomass_target_kg": 16.02,
+    "hasil_rp": 28357.21
+  },
+  "cara_baca": "Kalau harga di tanggal target masih di atas Rp28.357/kg, menunggu lebih untung. ...",
+  "catatan": "Biaya pakan dihitung dari pakan yang benar-benar tercatat selama menunggu, dengan asumsi harga pakan Rp13.000/kg."
+}
+```
+
+Antarmuka menampilkan ini sebagai tiga kartu di atas status panen: **Dari mana angka ini**, **Cara membaca harga break-even**, dan **Arti harga yang dipakai**. Tujuannya agar pengguna baru paham tanpa perlu bertanya.
+
+## Endpoint dan antarmuka
+
+| Bagian | Berkas | Peran |
+|---|---|---|
+| Route | `routes/api.php` | `GET /api/kolam/{kolamId}/panen` |
+| Controller | `app/Http/Controllers/Api/PanenController.php` | Menjalankan model, menambah data tampilan, menyimpan hasil |
+| Service | `app/Services/PanenRecommendationService.php` | Menyusun fitur dari basis data |
+| Harga | `app/Services/HargaPasarService.php` | Membaca seri harga harian |
+| Tampilan | `resources/js/components/HarvestPlanMockup.svelte` | Kartu "Rencana panen", menerima prop `hasil` |
+| Halaman | `resources/js/pages/KolamDetail.svelte` | Memuat endpoint dan meneruskan hasil |
+
+Endpoint mengembalikan:
+
+```json
+{
+  "status": "ok",
+  "keputusan": "menunggu",
+  "kepastian": "skenario",
+  "hari_ke_target": 6.68,
+  "tanggal_target": "2027-02-19",
+  "harga_sekarang_rp": 31458,
+  "harga_target_rp": 30370.03,
+  "harga_break_even_rp": 28357.21,
+  "margin_break_even_persen": 9.86,
+  "nilai_sekarang_rp": 403048.7,
+  "nilai_target_bersih_rp": 435294.19,
+  "sumber_harga_target": "skenario_pola_musiman",
+  "riwayat_sampling": [{ "tanggal": "2026-12-05", "bobot_g": 2.57 }],
+  "prakiraan_bobot": [{ "tanggal": "2027-02-20", "bobot_g": 133.6, "jenis": "target" }],
+  "lingkungan": { "suhu": 27.989, "ph": 7.175, "do": 7.622, "amonia": 0.064 },
+  "harga_terakhir": { "tanggal": "2026-12-03", "harga_rp": 31458 },
+  "penjelasan": {
+    "waktu": { "kalender": "sandbox", "catatan": "Tanggal pertumbuhan mengikuti kalender sandbox, bukan tanggal nyata." },
+    "harga": { "status": "historis", "arti": "Harga eceran yang dibayar pembeli, bukan harga pembudidaya." },
+    "harga_target": { "status": "skenario", "arti": "Bukan prakiraan; memakai pola musiman 2024–2026." },
+    "break_even": {
+      "rumus": "(nilai panen sekarang + biaya pakan menunggu) ÷ bobot saat target",
+      "contoh": { "nilai_sekarang_rp": 403048.7, "biaya_pakan_rp": 51233.74, "biomass_target_kg": 16.02, "hasil_rp": 28357.21 },
+      "cara_baca": "Kalau harga di tanggal target masih di atas Rp28.357/kg, menunggu lebih untung."
+    },
+    "keputusan": { "ringkas": "Menunggu ke target masih menguntungkan.", "arti_kepastian": "Belum ada harga nyata untuk tanggal target." }
+  }
+}
+```
+
+Bila belum ada sampling, hasilnya `{"status": "tidak_tersedia", "alasan": "..."}` dan komponen menampilkan data contoh dengan label "Data contoh".
 
 ## Batas klaim
 

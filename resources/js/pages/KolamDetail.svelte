@@ -153,6 +153,83 @@
         alasan: string;
         estimasi_hari_ke_target?: number | null;
     };
+    type HasilPanen = {
+        status: string;
+        keputusan: string;
+        kepastian: string;
+        alasan: string;
+        tanggal_sampling: string;
+        umur_hari: number;
+        bobot_sekarang_g: number;
+        bobot_target_g: number;
+        bobot_berikutnya_g: number;
+        sgr_harian: number | null;
+        hari_ke_target: number;
+        tanggal_target: string;
+        ikan_hidup_ekor: number;
+        biomass_sekarang_kg: number;
+        biomass_target_kg: number;
+        harga_sekarang_rp: number;
+        harga_target_rp: number;
+        harga_target_bawah_rp: number | null;
+        harga_target_atas_rp: number | null;
+        sumber_harga_target: string;
+        nilai_sekarang_rp: number;
+        nilai_target_kotor_rp: number;
+        nilai_target_bersih_rp: number;
+        biaya_pakan_rp: number;
+        harga_break_even_rp: number;
+        margin_break_even_persen: number;
+        harga_terakhir?: { tanggal: string; harga_rp: number };
+        riwayat_sampling?: Array<{ tanggal: string; bobot_g: number }>;
+        prakiraan_bobot?: Array<{ tanggal: string; bobot_g: number; jenis: string }>;
+        lingkungan?: Record<string, number | null>;
+        sumber_harga?: { komoditas: string; level_harga: string; wilayah: string; sumber?: string };
+        peringatan?: string[];
+        fitur_di_luar_rentang?: string[];
+        penjelasan?: {
+            waktu: { tanggal_evaluasi: string; kalender: string; catatan: string };
+            harga: {
+                nilai_rp: number;
+                tanggal: string;
+                umur_hari: number;
+                status: string;
+                sumber: string;
+                level: string;
+                wilayah: string;
+                arti: string;
+                catatan: string;
+            };
+            harga_target: {
+                nilai_rp: number;
+                status: string;
+                arti: string;
+                batas_bawah_rp: number | null;
+                batas_atas_rp: number | null;
+                catatan: string;
+            };
+            break_even: {
+                nilai_rp: number;
+                margin_persen: number;
+                rumus: string;
+                contoh: {
+                    nilai_sekarang_rp: number;
+                    biaya_pakan_rp: number;
+                    biomass_target_kg: number;
+                    hasil_rp: number;
+                };
+                arti: string;
+                cara_baca: string;
+                catatan: string;
+            };
+            keputusan: {
+                nilai: string;
+                kepastian: string;
+                ringkas: string;
+                arti_kepastian: string;
+            };
+        };
+    };
     type TickResponse = {
         proses_harian?: boolean;
         pakan_kejadian?: number;
@@ -210,6 +287,7 @@
     let simulation = $state<SimulationStatus | null>(null);
     let clockNow = $state(Date.now());
     let recommendation = $state<Recommendation | null>(null);
+    let panen = $state<HasilPanen | null>(null);
     let playing = $state(false);
     let simulationSpeed = $state(1);
     let feedActive = $state(false);
@@ -378,6 +456,22 @@
             recommendation = (await response.json()) as Recommendation | null;
         } catch {
             recommendation = null;
+        }
+    }
+
+    async function loadPanen(): Promise<void> {
+        try {
+            const response = await fetch(`/api/kolam/${id}/panen`, { headers: { Accept: 'application/json' } });
+
+            if (!response.ok) {
+                panen = null;
+                return;
+            }
+
+            const body = (await response.json()) as HasilPanen;
+            panen = body.status === 'ok' ? body : null;
+        } catch {
+            panen = null;
         }
     }
 
@@ -628,6 +722,7 @@
 
             if (dailyProcess) {
                 await loadRecommendation();
+                await loadPanen();
             }
 
             if (alertCount > 0) {
@@ -885,6 +980,7 @@
         }
 
         await loadSampling();
+        await loadPanen();
         autoPilotMessage = `Timbang otomatis ${tanggal} selesai.`;
     }
 
@@ -1153,6 +1249,7 @@
                         loadHistory(),
                         loadFish(),
                         loadCycles(),
+                        loadPanen(),
                     ]);
 
                     current = parseVirtualDate(virtualTimeValue) ?? current;
@@ -1176,7 +1273,7 @@
                 }
             }
 
-            await Promise.all([loadSimulation(), loadReadings(), loadFish(), loadSampling()]);
+            await Promise.all([loadSimulation(), loadReadings(), loadFish(), loadSampling(), loadPanen()]);
             await loadHistory();
 
             if (targetReached || simulasiSelesai) {
@@ -1303,7 +1400,7 @@
             if (!response.ok) throw new Error('Kolam tidak dapat direset.');
             resetOpen = false;
             stopPlayback();
-            await Promise.all([loadDetail(), loadSimulation(), loadReadings(), loadHistory(), loadFish(), loadSampling()]);
+            await Promise.all([loadDetail(), loadSimulation(), loadReadings(), loadHistory(), loadFish(), loadSampling(), loadPanen()]);
             say('Kolam kembali ke kondisi awal');
         } catch (reason) {
             error = reason instanceof Error ? reason.message : 'Kolam tidak dapat direset.';
@@ -1643,7 +1740,7 @@
                 const openEditFromQuery = new URLSearchParams(window.location.search).has('edit');
 
                 await loadDetail();
-                await Promise.all([loadReadings(), loadSimulation(), loadHistory(), loadRecommendation(), loadFish(), loadSampling(), loadCycles()]);
+                await Promise.all([loadReadings(), loadSimulation(), loadHistory(), loadRecommendation(), loadPanen(), loadFish(), loadSampling(), loadCycles()]);
 
                 if (openEditFromQuery) {
                     openEdit();
@@ -3036,7 +3133,7 @@
         </div>
     </section>
 
-    <HarvestPlanMockup />
+    <HarvestPlanMockup hasil={panen} />
 {/if}
 
 {#if deviceModalOpen && selectedDevice}

@@ -1,6 +1,8 @@
 # Implementasi model di backend PHP
 
-Model pertumbuhan, model harga, dan lapisan keputusan panen dalam bentuk **rumus PHP murni**. Tidak ada Python di server, tidak ada basis data, tidak ada ekstensi khusus.
+Model pertumbuhan, model harga, dan lapisan keputusan panen dalam bentuk **rumus PHP murni**. Tidak ada Python di server, tidak ada basis data tambahan, tidak ada ekstensi khusus.
+
+> **Status: terpasang penuh.** Rumus, endpoint API, dan kartu "Rencana panen" di halaman detail kolam sudah memakai data nyata dari basis data. Lihat bagian [Status pemasangan](#status-pemasangan).
 
 ## Peta folder
 
@@ -43,14 +45,101 @@ margin_%   = (1 − break_even / harga_sekarang) × 100
 
 Penjelasan tiap langkah, tabel kuantil, dan aturan keputusan ada di `01_Aplikasi/README.md`.
 
+## Dua kalender yang berbeda
+
+Pertumbuhan memakai **kalender sandbox** (dipercepat, 2026–2030). Harga memakai **tanggal nyata** (2024-01-01 s.d. 2026-12-03). Tanggal pertumbuhan tidak diubah; harga memakai tanggal nyata terakhir, dan tanggal target yang melewati data nyata ditandai `skenario_pola_musiman`. Antarmuka menyebut status ini apa adanya agar tidak terkesan semua angka adalah prediksi.
+
 ## Bukti kesetaraan
 
 | Uji | Cakupan | Selisih |
 |---|---|---|
 | PHP vs referensi Python | 314 kasus | **0** |
 | PHP vs model sklearn asli | 318 baris latih | **8,5 × 10⁻¹⁴ g** |
+| Fitur dari basis data vs CSV latih | 350 baris × 5 fitur | **0** |
+| Pest: `ModelPanenTest` + `PanenRecommendationTest` | 18 tes | **semua lolos** |
+| `svelte-check` | seluruh komponen | **0 error, 0 warning** |
 
 PHP mereproduksi model Python, bukan sekadar mirip. Rinciannya di `03_Pengujian/README.md`.
+
+## Status pemasangan
+
+Berkas berikut sudah dipasang di aplikasi Laravel (`TPC-TA/`), bukan lagi sekadar contoh:
+
+| Berkas aplikasi | Asal |
+|---|---|
+| `app/Support/ModelPanen.php` | `01_Aplikasi/ModelPanen.php`, dengan `namespace App\Support;` |
+| `storage/app/modelling/parameter_model.json` | `01_Aplikasi/parameter_model.json` |
+| `app/Services/PanenRecommendationService.php` | baru — menyusun fitur dari basis data |
+| `app/Services/HargaPasarService.php` | baru — membaca seri harga dari CSV |
+| `app/Http/Controllers/Api/PanenController.php` | baru — endpoint `GET /api/kolam/{id}/panen` |
+| `app/Console/Commands/RekomendasiPanen.php` | baru — perintah uji |
+| `config/modelling.php` | baru — lokasi parameter dan berkas harga |
+| `app/Providers/AppServiceProvider.php` | singletons untuk kedua service |
+| `database/migrations/2026_12_04_000000_add_harga_to_rekomendasi_panens_table.php` | baru — kolom harga & keputusan |
+| `resources/js/components/HarvestPlanMockup.svelte` | menerima prop `hasil`; jatuh ke data contoh bila kosong |
+| `resources/js/pages/KolamDetail.svelte` | memuat `/api/kolam/{id}/panen` dan meneruskannya |
+| `tests/Unit/ModelPanenTest.php` | 9 tes rumus |
+| `tests/Feature/PanenRecommendationTest.php` | 9 tes penyusunan fitur + endpoint |
+
+`storage/app/.gitignore` diberi pengecualian agar `parameter_model.json` ikut ter-commit. Berkas itu artefak model yang berversi, bukan data runtime.
+
+### Endpoint
+
+```
+GET /api/kolam/{kolamId}/panen
+GET /api/kolam/{kolamId}/panen?tanggal=2027-02-06   # evaluasi sampling historis
+```
+
+Mengembalikan hasil model lengkap ditambah data untuk tampilan: `riwayat_sampling`, `prakiraan_bobot`, `lingkungan`, `harga_terakhir`, dan `sumber_harga`. Hasil juga disimpan ke `rekomendasi_panens` pada tanggal sampling.
+
+### Antarmuka
+
+Komponen `HarvestPlanMockup.svelte` sekarang menerima prop `hasil`. Bila `KolamDetail` berhasil memuat endpoint di atas, kartu "Rencana panen" menampilkan angka model: status keputusan, harga terakhir beserta sumbernya, tabel panen sekarang vs menunggu target, harga break-even, dan kondisi air terakhir. Bila endpoint mengembalikan `tidak_tersedia` (misalnya belum ada sampling), komponen kembali menampilkan data contoh dengan label "Data contoh".
+
+### Mencoba di aplikasi
+
+```bash
+php artisan panen:rekomendasi 46                        # satu kolam, detail lengkap
+php artisan panen:rekomendasi 46 --tanggal=2027-02-06   # evaluasi sampling historis
+php artisan panen:rekomendasi --semua --ringkas         # semua kolam, satu baris per kolam
+```
+
+Atau langsung lewat HTTP:
+
+```bash
+curl -H "Accept: application/json" http://127.0.0.1:8000/api/kolam/46/panen
+```
+
+Contoh keluaran:
+
+```
+Kolam 46 — TUI-TFXA3H (siklus 1)
+  Bobot sekarang : 106,8 g    Target : 133,5 g
+  Prediksi berikutnya : 134,69 g     SGR : 3,319 %/hari
+  Hari ke target : 6,7 hari (2027-02-19)
+
+  Panen sekarang | 12,81 kg | Rp31.458 | Rp403.049
+  Menunggu target| 16,02 kg | Rp30.370 | Rp486.528
+
+  Harga break-even : Rp28.383/kg    Margin : 9,8 %
+  KEPUTUSAN : MENUNGGU (skenario)
+```
+
+Karena data harga berhenti di 2026-12-03 sedangkan siklus sandbox berjalan sampai 2030, sebagian besar kolam memakai `skenario_pola_musiman`. Itu memang disengaja dan harus ditampilkan berbeda di antarmuka.
+
+### Aturan penyusunan fitur dari basis data
+
+Tiga hal ini sudah diverifikasi agar identik dengan data latih (350 baris, selisih 0):
+
+1. **Umur hari pertama = 1**, bukan 0. `umur = selisih tanggal + 1`.
+2. **Pakan pada interval** = jumlah `log_pakans` sejak sampling sebelumnya. Untuk sampling pertama, batas bawahnya awal siklus — bukan 7 hari sebelum sampling.
+3. **Kematian dari tabel `ikans`** (`status = mati` dan `tanggal_mati` dalam interval), bukan dari `sampling_pertumbuhans.jumlah_mati` yang sering tidak diisi. Bila kolam tidak mencatat ikan individual, barulah kolom sampling dipakai.
+
+Satu jebakan yang sudah ditangani: kolam bisa punya beberapa siklus berurutan. Memilih "siklus terbaru" akan salah untuk sampling lama — kolam 60 misalnya punya siklus 2 yang mulai setelah sampling terakhirnya. Service memilih siklus yang **mencakup tanggal sampling**.
+
+## Dua kalender yang tidak boleh dicampur
+
+Pertumbuhan berasal dari **sandbox sintetis** (kalender dipercepat, 2026–2030), sedangkan harga berasal dari **data pasar nyata** (2024-01-01 s.d. 2026-12-03). Tanggal pertumbuhan tidak pernah diubah; harga memakai tanggal nyata terakhir, dan tanggal target yang melewati data nyata ditandai `skenario_pola_musiman`. Antarmuka menyebutnya apa adanya — "harga pasar nyata s.d. 3 Des 2026", "skenario musiman 2024–2026" — bukan seolah-olah semuanya hasil prediksi.
 
 ## Satu jebakan yang sudah ditangani
 

@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Services\HargaPasarService;
+use App\Support\ModelPanen;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -15,7 +17,14 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(ModelPanen::class, fn (): ModelPanen => ModelPanen::dariBerkas(
+            (string) config('modelling.parameter_path'),
+        ));
+
+        $this->app->singleton(HargaPasarService::class, fn (): HargaPasarService => new HargaPasarService(
+            config('modelling.harga.berkas'),
+            (int) config('modelling.harga.jendela_hari', 30),
+        ));
     }
 
     /**

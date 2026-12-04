@@ -18,6 +18,15 @@ use Illuminate\Support\Carbon;
  * @property float|null $estimasi_hari_ke_target
  * @property string $status
  * @property string $alasan
+ * @property float|null $harga_sekarang_rp
+ * @property float|null $harga_target_rp
+ * @property float|null $harga_break_even_rp
+ * @property float|null $margin_break_even_persen
+ * @property float|null $nilai_sekarang_rp
+ * @property float|null $nilai_target_bersih_rp
+ * @property string|null $keputusan
+ * @property string|null $kepastian
+ * @property string|null $sumber_harga_target
  */
 #[Fillable([
     'kolam_id',
@@ -29,6 +38,15 @@ use Illuminate\Support\Carbon;
     'estimasi_hari_ke_target',
     'status',
     'alasan',
+    'harga_sekarang_rp',
+    'harga_target_rp',
+    'harga_break_even_rp',
+    'margin_break_even_persen',
+    'nilai_sekarang_rp',
+    'nilai_target_bersih_rp',
+    'keputusan',
+    'kepastian',
+    'sumber_harga_target',
 ])]
 class RekomendasiPanen extends Model
 {
@@ -46,6 +64,12 @@ class RekomendasiPanen extends Model
             'skor_air' => 'float',
             'skor_kesiapan' => 'float',
             'estimasi_hari_ke_target' => 'float',
+            'harga_sekarang_rp' => 'float',
+            'harga_target_rp' => 'float',
+            'harga_break_even_rp' => 'float',
+            'margin_break_even_persen' => 'float',
+            'nilai_sekarang_rp' => 'float',
+            'nilai_target_bersih_rp' => 'float',
         ];
     }
 

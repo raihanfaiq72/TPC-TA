@@ -5077,7 +5077,7 @@
     "keputusan": "menunggu",
     "kepastian": "skenario",
     "fitur_di_luar_rentang": [],
-    "alasan": "Tanggal target berada di luar rentang data harga; angka memakai skenario pola musiman, bukan prakiraan."
+    "alasan": "Belum ada harga pasar nyata untuk tanggal target pada kalender sandbox. Angka menunggu memakai pola musiman 2024–2026, bukan prakiraan."
    }
   },
   {
@@ -5330,7 +5330,7 @@
     "fitur_di_luar_rentang": [
      "umur_hari"
     ],
-    "alasan": "Tanggal target berada di luar rentang data harga; angka memakai skenario pola musiman, bukan prakiraan."
+    "alasan": "Belum ada harga pasar nyata untuk tanggal target pada kalender sandbox. Angka menunggu memakai pola musiman 2024–2026, bukan prakiraan."
    }
   },
   {
@@ -5402,7 +5402,7 @@
     "keputusan": "menunggu",
     "kepastian": "skenario",
     "fitur_di_luar_rentang": [],
-    "alasan": "Tanggal target berada di luar rentang data harga; angka memakai skenario pola musiman, bukan prakiraan."
+    "alasan": "Belum ada harga pasar nyata untuk tanggal target pada kalender sandbox. Angka menunggu memakai pola musiman 2024–2026, bukan prakiraan."
    }
   },
   {
@@ -5549,7 +5549,7 @@
     "keputusan": "panen_sekarang",
     "kepastian": "skenario",
     "fitur_di_luar_rentang": [],
-    "alasan": "Tanggal target berada di luar rentang data harga; angka memakai skenario pola musiman, bukan prakiraan."
+    "alasan": "Belum ada harga pasar nyata untuk tanggal target pada kalender sandbox. Angka menunggu memakai pola musiman 2024–2026, bukan prakiraan."
    }
   },
   {
@@ -5693,7 +5693,7 @@
     "keputusan": "menunggu",
     "kepastian": "skenario",
     "fitur_di_luar_rentang": [],
-    "alasan": "Tanggal target berada di luar rentang data harga; angka memakai skenario pola musiman, bukan prakiraan."
+    "alasan": "Belum ada harga pasar nyata untuk tanggal target pada kalender sandbox. Angka menunggu memakai pola musiman 2024–2026, bukan prakiraan."
    }
   },
   {
@@ -5765,7 +5765,7 @@
     "keputusan": "menunggu",
     "kepastian": "skenario",
     "fitur_di_luar_rentang": [],
-    "alasan": "Tanggal target berada di luar rentang data harga; angka memakai skenario pola musiman, bukan prakiraan."
+    "alasan": "Belum ada harga pasar nyata untuk tanggal target pada kalender sandbox. Angka menunggu memakai pola musiman 2024–2026, bukan prakiraan."
    }
   },
   {
@@ -5910,7 +5910,7 @@
     "keputusan": "menunggu",
     "kepastian": "skenario",
     "fitur_di_luar_rentang": [],
-    "alasan": "Tanggal target berada di luar rentang data harga; angka memakai skenario pola musiman, bukan prakiraan."
+    "alasan": "Belum ada harga pasar nyata untuk tanggal target pada kalender sandbox. Angka menunggu memakai pola musiman 2024–2026, bukan prakiraan."
    }
   },
   {
@@ -6034,7 +6034,7 @@
     "keputusan": "menunggu",
     "kepastian": "skenario",
     "fitur_di_luar_rentang": [],
-    "alasan": "Tanggal target berada di luar rentang data harga; angka memakai skenario pola musiman, bukan prakiraan."
+    "alasan": "Belum ada harga pasar nyata untuk tanggal target pada kalender sandbox. Angka menunggu memakai pola musiman 2024–2026, bukan prakiraan."
    }
   },
   {
@@ -6158,7 +6158,7 @@
     "keputusan": "menunggu",
     "kepastian": "skenario",
     "fitur_di_luar_rentang": [],
-    "alasan": "Tanggal target berada di luar rentang data harga; angka memakai skenario pola musiman, bukan prakiraan."
+    "alasan": "Belum ada harga pasar nyata untuk tanggal target pada kalender sandbox. Angka menunggu memakai pola musiman 2024–2026, bukan prakiraan."
    }
   },
   {
@@ -6304,7 +6304,7 @@
     "keputusan": "menunggu",
     "kepastian": "skenario",
     "fitur_di_luar_rentang": [],
-    "alasan": "Tanggal target berada di luar rentang data harga; angka memakai skenario pola musiman, bukan prakiraan."
+    "alasan": "Belum ada harga pasar nyata untuk tanggal target pada kalender sandbox. Angka menunggu memakai pola musiman 2024–2026, bukan prakiraan."
    }
   },
   {
@@ -6754,7 +6754,7 @@
     "keputusan": "menunggu",
     "kepastian": "skenario",
     "fitur_di_luar_rentang": [],
-    "alasan": "Tanggal target berada di luar rentang data harga; angka memakai skenario pola musiman, bukan prakiraan."
+    "alasan": "Belum ada harga pasar nyata untuk tanggal target pada kalender sandbox. Angka menunggu memakai pola musiman 2024–2026, bukan prakiraan."
    }
   },
   {
@@ -6985,7 +6985,7 @@
     "fitur_di_luar_rentang": [
      "umur_hari"
     ],
-    "alasan": "Tanggal target berada di luar rentang data harga; angka memakai skenario pola musiman, bukan prakiraan."
+    "alasan": "Belum ada harga pasar nyata untuk tanggal target pada kalender sandbox. Angka menunggu memakai pola musiman 2024–2026, bukan prakiraan."
    }
   },
   {
@@ -7131,7 +7131,7 @@
     "keputusan": "menunggu",
     "kepastian": "skenario",
     "fitur_di_luar_rentang": [],
-    "alasan": "Tanggal target berada di luar rentang data harga; angka memakai skenario pola musiman, bukan prakiraan."
+    "alasan": "Belum ada harga pasar nyata untuk tanggal target pada kalender sandbox. Angka menunggu memakai pola musiman 2024–2026, bukan prakiraan."
    }
   },
   {
@@ -7204,7 +7204,7 @@
     "keputusan": "menunggu",
     "kepastian": "skenario",
     "fitur_di_luar_rentang": [],
-    "alasan": "Tanggal target berada di luar rentang data harga; angka memakai skenario pola musiman, bukan prakiraan."
+    "alasan": "Belum ada harga pasar nyata untuk tanggal target pada kalender sandbox. Angka menunggu memakai pola musiman 2024–2026, bukan prakiraan."
    }
   },
   {
@@ -7278,7 +7278,7 @@
     "fitur_di_luar_rentang": [
      "umur_hari"
     ],
-    "alasan": "Tanggal target berada di luar rentang data harga; angka memakai skenario pola musiman, bukan prakiraan."
+    "alasan": "Belum ada harga pasar nyata untuk tanggal target pada kalender sandbox. Angka menunggu memakai pola musiman 2024–2026, bukan prakiraan."
    }
   },
   {
@@ -7424,7 +7424,7 @@
     "keputusan": "menunggu",
     "kepastian": "skenario",
     "fitur_di_luar_rentang": [],
-    "alasan": "Tanggal target berada di luar rentang data harga; angka memakai skenario pola musiman, bukan prakiraan."
+    "alasan": "Belum ada harga pasar nyata untuk tanggal target pada kalender sandbox. Angka menunggu memakai pola musiman 2024–2026, bukan prakiraan."
    }
   },
   {
@@ -7675,7 +7675,7 @@
     "keputusan": "menunggu",
     "kepastian": "skenario",
     "fitur_di_luar_rentang": [],
-    "alasan": "Tanggal target berada di luar rentang data harga; angka memakai skenario pola musiman, bukan prakiraan."
+    "alasan": "Belum ada harga pasar nyata untuk tanggal target pada kalender sandbox. Angka menunggu memakai pola musiman 2024–2026, bukan prakiraan."
    }
   },
   {
@@ -7747,7 +7747,7 @@
     "keputusan": "menunggu",
     "kepastian": "skenario",
     "fitur_di_luar_rentang": [],
-    "alasan": "Tanggal target berada di luar rentang data harga; angka memakai skenario pola musiman, bukan prakiraan."
+    "alasan": "Belum ada harga pasar nyata untuk tanggal target pada kalender sandbox. Angka menunggu memakai pola musiman 2024–2026, bukan prakiraan."
    }
   },
   {
@@ -7995,7 +7995,7 @@
     "keputusan": "menunggu",
     "kepastian": "skenario",
     "fitur_di_luar_rentang": [],
-    "alasan": "Tanggal target berada di luar rentang data harga; angka memakai skenario pola musiman, bukan prakiraan."
+    "alasan": "Belum ada harga pasar nyata untuk tanggal target pada kalender sandbox. Angka menunggu memakai pola musiman 2024–2026, bukan prakiraan."
    }
   },
   {
@@ -8217,7 +8217,7 @@
     "keputusan": "menunggu",
     "kepastian": "skenario",
     "fitur_di_luar_rentang": [],
-    "alasan": "Tanggal target berada di luar rentang data harga; angka memakai skenario pola musiman, bukan prakiraan."
+    "alasan": "Belum ada harga pasar nyata untuk tanggal target pada kalender sandbox. Angka menunggu memakai pola musiman 2024–2026, bukan prakiraan."
    }
   },
   {
@@ -8289,7 +8289,7 @@
     "keputusan": "menunggu",
     "kepastian": "skenario",
     "fitur_di_luar_rentang": [],
-    "alasan": "Tanggal target berada di luar rentang data harga; angka memakai skenario pola musiman, bukan prakiraan."
+    "alasan": "Belum ada harga pasar nyata untuk tanggal target pada kalender sandbox. Angka menunggu memakai pola musiman 2024–2026, bukan prakiraan."
    }
   },
   {
@@ -8361,7 +8361,7 @@
     "keputusan": "menunggu",
     "kepastian": "skenario",
     "fitur_di_luar_rentang": [],
-    "alasan": "Tanggal target berada di luar rentang data harga; angka memakai skenario pola musiman, bukan prakiraan."
+    "alasan": "Belum ada harga pasar nyata untuk tanggal target pada kalender sandbox. Angka menunggu memakai pola musiman 2024–2026, bukan prakiraan."
    }
   },
   {
@@ -8505,7 +8505,7 @@
     "keputusan": "menunggu",
     "kepastian": "skenario",
     "fitur_di_luar_rentang": [],
-    "alasan": "Tanggal target berada di luar rentang data harga; angka memakai skenario pola musiman, bukan prakiraan."
+    "alasan": "Belum ada harga pasar nyata untuk tanggal target pada kalender sandbox. Angka menunggu memakai pola musiman 2024–2026, bukan prakiraan."
    }
   },
   {
@@ -9008,7 +9008,7 @@
     "keputusan": "menunggu",
     "kepastian": "skenario",
     "fitur_di_luar_rentang": [],
-    "alasan": "Tanggal target berada di luar rentang data harga; angka memakai skenario pola musiman, bukan prakiraan."
+    "alasan": "Belum ada harga pasar nyata untuk tanggal target pada kalender sandbox. Angka menunggu memakai pola musiman 2024–2026, bukan prakiraan."
    }
   },
   {
@@ -9080,7 +9080,7 @@
     "keputusan": "menunggu",
     "kepastian": "skenario",
     "fitur_di_luar_rentang": [],
-    "alasan": "Tanggal target berada di luar rentang data harga; angka memakai skenario pola musiman, bukan prakiraan."
+    "alasan": "Belum ada harga pasar nyata untuk tanggal target pada kalender sandbox. Angka menunggu memakai pola musiman 2024–2026, bukan prakiraan."
    }
   },
   {
@@ -9478,7 +9478,7 @@
     "keputusan": "menunggu",
     "kepastian": "skenario",
     "fitur_di_luar_rentang": [],
-    "alasan": "Tanggal target berada di luar rentang data harga; angka memakai skenario pola musiman, bukan prakiraan."
+    "alasan": "Belum ada harga pasar nyata untuk tanggal target pada kalender sandbox. Angka menunggu memakai pola musiman 2024–2026, bukan prakiraan."
    }
   },
   {
@@ -9550,7 +9550,7 @@
     "keputusan": "menunggu",
     "kepastian": "skenario",
     "fitur_di_luar_rentang": [],
-    "alasan": "Tanggal target berada di luar rentang data harga; angka memakai skenario pola musiman, bukan prakiraan."
+    "alasan": "Belum ada harga pasar nyata untuk tanggal target pada kalender sandbox. Angka menunggu memakai pola musiman 2024–2026, bukan prakiraan."
    }
   },
   {
@@ -9831,7 +9831,7 @@
     "keputusan": "menunggu",
     "kepastian": "skenario",
     "fitur_di_luar_rentang": [],
-    "alasan": "Tanggal target berada di luar rentang data harga; angka memakai skenario pola musiman, bukan prakiraan."
+    "alasan": "Belum ada harga pasar nyata untuk tanggal target pada kalender sandbox. Angka menunggu memakai pola musiman 2024–2026, bukan prakiraan."
    }
   },
   {
@@ -9903,7 +9903,7 @@
     "keputusan": "menunggu",
     "kepastian": "skenario",
     "fitur_di_luar_rentang": [],
-    "alasan": "Tanggal target berada di luar rentang data harga; angka memakai skenario pola musiman, bukan prakiraan."
+    "alasan": "Belum ada harga pasar nyata untuk tanggal target pada kalender sandbox. Angka menunggu memakai pola musiman 2024–2026, bukan prakiraan."
    }
   },
   {
@@ -9976,7 +9976,7 @@
     "keputusan": "menunggu",
     "kepastian": "skenario",
     "fitur_di_luar_rentang": [],
-    "alasan": "Tanggal target berada di luar rentang data harga; angka memakai skenario pola musiman, bukan prakiraan."
+    "alasan": "Belum ada harga pasar nyata untuk tanggal target pada kalender sandbox. Angka menunggu memakai pola musiman 2024–2026, bukan prakiraan."
    }
   },
   {
@@ -10174,7 +10174,7 @@
     "keputusan": "menunggu",
     "kepastian": "skenario",
     "fitur_di_luar_rentang": [],
-    "alasan": "Tanggal target berada di luar rentang data harga; angka memakai skenario pola musiman, bukan prakiraan."
+    "alasan": "Belum ada harga pasar nyata untuk tanggal target pada kalender sandbox. Angka menunggu memakai pola musiman 2024–2026, bukan prakiraan."
    }
   },
   {
@@ -10246,7 +10246,7 @@
     "keputusan": "menunggu",
     "kepastian": "skenario",
     "fitur_di_luar_rentang": [],
-    "alasan": "Tanggal target berada di luar rentang data harga; angka memakai skenario pola musiman, bukan prakiraan."
+    "alasan": "Belum ada harga pasar nyata untuk tanggal target pada kalender sandbox. Angka menunggu memakai pola musiman 2024–2026, bukan prakiraan."
    }
   },
   {
@@ -10318,7 +10318,7 @@
     "keputusan": "menunggu",
     "kepastian": "skenario",
     "fitur_di_luar_rentang": [],
-    "alasan": "Tanggal target berada di luar rentang data harga; angka memakai skenario pola musiman, bukan prakiraan."
+    "alasan": "Belum ada harga pasar nyata untuk tanggal target pada kalender sandbox. Angka menunggu memakai pola musiman 2024–2026, bukan prakiraan."
    }
   },
   {
@@ -10875,7 +10875,7 @@
     "keputusan": "menunggu",
     "kepastian": "skenario",
     "fitur_di_luar_rentang": [],
-    "alasan": "Tanggal target berada di luar rentang data harga; angka memakai skenario pola musiman, bukan prakiraan."
+    "alasan": "Belum ada harga pasar nyata untuk tanggal target pada kalender sandbox. Angka menunggu memakai pola musiman 2024–2026, bukan prakiraan."
    }
   },
   {
@@ -10999,7 +10999,7 @@
     "keputusan": "menunggu",
     "kepastian": "skenario",
     "fitur_di_luar_rentang": [],
-    "alasan": "Tanggal target berada di luar rentang data harga; angka memakai skenario pola musiman, bukan prakiraan."
+    "alasan": "Belum ada harga pasar nyata untuk tanggal target pada kalender sandbox. Angka menunggu memakai pola musiman 2024–2026, bukan prakiraan."
    }
   },
   {
@@ -11073,7 +11073,7 @@
     "fitur_di_luar_rentang": [
      "umur_hari"
     ],
-    "alasan": "Tanggal target berada di luar rentang data harga; angka memakai skenario pola musiman, bukan prakiraan."
+    "alasan": "Belum ada harga pasar nyata untuk tanggal target pada kalender sandbox. Angka menunggu memakai pola musiman 2024–2026, bukan prakiraan."
    }
   },
   {
@@ -11302,7 +11302,7 @@
     "keputusan": "menunggu",
     "kepastian": "skenario",
     "fitur_di_luar_rentang": [],
-    "alasan": "Tanggal target berada di luar rentang data harga; angka memakai skenario pola musiman, bukan prakiraan."
+    "alasan": "Belum ada harga pasar nyata untuk tanggal target pada kalender sandbox. Angka menunggu memakai pola musiman 2024–2026, bukan prakiraan."
    }
   },
   {
@@ -11447,7 +11447,7 @@
     "keputusan": "menunggu",
     "kepastian": "skenario",
     "fitur_di_luar_rentang": [],
-    "alasan": "Tanggal target berada di luar rentang data harga; angka memakai skenario pola musiman, bukan prakiraan."
+    "alasan": "Belum ada harga pasar nyata untuk tanggal target pada kalender sandbox. Angka menunggu memakai pola musiman 2024–2026, bukan prakiraan."
    }
   },
   {
@@ -11519,7 +11519,7 @@
     "keputusan": "menunggu",
     "kepastian": "skenario",
     "fitur_di_luar_rentang": [],
-    "alasan": "Tanggal target berada di luar rentang data harga; angka memakai skenario pola musiman, bukan prakiraan."
+    "alasan": "Belum ada harga pasar nyata untuk tanggal target pada kalender sandbox. Angka menunggu memakai pola musiman 2024–2026, bukan prakiraan."
    }
   },
   {
@@ -11591,7 +11591,7 @@
     "keputusan": "menunggu",
     "kepastian": "skenario",
     "fitur_di_luar_rentang": [],
-    "alasan": "Tanggal target berada di luar rentang data harga; angka memakai skenario pola musiman, bukan prakiraan."
+    "alasan": "Belum ada harga pasar nyata untuk tanggal target pada kalender sandbox. Angka menunggu memakai pola musiman 2024–2026, bukan prakiraan."
    }
   },
   {
@@ -11663,7 +11663,7 @@
     "keputusan": "menunggu",
     "kepastian": "skenario",
     "fitur_di_luar_rentang": [],
-    "alasan": "Tanggal target berada di luar rentang data harga; angka memakai skenario pola musiman, bukan prakiraan."
+    "alasan": "Belum ada harga pasar nyata untuk tanggal target pada kalender sandbox. Angka menunggu memakai pola musiman 2024–2026, bukan prakiraan."
    }
   },
   {

@@ -1,4 +1,6 @@
 *
 !private/
 !public/
+!modelling/
+!modelling/parameter_model.json
 !.gitignore

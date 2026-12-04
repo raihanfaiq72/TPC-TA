@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\IkanController;
 use App\Http\Controllers\Api\KolamController;
 use App\Http\Controllers\Api\LingkunganController;
 use App\Http\Controllers\Api\PakanController;
+use App\Http\Controllers\Api\PanenController;
 use App\Http\Controllers\Api\SamplingController;
 use App\Http\Controllers\Api\SensorController;
 use App\Http\Controllers\Api\SiklusController;
@@ -108,6 +109,10 @@ Route::middleware('throttle:600,1')->group(function () {
             Route::get('/rekomendasi', 'rekomendasiTerbaru')->whereNumber('kolamId')->name('rekomendasi');
             Route::get('/validasi', 'ringkasanValidasi')->whereNumber('kolamId')->name('validasi');
         });
+
+    Route::get('/kolam/{kolamId}/panen', [PanenController::class, 'show'])
+        ->whereNumber('kolamId')
+        ->name('api.kolam.panen');
 
     Route::prefix('kolam/{kolamId}/export')
         ->name('api.kolam.export.')

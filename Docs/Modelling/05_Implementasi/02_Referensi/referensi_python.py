@@ -237,8 +237,8 @@ def rekomendasi(masukan: dict) -> dict:
     else:
         keputusan = "menunggu" if harga_target > break_even else "panen_sekarang"
         kepastian = "skenario"
-        alasan = ("Tanggal target berada di luar rentang data harga; angka memakai "
-                  "skenario pola musiman, bukan prakiraan.")
+        alasan = ("Belum ada harga pasar nyata untuk tanggal target pada kalender sandbox. "
+                  "Angka menunggu memakai pola musiman 2024–2026, bukan prakiraan.")
 
     return {
         "status": "ok",
