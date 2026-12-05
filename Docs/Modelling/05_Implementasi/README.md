@@ -14,6 +14,8 @@ Model pertumbuhan, model harga, dan lapisan keputusan panen dalam bentuk **rumus
 
 Aturan praktisnya: kalau ragu, lihat `01_Aplikasi/`. Isi folder itu sengaja dijaga seminimal mungkin supaya jelas apa yang masuk ke produksi.
 
+**Penjelasan alur lengkap** ada di [`04_Alur_Harga_Harian.md`](04_Alur_Harga_Harian.md): dari mana harga diambil, bagaimana data baru diolah, kapan disebut prakiraan dan kapan skenario, serta di bagian mana model pertumbuhan dipakai.
+
 ## Mulai dari mana
 
 - **Tim backend** → baca [`01_Aplikasi/README.md`](01_Aplikasi/README.md). Isinya langkah pasang Laravel, rumus lengkap, dan pemetaan ke tabel yang sudah ada.
@@ -70,7 +72,14 @@ Berkas berikut sudah dipasang di aplikasi Laravel (`TPC-TA/`), bukan lagi sekada
 | `app/Support/ModelPanen.php` | `01_Aplikasi/ModelPanen.php`, dengan `namespace App\Support;` |
 | `storage/app/modelling/parameter_model.json` | `01_Aplikasi/parameter_model.json` |
 | `app/Services/PanenRecommendationService.php` | baru — menyusun fitur dari basis data |
-| `app/Services/HargaPasarService.php` | baru — membaca seri harga dari CSV |
+| `app/Services/HargaPasarService.php` | baru — membaca seri harga dari basis data (cadangan: CSV) |
+| `app/Services/SumberHargaService.php` | baru — klien API Info Pangan Jakarta |
+| `app/Services/PerbaruiHargaService.php` | baru — impor awal + pembaruan harian |
+| `app/Services/PrakiraanHargaService.php` | baru — catat prakiraan dan nilai akurasinya |
+| `app/Http/Controllers/Api/HargaController.php` | baru — status & refresh harga |
+| `database/migrations/2026_12_05_000000_create_harga_pasars_table.php` | baru — tabel harga harian |
+| `database/migrations/2026_12_05_000001_create_prakiraan_harga_logs_table.php` | baru — catatan prakiraan |
+| `routes/console.php` | jadwal harian `harga:perbarui` |
 | `app/Http/Controllers/Api/PanenController.php` | baru — endpoint `GET /api/kolam/{id}/panen` |
 | `app/Console/Commands/RekomendasiPanen.php` | baru — perintah uji |
 | `config/modelling.php` | baru — lokasi parameter dan berkas harga |
@@ -102,13 +111,23 @@ Komponen `HarvestPlanMockup.svelte` sekarang menerima prop `hasil`. Bila `KolamD
 php artisan panen:rekomendasi 46                        # satu kolam, detail lengkap
 php artisan panen:rekomendasi 46 --tanggal=2027-02-06   # evaluasi sampling historis
 php artisan panen:rekomendasi --semua --ringkas         # semua kolam, satu baris per kolam
+php artisan harga:perbarui                              # ambil harga terbaru + nilai prakiraan
+php artisan harga:status                                # kesegaran data + akurasi prakiraan
 ```
 
 Atau langsung lewat HTTP:
 
 ```bash
 curl -H "Accept: application/json" http://127.0.0.1:8000/api/kolam/46/panen
+curl -H "Accept: application/json" http://127.0.0.1:8000/api/harga/status
+curl -X POST -H "Accept: application/json" http://127.0.0.1:8000/api/harga/perbarui
 ```
+
+### Harga harian
+
+Harga disimpan di tabel `harga_pasars` dan diperbarui dari Info Pangan Jakarta. Penjadwalan harian ada di `routes/console.php` (08:00), dan tombol "Perbarui harga" di antarmuka menjalankan proses yang sama.
+
+Setiap prakiraan yang dibuat dicatat di `prakiraan_harga_logs`, lalu dinilai otomatis setelah tanggal target lewat. Inilah dasar untuk menyatakan prakiraan "berhasil" secara terukur, bukan hanya dari skor backtest. Rincian alurnya di [`04_Alur_Harga_Harian.md`](04_Alur_Harga_Harian.md).
 
 Contoh keluaran:
 

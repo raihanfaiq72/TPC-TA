@@ -35,6 +35,42 @@ return [
             base_path('Docs/Modelling/01_Data/bersih/harga_lele_jakarta_harian_cleaned.csv'),
         ),
         'jendela_hari' => 30,
+        'segar_maks_hari' => env('MODELLING_HARGA_SEGAR_HARI', 3),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Sumber harga daring
+    |--------------------------------------------------------------------------
+    |
+    | API publik Info Pangan Jakarta. Dipakai oleh `php artisan harga:perbarui`
+    | untuk mengambil harga baru. Bila sumber berubah, cukup ubah di sini.
+    |
+    */
+
+    'sumber_harga' => [
+        'url' => env(
+            'MODELLING_SUMBER_URL',
+            'https://infopangan.jakarta.go.id/api2/v1/public/master-data/commodity/transaction/daily',
+        ),
+        'commodity_id' => (int) env('MODELLING_SUMBER_COMMODITY_ID', 30),
+        'jendela_ambil_hari' => (int) env('MODELLING_SUMBER_JENDELA', 14),
+        'timeout_detik' => (int) env('MODELLING_SUMBER_TIMEOUT', 20),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Pencatatan prakiraan
+    |--------------------------------------------------------------------------
+    |
+    | Setiap prakiraan dicatat agar bisa dinilai setelah tanggal target lewat.
+    | Jumlah minimum penilaian menentukan kapan angka akurasi layak dilaporkan.
+    |
+    */
+
+    'prakiraan' => [
+        'horizon_maks' => 45,
+        'minimum_penilaian' => (int) env('MODELLING_MIN_PENILAIAN', 20),
     ],
 
     /*

@@ -143,28 +143,41 @@ def rata_bergerak(harga_harian: list[float], jendela: int = JENDELA_MA) -> float
     return sum(dipakai) / len(dipakai)
 
 
-def prakiraan_harga(harga_harian: list[float], tanggal_acuan, horizon_hari: int) -> dict:
+def prakiraan_harga(harga_harian: list[float], tanggal_acuan, horizon_hari: int,
+                    tanggal_data_terakhir: str | None = None) -> dict:
     """Prakiraan harga pada tanggal_acuan + horizon_hari.
 
     - Bila tanggal target masih di dalam rentang data: rata-rata bergerak
       ditambah rentang 90% dari sebaran historis.
-    - Bila di luar rentang data: skenario pola musiman, tanpa rentang.
+    - Bila target melewati data tetapi masih di dalam horizon kalibrasi
+      (<= horizon_maks hari): prakiraan maju, rata-rata bergerak + rentang.
+    - Bila target terlalu jauh melewati data: skenario pola musiman, tanpa
+      rentang.
     """
     acuan = ke_tanggal(tanggal_acuan)
     target = acuan + timedelta(days=int(horizon_hari))
 
-    if target > TANGGAL_TERAKHIR:
+    batas_data = TANGGAL_TERAKHIR if tanggal_data_terakhir is None \
+        else ke_tanggal(tanggal_data_terakhir)
+    # Jarak dihitung dari data harga terakhir, bukan dari tanggal acuan.
+    # Tanggal acuan bisa berasal dari kalender sandbox yang berjalan lebih
+    # cepat, sehingga jarak sebenarnya ke data nyata bisa jauh lebih besar.
+    jarak_dari_data = (target - batas_data).days
+
+    if jarak_dari_data > HORIZON_MAKS:
         indeks = INDEKS_MUSIMAN.get(target.timetuple().tm_yday, 1.0)
         return {"tanggal": target.isoformat(), "harga_rp": LEVEL_ACUAN * indeks,
                 "sumber": "skenario_pola_musiman",
-                "batas_bawah_rp": None, "batas_atas_rp": None, "kepastian": "skenario"}
+                "batas_bawah_rp": None, "batas_atas_rp": None,
+                "kepastian": "skenario", "jarak_dari_data_hari": jarak_dari_data}
 
     titik = rata_bergerak(harga_harian)
-    h = min(max(int(horizon_hari), 1), HORIZON_MAKS)
+    h = min(max(jarak_dari_data, 1), HORIZON_MAKS)
     bawah, atas = KUANTIL[h]
     return {"tanggal": target.isoformat(), "harga_rp": titik, "sumber": "prakiraan",
             "batas_bawah_rp": titik * math.exp(bawah),
-            "batas_atas_rp": titik * math.exp(atas), "kepastian": "rentang_90"}
+            "batas_atas_rp": titik * math.exp(atas),
+            "kepastian": "rentang_90", "jarak_dari_data_hari": jarak_dari_data}
 
 
 # --------------------------------------------------------------------- keputusan
@@ -206,7 +219,8 @@ def rekomendasi(masukan: dict) -> dict:
     bobot_patokan = max(bobot, target_g)
     biomass_target = bobot_patokan * hidup / 1000.0
 
-    prakiraan = prakiraan_harga(masukan["harga_harian_terakhir"], tanggal, hari)
+    prakiraan = prakiraan_harga(masukan["harga_harian_terakhir"], tanggal, hari,
+                                masukan.get("tanggal_data_terakhir"))
     harga_target = prakiraan["harga_rp"]
 
     pakan_per_hari = float(masukan.get("pakan_interval_g") or 0) / interval

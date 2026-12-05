@@ -244,19 +244,40 @@ final class ModelPanen
     /**
      * Prakiraan harga pada tanggal acuan + horizon.
      *
-     * Di dalam rentang data: rata-rata bergerak + rentang 90%.
-     * Di luar rentang data: skenario pola musiman, tanpa rentang.
+     * Tiga kemungkinan:
+     *   1. Target masih di dalam data → rata-rata bergerak + rentang 90%.
+     *   2. Target sudah lewat data, tetapi jaraknya masih di dalam horizon yang
+     *      kalibrasi kuantilnya tersedia (≤ 45 hari) → prakiraan maju dengan
+     *      rata-rata bergerak + rentang 90%. Inilah jalur yang dipakai untuk
+     *      harga besok/lusa setelah data diperbarui harian.
+     *   3. Target terlalu jauh melewati data → skenario pola musiman, tanpa
+     *      rentang, karena tidak ada dasar untuk menyempitkan ketidakpastian.
      *
      * @param list<float|int> $hargaHarian
      * @param \DateTimeInterface|string $tanggalAcuan
+     * @param string|null $tanggalDataTerakhir tanggal data harga nyata terakhir; bila null
+     *        dipakai nilai dari parameter model (untuk pengujian dan kompatibilitas)
      * @return array<string, mixed>
      */
-    public function prakiraanHarga(array $hargaHarian, $tanggalAcuan, int $horizonHari): array
-    {
+    public function prakiraanHarga(
+        array $hargaHarian,
+        $tanggalAcuan,
+        int $horizonHari,
+        ?string $tanggalDataTerakhir = null
+    ): array {
         $acuan = self::keTanggal($tanggalAcuan);
         $target = $acuan->modify('+' . (int) floor($horizonHari) . ' days');
 
-        if ($target > $this->tanggalTerakhir) {
+        $batasData = $tanggalDataTerakhir === null
+            ? $this->tanggalTerakhir
+            : self::keTanggal($tanggalDataTerakhir);
+
+        // Jarak dihitung dari data harga terakhir, bukan dari tanggal acuan.
+        // Tanggal acuan bisa berasal dari kalender sandbox yang berjalan lebih
+        // cepat, sehingga jarak sebenarnya ke data nyata bisa jauh lebih besar.
+        $jarakDariData = (int) $batasData->diff($target)->format('%r%a');
+
+        if ($jarakDariData > $this->horizonMaks) {
             $hariKe = (int) $target->format('z') + 1;
             $indeks = $this->indeksMusiman[$hariKe] ?? 1.0;
 
@@ -267,11 +288,13 @@ final class ModelPanen
                 'batas_bawah_rp' => null,
                 'batas_atas_rp' => null,
                 'kepastian' => 'skenario',
+                'jarak_dari_data_hari' => $jarakDariData,
             ];
         }
 
         $titik = $this->rataBergerak($hargaHarian);
-        $h = min(max($horizonHari, 1), $this->horizonMaks);
+        // Lebar rentang mengikuti jarak nyata ke data, bukan horizon sandbox.
+        $h = min(max($jarakDariData, 1), $this->horizonMaks);
         [$bawah, $atas] = $this->kuantil[$h];
 
         return [
@@ -281,6 +304,7 @@ final class ModelPanen
             'batas_bawah_rp' => $titik * exp($bawah),
             'batas_atas_rp' => $titik * exp($atas),
             'kepastian' => 'rentang_90',
+            'jarak_dari_data_hari' => $jarakDariData,
         ];
     }
 
@@ -339,7 +363,12 @@ final class ModelPanen
         $bobotPatokan = max($bobot, $targetG);
         $biomassTarget = $bobotPatokan * $hidup / 1000.0;
 
-        $prakiraan = $this->prakiraanHarga($masukan['harga_harian_terakhir'], $tanggal, (int) floor($hari));
+        $prakiraan = $this->prakiraanHarga(
+            $masukan['harga_harian_terakhir'],
+            $tanggal,
+            (int) floor($hari),
+            isset($masukan['tanggal_data_terakhir']) ? (string) $masukan['tanggal_data_terakhir'] : null,
+        );
         $hargaTarget = $prakiraan['harga_rp'];
 
         $pakanPerHari = (float) ($masukan['pakan_interval_g'] ?? 0) / $interval;

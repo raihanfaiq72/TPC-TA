@@ -181,6 +181,15 @@
         harga_break_even_rp: number;
         margin_break_even_persen: number;
         harga_terakhir?: { tanggal: string; harga_rp: number };
+        harga_ringkasan?: {
+            tanggal_terakhir: string;
+            harga_terakhir_rp: number;
+            jumlah_hari: number;
+            umur_hari: number;
+            segar: boolean;
+            diperbarui_pada: string | null;
+            batas_segar_hari: number;
+        };
         riwayat_sampling?: Array<{ tanggal: string; bobot_g: number }>;
         prakiraan_bobot?: Array<{ tanggal: string; bobot_g: number; jenis: string }>;
         lingkungan?: Record<string, number | null>;
@@ -199,6 +208,10 @@
                 wilayah: string;
                 arti: string;
                 catatan: string;
+                segar?: boolean;
+                umur_data_hari?: number;
+                diperbarui_pada?: string | null;
+                selisih_hari?: number;
             };
             harga_target: {
                 nilai_rp: number;
@@ -225,6 +238,8 @@
             keputusan: {
                 nilai: string;
                 kepastian: string;
+                fase?: string | null;
+                catatan_fase?: string | null;
                 ringkas: string;
                 arti_kepastian: string;
             };
@@ -288,6 +303,7 @@
     let clockNow = $state(Date.now());
     let recommendation = $state<Recommendation | null>(null);
     let panen = $state<HasilPanen | null>(null);
+    let panenPesan = $state<string | null>(null);
     let playing = $state(false);
     let simulationSpeed = $state(1);
     let feedActive = $state(false);
@@ -465,13 +481,23 @@
 
             if (!response.ok) {
                 panen = null;
+                panenPesan = 'Rekomendasi panen belum bisa dimuat.';
                 return;
             }
 
-            const body = (await response.json()) as HasilPanen;
-            panen = body.status === 'ok' ? body : null;
+            const body = (await response.json()) as HasilPanen & { alasan?: string; peringatan?: string[] };
+
+            if (body.status === 'ok') {
+                panen = body;
+                panenPesan = null;
+                return;
+            }
+
+            panen = null;
+            panenPesan = body.alasan ?? 'Rekomendasi panen belum tersedia untuk kolam ini.';
         } catch {
             panen = null;
+            panenPesan = 'Rekomendasi panen belum bisa dimuat.';
         }
     }
 
@@ -3133,7 +3159,7 @@
         </div>
     </section>
 
-    <HarvestPlanMockup hasil={panen} />
+    <HarvestPlanMockup hasil={panen} pesan={panenPesan} onperbarui={loadPanen} />
 {/if}
 
 {#if deviceModalOpen && selectedDevice}

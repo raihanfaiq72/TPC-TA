@@ -40,7 +40,66 @@ class PanenRecommendationService
         $hasil = $this->model->rekomendasi($masukan['nilai']) + $masukan['meta'];
 
         if (($hasil['status'] ?? null) === 'ok') {
-            $hasil['penjelasan'] = $this->penjelasan($hasil);
+            $hasil = $this->sesuaikanFase($hasil);
+
+            if (($hasil['status'] ?? null) === 'ok') {
+                $hasil['penjelasan'] = $this->penjelasan($hasil);
+            }
+        }
+
+        return $hasil;
+    }
+
+    /**
+     * Menyesuaikan penyajian menurut fase budidaya.
+     *
+     * Dua hal yang dijaga di sini:
+     *
+     * 1. Tanpa catatan pakan, biaya pakan dianggap nol sehingga break-even
+     *    jatuh ke angka yang tidak masuk akal. Sistem menolak memberi
+     *    keputusan ekonomi daripada menampilkan saran yang menyesatkan.
+     * 2. Pada fase awal, kenaikan bobot sangat besar sehingga margin
+     *    break-even bisa di atas 90%. Angka itu benar secara aritmetika,
+     *    tetapi belum berguna sebagai saran: keputusan panen belum ditentukan
+     *    harga. Ditandai agar tidak dibaca sebagai rekomendasi.
+     *
+     * @param  array<string, mixed>  $hasil
+     * @return array<string, mixed>
+     */
+    private function sesuaikanFase(array $hasil): array
+    {
+        $umur = (float) ($hasil['umur_hari'] ?? 0);
+        $pakan = (float) ($hasil['pakan_interval_g'] ?? 0);
+        $margin = (float) ($hasil['margin_break_even_persen'] ?? 0);
+
+        // 1. Data pakan hilang pada siklus yang sudah berjalan beberapa hari.
+        if ($pakan <= 0 && $umur > 3) {
+            return [
+                'status' => 'tidak_dapat_diestimasi',
+                'alasan' => 'Catatan pakan pada interval ini belum ada, sehingga biaya pakan tidak bisa dihitung. '
+                    .'Tanpa biaya pakan, harga break-even akan tampak jauh lebih rendah daripada kenyataan. '
+                    .'Lengkapi data pakan, lalu muat ulang.',
+                'bobot_sekarang_g' => $hasil['bobot_sekarang_g'] ?? null,
+                'bobot_target_g' => $hasil['bobot_target_g'] ?? null,
+                'umur_hari' => $umur,
+                'peringatan' => [
+                    'Rekomendasi ekonomi ditahan sampai ada catatan pakan minimal satu interval.',
+                ],
+            ] + ($hasil['meta'] ?? []);
+        }
+
+        // 2. Fase awal: harga belum menentukan, beri catatan eksplisit.
+        if ($margin > 50) {
+            $hasil['fase'] = 'awal';
+            $hasil['catatan_fase'] = sprintf(
+                'Ikan masih berada di fase pertumbuhan cepat, sehingga margin break-even %.0f%% — '
+                .'harga boleh turun sangat banyak sebelum menunggu merugikan. Pada fase ini keputusan panen '
+                .'ditentukan pertumbuhan, bukan harga; pemantauan harga baru relevan menjelang target.',
+                $margin,
+            );
+        } else {
+            $hasil['fase'] = 'menjelang_panen';
+            $hasil['catatan_fase'] = null;
         }
 
         return $hasil;
@@ -93,16 +152,26 @@ class PanenRecommendationService
                 'nilai_rp' => (float) $hasil['harga_sekarang_rp'],
                 'tanggal' => $tanggalHarga->toDateString(),
                 'umur_hari' => $umurHarga,
-                'status' => $lewatData ? 'historis' : 'terkini',
+                'status' => $hasil['harga_status'] ?? ($lewatData ? 'historis' : 'terkini'),
+                'segar' => (bool) ($hasil['harga_ringkasan']['segar'] ?? false),
+                'umur_data_hari' => (int) ($hasil['harga_ringkasan']['umur_hari'] ?? 0),
+                'diperbarui_pada' => $hasil['harga_ringkasan']['diperbarui_pada'] ?? null,
                 'sumber' => (string) config('modelling.harga_meta.sumber', 'Info Pangan Jakarta'),
                 'level' => (string) config('modelling.harga_meta.level_harga', 'eceran pasar'),
                 'wilayah' => (string) config('modelling.harga_meta.wilayah', 'DKI Jakarta'),
                 'arti' => 'Harga yang dibayar pembeli di pasar eceran, bukan harga yang diterima pembudidaya. '
                     .'Selisihnya bisa 20–30% lebih rendah di tingkat pengepul.',
-                'catatan' => $lewatData
-                    ? "Ini harga nyata terakhir yang tercatat ({$tanggalHarga->toDateString()}), "
-                        ."dipakai sebagai acuan karena belum ada data harga untuk {$tanggalSampling->toDateString()}."
-                    : "Harga nyata pada {$tanggalHarga->toDateString()}.",
+                'catatan' => match ($hasil['harga_status'] ?? '') {
+                    'sebelum_data' => "Data harga belum mencakup tanggal sandbox "
+                        ."({$tanggalSampling->toDateString()}). Dipakai harga paling awal yang tersedia "
+                        ."({$tanggalHarga->toDateString()}), sehingga angkanya indikatif.",
+                    'historis' => "Kalender sandbox sudah berada di {$tanggalSampling->toDateString()}, "
+                        ."sedangkan harga pasar nyata baru tercatat sampai {$tanggalHarga->toDateString()} "
+                        ."(selisih {$umurHarga} hari). Dipakai harga terakhir yang tersedia; "
+                        .'nilai panen sekarang bersifat perkiraan, bukan harga yang benar-benar berlaku.',
+                    default => "Harga nyata pada {$tanggalHarga->toDateString()}.",
+                },
+                'selisih_hari' => $umurHarga,
             ],
             'harga_target' => [
                 'nilai_rp' => (float) $hasil['harga_target_rp'],
@@ -139,6 +208,8 @@ class PanenRecommendationService
             'keputusan' => [
                 'nilai' => (string) $hasil['keputusan'],
                 'kepastian' => (string) $hasil['kepastian'],
+                'fase' => $hasil['fase'] ?? null,
+                'catatan_fase' => $hasil['catatan_fase'] ?? null,
                 'ringkas' => match ((string) $hasil['keputusan']) {
                     'menunggu' => 'Menunggu ke target masih menguntungkan.',
                     'panen_sekarang' => 'Menjual sekarang lebih menguntungkan.',
@@ -201,6 +272,29 @@ class PanenRecommendationService
             $sampling,
         );
 
+        // Harga dipotong pada tanggal sampling. Tanpa ini, tanggal sandbox di
+        // masa lalu akan memakai harga yang belum terjadi saat itu.
+        $tanggalAcuanHarga = $tanggalSampling->toDateString();
+        $hargaPada = $this->harga->terakhirSampai($tanggalAcuanHarga);
+        $statusHarga = 'terkini';
+
+        if ($hargaPada === null) {
+            // Sampling lebih awal daripada seluruh data harga.
+            $hargaPada = $this->harga->pertama();
+            $statusHarga = 'sebelum_data';
+        } elseif ($tanggalAcuanHarga > $hargaPada['tanggal']) {
+            // Kalender sandbox sudah melewati harga nyata terakhir.
+            $statusHarga = 'historis';
+        }
+
+        $hargaHarian = $statusHarga === 'sebelum_data'
+            ? $this->harga->nTerakhir()
+            : $this->harga->nTerakhirSampai($tanggalAcuanHarga);
+
+        if ($hargaHarian === []) {
+            $hargaHarian = $this->harga->nTerakhir();
+        }
+
         $nilai = [
             'tanggal_evaluasi' => $tanggalSampling->toDateString(),
             'bobot_sekarang_g' => (float) $sampling->bobot_rata_g,
@@ -211,8 +305,9 @@ class PanenRecommendationService
             'jumlah_ikan_mati_interval_ekor' => $kematian['interval'],
             'jumlah_ikan_ditebar' => $siklus['jumlah_tebar'],
             'jumlah_ikan_mati_kumulatif' => $kematian['kumulatif'],
-            'harga_sekarang_rp' => $this->harga->terakhir()['harga_rp'],
-            'harga_harian_terakhir' => $this->harga->nTerakhir(),
+            'harga_sekarang_rp' => $hargaPada['harga_rp'],
+            'harga_harian_terakhir' => $hargaHarian,
+            'tanggal_data_terakhir' => $hargaPada['tanggal'],
         ];
         if ($intervalHari !== null) {
             $nilai['interval_hari'] = $intervalHari;
@@ -235,7 +330,9 @@ class PanenRecommendationService
                 'bobot_sekarang_g' => (float) $sampling->bobot_rata_g,
                 'pakan_interval_g' => $pakanInterval,
                 'peringatan' => $peringatan,
-                'harga_terakhir' => $this->harga->terakhir(),
+                'harga_terakhir' => $hargaPada,
+                'harga_status' => $statusHarga,
+                'harga_ringkasan' => $this->harga->ringkasan(),
             ],
         ];
     }

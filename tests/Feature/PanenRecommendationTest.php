@@ -253,7 +253,7 @@ test('tanggal sandbox setelah data harga ditandai historis dan skenario', functi
 
     expect($penjelasan['harga']['status'])->toBe('historis')
         ->and($penjelasan['harga']['umur_hari'])->toBeGreaterThan(0)
-        ->and($penjelasan['harga']['catatan'])->toContain('harga nyata terakhir')
+        ->and($penjelasan['harga']['catatan'])->toContain('harga pasar nyata baru tercatat sampai')
         ->and($penjelasan['harga_target']['status'])->toBe('skenario')
         ->and($penjelasan['harga_target']['arti'])->toContain('Bukan prakiraan');
 });

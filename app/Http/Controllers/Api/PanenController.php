@@ -43,10 +43,14 @@ class PanenController extends Controller
         } catch (Throwable $e) {
             report($e);
 
+            $pesan = str_contains($e->getMessage(), 'Data harga belum tersedia')
+                ? 'Data harga pasar belum tersedia. Jalankan pembaruan harga, lalu muat ulang halaman.'
+                : 'Model panen tidak dapat dijalankan: '.$e->getMessage();
+
             return response()->json([
-                'status' => 'gagal',
-                'alasan' => 'Model panen tidak dapat dijalankan: '.$e->getMessage(),
-            ], 500);
+                'status' => 'tidak_tersedia',
+                'alasan' => $pesan,
+            ]);
         }
 
         if (($hasil['status'] ?? null) !== 'ok') {

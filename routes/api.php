@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AnalisisController;
 use App\Http\Controllers\Api\DatasetController;
+use App\Http\Controllers\Api\HargaController;
 use App\Http\Controllers\Api\IkanController;
 use App\Http\Controllers\Api\KolamController;
 use App\Http\Controllers\Api\LingkunganController;
@@ -113,6 +114,14 @@ Route::middleware('throttle:600,1')->group(function () {
     Route::get('/kolam/{kolamId}/panen', [PanenController::class, 'show'])
         ->whereNumber('kolamId')
         ->name('api.kolam.panen');
+
+    Route::prefix('harga')
+        ->name('api.harga.')
+        ->controller(HargaController::class)
+        ->group(function () {
+            Route::get('/status', 'status')->name('status');
+            Route::post('/perbarui', 'perbarui')->name('perbarui');
+        });
 
     Route::prefix('kolam/{kolamId}/export')
         ->name('api.kolam.export.')

@@ -2576,8 +2576,8 @@
     "tanggal": "2025-05-19",
     "harga_rp": 29489.833333,
     "sumber": "prakiraan",
-    "batas_bawah_rp": 28556.036397,
-    "batas_atas_rp": 30663.519061
+    "batas_bawah_rp": 28705.461887,
+    "batas_atas_rp": 30290.299084
    }
   },
   {
@@ -2622,8 +2622,8 @@
     "tanggal": "2025-07-07",
     "harga_rp": 28892.466667,
     "sumber": "prakiraan",
-    "batas_bawah_rp": 28069.325133,
-    "batas_atas_rp": 29791.234028
+    "batas_bawah_rp": 28123.983997,
+    "batas_atas_rp": 29676.717624
    }
   },
   {
@@ -2668,8 +2668,8 @@
     "tanggal": "2024-06-22",
     "harga_rp": 28346.633333,
     "sumber": "prakiraan",
-    "batas_bawah_rp": 27496.376105,
-    "batas_atas_rp": 29360.346192
+    "batas_bawah_rp": 27592.668754,
+    "batas_atas_rp": 29116.068307
    }
   },
   {
@@ -2712,10 +2712,10 @@
    },
    "harapan": {
     "tanggal": "2026-12-21",
-    "harga_rp": 31314.349953,
-    "sumber": "skenario_pola_musiman",
-    "batas_bawah_rp": null,
-    "batas_atas_rp": null
+    "harga_rp": 30996.433333,
+    "sumber": "prakiraan",
+    "batas_bawah_rp": 30089.579253,
+    "batas_atas_rp": 32149.954051
    }
   },
   {
@@ -2760,8 +2760,8 @@
     "tanggal": "2026-09-28",
     "harga_rp": 30834.5,
     "sumber": "prakiraan",
-    "batas_bawah_rp": 29938.474009,
-    "batas_atas_rp": 32029.590743
+    "batas_bawah_rp": 30014.363071,
+    "batas_atas_rp": 31671.465096
    }
   },
   {
@@ -2806,8 +2806,8 @@
     "tanggal": "2026-05-09",
     "harga_rp": 30568.8,
     "sumber": "prakiraan",
-    "batas_bawah_rp": 29660.892289,
-    "batas_atas_rp": 31803.445731
+    "batas_bawah_rp": 29755.730167,
+    "batas_atas_rp": 31398.552992
    }
   },
   {
@@ -2898,8 +2898,8 @@
     "tanggal": "2026-11-18",
     "harga_rp": 30992.7,
     "sumber": "prakiraan",
-    "batas_bawah_rp": 30129.436195,
-    "batas_atas_rp": 31909.093627
+    "batas_bawah_rp": 30168.355263,
+    "batas_atas_rp": 31833.959243
    }
   },
   {
@@ -2944,8 +2944,8 @@
     "tanggal": "2025-10-27",
     "harga_rp": 29017.133333,
     "sumber": "prakiraan",
-    "batas_bawah_rp": 28203.446594,
-    "batas_atas_rp": 30147.768071
+    "batas_bawah_rp": 28245.334776,
+    "batas_atas_rp": 29804.768216
    }
   },
   {
@@ -2990,8 +2990,8 @@
     "tanggal": "2024-10-12",
     "harga_rp": 28661.866667,
     "sumber": "prakiraan",
-    "batas_bawah_rp": 27767.586539,
-    "batas_atas_rp": 29680.239681
+    "batas_bawah_rp": 27899.517502,
+    "batas_atas_rp": 29439.858267
    }
   },
   {
@@ -3036,8 +3036,8 @@
     "tanggal": "2024-04-24",
     "harga_rp": 28480.2,
     "sumber": "prakiraan",
-    "batas_bawah_rp": 27652.58809,
-    "batas_atas_rp": 29584.042234
+    "batas_bawah_rp": 27722.682811,
+    "batas_atas_rp": 29253.260479
    }
   },
   {
@@ -3082,8 +3082,8 @@
     "tanggal": "2026-08-19",
     "harga_rp": 30574.633333,
     "sumber": "prakiraan",
-    "batas_bawah_rp": 29662.632514,
-    "batas_atas_rp": 31656.275017
+    "batas_bawah_rp": 29761.408345,
+    "batas_atas_rp": 31404.544664
    }
   },
   {
@@ -3128,8 +3128,8 @@
     "tanggal": "2025-01-02",
     "harga_rp": 28640.0,
     "sumber": "prakiraan",
-    "batas_bawah_rp": 27780.943239,
-    "batas_atas_rp": 29664.204036
+    "batas_bawah_rp": 27878.232446,
+    "batas_atas_rp": 29417.398056
    }
   },
   {
@@ -3174,8 +3174,8 @@
     "tanggal": "2026-07-07",
     "harga_rp": 30634.2,
     "sumber": "prakiraan",
-    "batas_bawah_rp": 29724.349878,
-    "batas_atas_rp": 31871.487177
+    "batas_bawah_rp": 29819.390656,
+    "batas_atas_rp": 31465.728196
    }
   },
   {
@@ -3220,8 +3220,8 @@
     "tanggal": "2026-01-08",
     "harga_rp": 29807.4,
     "sumber": "prakiraan",
-    "batas_bawah_rp": 28933.961937,
-    "batas_atas_rp": 30736.455961
+    "batas_bawah_rp": 29014.581907,
+    "batas_atas_rp": 30616.485713
    }
   },
   {
@@ -3266,8 +3266,8 @@
     "tanggal": "2025-10-21",
     "harga_rp": 29021.333333,
     "sumber": "prakiraan",
-    "batas_bawah_rp": 28188.261398,
-    "batas_atas_rp": 30153.92313
+    "batas_bawah_rp": 28249.423064,
+    "batas_atas_rp": 29809.08222
    }
   },
   {
@@ -3312,8 +3312,8 @@
     "tanggal": "2026-05-30",
     "harga_rp": 30752.133333,
     "sumber": "prakiraan",
-    "batas_bawah_rp": 29814.509826,
-    "batas_atas_rp": 32010.876299
+    "batas_bawah_rp": 29934.187195,
+    "batas_atas_rp": 31586.862686
    }
   },
   {
@@ -3358,8 +3358,8 @@
     "tanggal": "2024-07-09",
     "harga_rp": 28236.633333,
     "sumber": "prakiraan",
-    "batas_bawah_rp": 27347.739875,
-    "batas_atas_rp": 29262.975568
+    "batas_bawah_rp": 27485.594537,
+    "batas_atas_rp": 29003.08249
    }
   },
   {
@@ -3404,8 +3404,8 @@
     "tanggal": "2025-09-07",
     "harga_rp": 28914.133333,
     "sumber": "prakiraan",
-    "batas_bawah_rp": 28068.200529,
-    "batas_atas_rp": 29990.162032
+    "batas_bawah_rp": 28145.074373,
+    "batas_atas_rp": 29698.972406
    }
   },
   {
@@ -3450,8 +3450,8 @@
     "tanggal": "2025-12-18",
     "harga_rp": 29294.533333,
     "sumber": "prakiraan",
-    "batas_bawah_rp": 28440.727813,
-    "batas_atas_rp": 30268.148313
+    "batas_bawah_rp": 28515.356482,
+    "batas_atas_rp": 30089.697902
    }
   },
   {
@@ -3496,8 +3496,8 @@
     "tanggal": "2026-09-15",
     "harga_rp": 30594.666667,
     "sumber": "prakiraan",
-    "batas_bawah_rp": 29668.387043,
-    "batas_atas_rp": 31711.639504
+    "batas_bawah_rp": 29780.908831,
+    "batas_atas_rp": 31425.121778
    }
   },
   {
@@ -3542,8 +3542,8 @@
     "tanggal": "2026-01-31",
     "harga_rp": 29881.066667,
     "sumber": "prakiraan",
-    "batas_bawah_rp": 28985.858579,
-    "batas_atas_rp": 30961.111659
+    "batas_bawah_rp": 29086.289185,
+    "batas_atas_rp": 30692.151971
    }
   },
   {
@@ -3588,8 +3588,8 @@
     "tanggal": "2024-06-12",
     "harga_rp": 28293.8,
     "sumber": "prakiraan",
-    "batas_bawah_rp": 27487.714379,
-    "batas_atas_rp": 29173.944443
+    "batas_bawah_rp": 27541.240683,
+    "batas_atas_rp": 29061.800877
    }
   },
   {
@@ -3634,8 +3634,8 @@
     "tanggal": "2025-09-30",
     "harga_rp": 28963.166667,
     "sumber": "prakiraan",
-    "batas_bawah_rp": 28059.485665,
-    "batas_atas_rp": 29992.245048
+    "batas_bawah_rp": 28192.803516,
+    "batas_atas_rp": 29749.33669
    }
   },
   {
@@ -3680,8 +3680,8 @@
     "tanggal": "2026-01-02",
     "harga_rp": 29577.766667,
     "sumber": "prakiraan",
-    "batas_bawah_rp": 28645.645717,
-    "batas_atas_rp": 30764.685127
+    "batas_bawah_rp": 28791.056367,
+    "batas_atas_rp": 30380.619261
    }
   },
   {
@@ -3726,8 +3726,8 @@
     "tanggal": "2025-10-05",
     "harga_rp": 29090.366667,
     "sumber": "prakiraan",
-    "batas_bawah_rp": 28204.632838,
-    "batas_atas_rp": 30117.849545
+    "batas_bawah_rp": 28316.620247,
+    "batas_atas_rp": 29879.989379
    }
   },
   {
@@ -3772,8 +3772,8 @@
     "tanggal": "2024-06-11",
     "harga_rp": 28381.0,
     "sumber": "prakiraan",
-    "batas_bawah_rp": 27526.582242,
-    "batas_atas_rp": 29350.004947
+    "batas_bawah_rp": 27626.121335,
+    "batas_atas_rp": 29151.367815
    }
   },
   {
@@ -3818,8 +3818,8 @@
     "tanggal": "2024-03-18",
     "harga_rp": 28406.966667,
     "sumber": "prakiraan",
-    "batas_bawah_rp": 27546.921526,
-    "batas_atas_rp": 29444.069325
+    "batas_bawah_rp": 27651.39734,
+    "batas_atas_rp": 29178.039315
    }
   },
   {
@@ -3864,8 +3864,8 @@
     "tanggal": "2025-03-14",
     "harga_rp": 28885.033333,
     "sumber": "prakiraan",
-    "batas_bawah_rp": 28015.441514,
-    "batas_atas_rp": 29871.247356
+    "batas_bawah_rp": 28116.748375,
+    "batas_atas_rp": 29669.082522
    }
   },
   {
@@ -3910,8 +3910,8 @@
     "tanggal": "2024-06-14",
     "harga_rp": 28558.4,
     "sumber": "prakiraan",
-    "batas_bawah_rp": 27728.498325,
-    "batas_atas_rp": 29715.246196
+    "batas_bawah_rp": 27798.802845,
+    "batas_atas_rp": 29333.583123
    }
   },
   {
@@ -3956,8 +3956,8 @@
     "tanggal": "2026-08-24",
     "harga_rp": 30525.3,
     "sumber": "prakiraan",
-    "batas_bawah_rp": 29662.382504,
-    "batas_atas_rp": 31798.812457
+    "batas_bawah_rp": 29713.387181,
+    "batas_atas_rp": 31353.872237
    }
   },
   {
@@ -4002,8 +4002,8 @@
     "tanggal": "2025-01-11",
     "harga_rp": 28440.066667,
     "sumber": "prakiraan",
-    "batas_bawah_rp": 27539.51064,
-    "batas_atas_rp": 29571.972024
+    "batas_bawah_rp": 27683.616945,
+    "batas_atas_rp": 29212.037775
    }
   },
   {
@@ -4048,8 +4048,8 @@
     "tanggal": "2024-09-04",
     "harga_rp": 28596.533333,
     "sumber": "prakiraan",
-    "batas_bawah_rp": 27765.523511,
-    "batas_atas_rp": 29754.924238
+    "batas_bawah_rp": 27835.921907,
+    "batas_atas_rp": 29372.751539
    }
   },
   {
@@ -4094,8 +4094,8 @@
     "tanggal": "2024-07-04",
     "harga_rp": 28236.266667,
     "sumber": "prakiraan",
-    "batas_bawah_rp": 27334.402142,
-    "batas_atas_rp": 29235.045652
+    "batas_bawah_rp": 27485.237623,
+    "batas_atas_rp": 29002.705871
    }
   },
   {
@@ -4140,8 +4140,8 @@
     "tanggal": "2026-02-03",
     "harga_rp": 29862.666667,
     "sumber": "prakiraan",
-    "batas_bawah_rp": 28855.185044,
-    "batas_atas_rp": 30900.011881
+    "batas_bawah_rp": 29068.378589,
+    "batas_atas_rp": 30673.252526
    }
   },
   {
@@ -4186,8 +4186,8 @@
     "tanggal": "2024-02-19",
     "harga_rp": 28520.866667,
     "sumber": "prakiraan",
-    "batas_bawah_rp": 27609.58742,
-    "batas_atas_rp": 29550.277721
+    "batas_bawah_rp": 27762.267824,
+    "batas_atas_rp": 29295.030993
    }
   },
   {
@@ -4232,8 +4232,8 @@
     "tanggal": "2024-07-19",
     "harga_rp": 28267.933333,
     "sumber": "prakiraan",
-    "batas_bawah_rp": 27421.053173,
-    "batas_atas_rp": 29289.671954
+    "batas_bawah_rp": 27516.062019,
+    "batas_atas_rp": 29035.232091
    }
   },
   {
@@ -4278,8 +4278,8 @@
     "tanggal": "2025-09-18",
     "harga_rp": 28718.233333,
     "sumber": "prakiraan",
-    "batas_bawah_rp": 27879.577286,
-    "batas_atas_rp": 29920.910601
+    "batas_bawah_rp": 27954.384927,
+    "batas_atas_rp": 29497.754938
    }
   },
   {
@@ -4324,8 +4324,8 @@
     "tanggal": "2024-11-30",
     "harga_rp": 28544.266667,
     "sumber": "prakiraan",
-    "batas_bawah_rp": 27746.956112,
-    "batas_atas_rp": 29687.785795
+    "batas_bawah_rp": 27785.04543,
+    "batas_atas_rp": 29319.066157
    }
   },
   {
@@ -4370,8 +4370,8 @@
     "tanggal": "2026-06-07",
     "harga_rp": 30631.4,
     "sumber": "prakiraan",
-    "batas_bawah_rp": 29699.395421,
-    "batas_atas_rp": 31743.492269
+    "batas_bawah_rp": 29816.665131,
+    "batas_atas_rp": 31462.852193
    }
   },
   {
@@ -4620,8 +4620,8 @@
     "harga_sekarang_rp": 31300.0,
     "harga_target_rp": 30574.63,
     "sumber_harga_target": "prakiraan",
-    "harga_target_bawah_rp": 29606.49,
-    "harga_target_atas_rp": 31791.49,
+    "harga_target_bawah_rp": 29761.41,
+    "harga_target_atas_rp": 31404.54,
     "nilai_sekarang_rp": 73868.0,
     "nilai_target_kotor_rp": 481642.2,
     "biaya_pakan_rp": 86215.61,
@@ -4631,7 +4631,7 @@
     "keputusan": "menunggu",
     "kepastian": "pasti",
     "fitur_di_luar_rentang": [],
-    "alasan": "Bahkan batas bawah prakiraan (Rp29.606/kg) masih di atas harga break-even Rp10.162/kg."
+    "alasan": "Bahkan batas bawah prakiraan (Rp29.761/kg) masih di atas harga break-even Rp10.162/kg."
    }
   },
   {
@@ -4744,8 +4744,8 @@
     "harga_sekarang_rp": 31000.0,
     "harga_target_rp": 30635.1,
     "sumber_harga_target": "prakiraan",
-    "harga_target_bawah_rp": 29738.82,
-    "harga_target_atas_rp": 31775.17,
+    "harga_target_bawah_rp": 29820.27,
+    "harga_target_atas_rp": 31466.65,
     "nilai_sekarang_rp": 353400.0,
     "nilai_target_kotor_rp": 490774.3,
     "biaya_pakan_rp": 81647.32,
@@ -4755,7 +4755,7 @@
     "keputusan": "menunggu",
     "kepastian": "pasti",
     "fitur_di_luar_rentang": [],
-    "alasan": "Bahkan batas bawah prakiraan (Rp29.739/kg) masih di atas harga break-even Rp27.157/kg."
+    "alasan": "Bahkan batas bawah prakiraan (Rp29.820/kg) masih di atas harga break-even Rp27.157/kg."
    }
   },
   {
@@ -4942,8 +4942,8 @@
     "harga_sekarang_rp": 29293.0,
     "harga_target_rp": 29803.87,
     "sumber_harga_target": "prakiraan",
-    "harga_target_bawah_rp": 28860.13,
-    "harga_target_atas_rp": 30990.05,
+    "harga_target_bawah_rp": 29011.14,
+    "harga_target_atas_rp": 30612.86,
     "nilai_sekarang_rp": 207394.44,
     "nilai_target_kotor_rp": 492359.88,
     "biaya_pakan_rp": 181469.61,
@@ -4953,7 +4953,7 @@
     "keputusan": "menunggu",
     "kepastian": "pasti",
     "fitur_di_luar_rentang": [],
-    "alasan": "Bahkan batas bawah prakiraan (Rp28.860/kg) masih di atas harga break-even Rp23.539/kg."
+    "alasan": "Bahkan batas bawah prakiraan (Rp29.011/kg) masih di atas harga break-even Rp23.539/kg."
    }
   },
   {
@@ -5610,8 +5610,8 @@
     "harga_sekarang_rp": 28635.0,
     "harga_target_rp": 28600.2,
     "sumber_harga_target": "prakiraan",
-    "harga_target_bawah_rp": 27768.28,
-    "harga_target_atas_rp": 29556.61,
+    "harga_target_bawah_rp": 27839.49,
+    "harga_target_atas_rp": 29376.52,
     "nilai_sekarang_rp": 129127.61,
     "nilai_target_kotor_rp": 411213.78,
     "biaya_pakan_rp": 54006.39,
@@ -5621,7 +5621,7 @@
     "keputusan": "menunggu",
     "kepastian": "pasti",
     "fitur_di_luar_rentang": [],
-    "alasan": "Bahkan batas bawah prakiraan (Rp27.768/kg) masih di atas harga break-even Rp12.737/kg."
+    "alasan": "Bahkan batas bawah prakiraan (Rp27.839/kg) masih di atas harga break-even Rp12.737/kg."
    }
   },
   {
@@ -5827,8 +5827,8 @@
     "harga_sekarang_rp": 28627.0,
     "harga_target_rp": 28512.73,
     "sumber_harga_target": "prakiraan",
-    "harga_target_bawah_rp": 27678.54,
-    "harga_target_atas_rp": 29573.82,
+    "harga_target_bawah_rp": 27754.35,
+    "harga_target_atas_rp": 29286.68,
     "nilai_sekarang_rp": 206530.79,
     "nilai_target_kotor_rp": 433336.57,
     "biaya_pakan_rp": 89444.85,
@@ -5838,7 +5838,7 @@
     "keputusan": "menunggu",
     "kepastian": "pasti",
     "fitur_di_luar_rentang": [],
-    "alasan": "Bahkan batas bawah prakiraan (Rp27.679/kg) masih di atas harga break-even Rp19.475/kg."
+    "alasan": "Bahkan batas bawah prakiraan (Rp27.754/kg) masih di atas harga break-even Rp19.475/kg."
    }
   },
   {
@@ -6493,8 +6493,8 @@
     "harga_sekarang_rp": 29230.0,
     "harga_target_rp": 29428.7,
     "sumber_harga_target": "prakiraan",
-    "harga_target_bawah_rp": 28569.3,
-    "harga_target_atas_rp": 30661.13,
+    "harga_target_bawah_rp": 28645.95,
+    "harga_target_atas_rp": 30227.51,
     "nilai_sekarang_rp": 202401.54,
     "nilai_target_kotor_rp": 490718.0,
     "biaya_pakan_rp": 108595.18,
@@ -6504,7 +6504,7 @@
     "keputusan": "menunggu",
     "kepastian": "pasti",
     "fitur_di_luar_rentang": [],
-    "alasan": "Bahkan batas bawah prakiraan (Rp28.569/kg) masih di atas harga break-even Rp18.651/kg."
+    "alasan": "Bahkan batas bawah prakiraan (Rp28.646/kg) masih di atas harga break-even Rp18.651/kg."
    }
   },
   {
@@ -7912,8 +7912,8 @@
     "harga_sekarang_rp": 28692.0,
     "harga_target_rp": 28822.07,
     "sumber_harga_target": "prakiraan",
-    "harga_target_bawah_rp": 27944.54,
-    "harga_target_atas_rp": 29901.85,
+    "harga_target_bawah_rp": 28055.46,
+    "harga_target_atas_rp": 29604.41,
     "nilai_sekarang_rp": 329431.68,
     "nilai_target_kotor_rp": 426513.91,
     "biaya_pakan_rp": 70375.65,
@@ -7923,7 +7923,7 @@
     "keputusan": "menunggu",
     "kepastian": "pasti",
     "fitur_di_luar_rentang": [],
-    "alasan": "Bahkan batas bawah prakiraan (Rp27.945/kg) masih di atas harga break-even Rp27.017/kg."
+    "alasan": "Bahkan batas bawah prakiraan (Rp28.055/kg) masih di atas harga break-even Rp27.017/kg."
    }
   },
   {
@@ -8131,8 +8131,8 @@
     "harga_sekarang_rp": 30560.0,
     "harga_target_rp": 30509.73,
     "sumber_harga_target": "prakiraan",
-    "harga_target_bawah_rp": 29591.23,
-    "harga_target_atas_rp": 31551.42,
+    "harga_target_bawah_rp": 29698.23,
+    "harga_target_atas_rp": 31337.88,
     "nilai_sekarang_rp": 7479.66,
     "nilai_target_kotor_rp": 462516.84,
     "biaya_pakan_rp": 36451.68,
@@ -8144,7 +8144,7 @@
     "fitur_di_luar_rentang": [
      "bobot_rata_rata_sampel_g"
     ],
-    "alasan": "Bahkan batas bawah prakiraan (Rp29.591/kg) masih di atas harga break-even Rp2.898/kg."
+    "alasan": "Bahkan batas bawah prakiraan (Rp29.698/kg) masih di atas harga break-even Rp2.898/kg."
    }
   },
   {
@@ -8422,8 +8422,8 @@
     "harga_sekarang_rp": 28491.0,
     "harga_target_rp": 28522.5,
     "sumber_harga_target": "prakiraan",
-    "harga_target_bawah_rp": 27692.84,
-    "harga_target_atas_rp": 29476.31,
+    "harga_target_bawah_rp": 27763.86,
+    "harga_target_atas_rp": 29296.71,
     "nilai_sekarang_rp": 48060.5,
     "nilai_target_kotor_rp": 411387.35,
     "biaya_pakan_rp": 30536.6,
@@ -8433,7 +8433,7 @@
     "keputusan": "menunggu",
     "kepastian": "pasti",
     "fitur_di_luar_rentang": [],
-    "alasan": "Bahkan batas bawah prakiraan (Rp27.693/kg) masih di atas harga break-even Rp5.449/kg."
+    "alasan": "Bahkan batas bawah prakiraan (Rp27.764/kg) masih di atas harga break-even Rp5.449/kg."
    }
   },
   {
@@ -8692,8 +8692,8 @@
     "harga_sekarang_rp": 29930.0,
     "harga_target_rp": 29919.87,
     "sumber_harga_target": "prakiraan",
-    "harga_target_bawah_rp": 28972.45,
-    "harga_target_atas_rp": 31110.67,
+    "harga_target_bawah_rp": 29124.06,
+    "harga_target_atas_rp": 30732.01,
     "nilai_sekarang_rp": 316142.9,
     "nilai_target_kotor_rp": 465560.1,
     "biaya_pakan_rp": 255516.65,
@@ -8703,7 +8703,7 @@
     "keputusan": "panen_sekarang",
     "kepastian": "pasti",
     "fitur_di_luar_rentang": [],
-    "alasan": "Bahkan batas atas prakiraan (Rp31.111/kg) di bawah harga break-even Rp36.738/kg."
+    "alasan": "Bahkan batas atas prakiraan (Rp30.732/kg) di bawah harga break-even Rp36.738/kg."
    }
   },
   {
@@ -8995,20 +8995,20 @@
     "biomass_sekarang_kg": 7.4317,
     "biomass_target_kg": 14.5451,
     "harga_sekarang_rp": 28511.0,
-    "harga_target_rp": 31323.0,
-    "sumber_harga_target": "skenario_pola_musiman",
-    "harga_target_bawah_rp": null,
-    "harga_target_atas_rp": null,
+    "harga_target_rp": 28418.53,
+    "sumber_harga_target": "prakiraan",
+    "harga_target_bawah_rp": 27531.85,
+    "harga_target_atas_rp": 29428.26,
     "nilai_sekarang_rp": 211884.2,
-    "nilai_target_kotor_rp": 455594.57,
+    "nilai_target_kotor_rp": 413349.02,
     "biaya_pakan_rp": 113162.38,
-    "nilai_target_bersih_rp": 342432.19,
+    "nilai_target_bersih_rp": 300186.63,
     "harga_break_even_rp": 22347.57,
     "margin_break_even_persen": 21.62,
     "keputusan": "menunggu",
-    "kepastian": "skenario",
+    "kepastian": "pasti",
     "fitur_di_luar_rentang": [],
-    "alasan": "Belum ada harga pasar nyata untuk tanggal target pada kalender sandbox. Angka menunggu memakai pola musiman 2024–2026, bukan prakiraan."
+    "alasan": "Bahkan batas bawah prakiraan (Rp27.532/kg) masih di atas harga break-even Rp22.348/kg."
    }
   },
   {
@@ -9267,8 +9267,8 @@
     "harga_sekarang_rp": 29400.0,
     "harga_target_rp": 29189.43,
     "sumber_harga_target": "prakiraan",
-    "harga_target_bawah_rp": 28294.5,
-    "harga_target_atas_rp": 30166.07,
+    "harga_target_bawah_rp": 28413.05,
+    "harga_target_atas_rp": 29981.75,
     "nilai_sekarang_rp": 204258.39,
     "nilai_target_kotor_rp": 429540.44,
     "biaya_pakan_rp": 66403.97,
@@ -9278,7 +9278,7 @@
     "keputusan": "menunggu",
     "kepastian": "pasti",
     "fitur_di_luar_rentang": [],
-    "alasan": "Bahkan batas bawah prakiraan (Rp28.295/kg) masih di atas harga break-even Rp18.393/kg."
+    "alasan": "Bahkan batas bawah prakiraan (Rp28.413/kg) masih di atas harga break-even Rp18.393/kg."
    }
   },
   {
@@ -11289,20 +11289,20 @@
     "biomass_sekarang_kg": 7.6887,
     "biomass_target_kg": 16.7429,
     "harga_sekarang_rp": 30917.0,
-    "harga_target_rp": 31304.66,
-    "sumber_harga_target": "skenario_pola_musiman",
-    "harga_target_bawah_rp": null,
-    "harga_target_atas_rp": null,
+    "harga_target_rp": 30508.83,
+    "sumber_harga_target": "prakiraan",
+    "harga_target_bawah_rp": 29593.72,
+    "harga_target_atas_rp": 31599.87,
     "nilai_sekarang_rp": 237713.08,
-    "nilai_target_kotor_rp": 524130.85,
+    "nilai_target_kotor_rp": 510806.38,
     "biaya_pakan_rp": 109183.84,
-    "nilai_target_bersih_rp": 414947.01,
+    "nilai_target_bersih_rp": 401622.54,
     "harga_break_even_rp": 20719.04,
     "margin_break_even_persen": 32.98,
     "keputusan": "menunggu",
-    "kepastian": "skenario",
+    "kepastian": "pasti",
     "fitur_di_luar_rentang": [],
-    "alasan": "Belum ada harga pasar nyata untuk tanggal target pada kalender sandbox. Angka menunggu memakai pola musiman 2024–2026, bukan prakiraan."
+    "alasan": "Bahkan batas bawah prakiraan (Rp29.594/kg) masih di atas harga break-even Rp20.719/kg."
    }
   },
   {
@@ -11363,8 +11363,8 @@
     "harga_sekarang_rp": 28039.0,
     "harga_target_rp": 28542.87,
     "sumber_harga_target": "prakiraan",
-    "harga_target_bawah_rp": 27639.06,
-    "harga_target_atas_rp": 29678.86,
+    "harga_target_bawah_rp": 27783.68,
+    "harga_target_atas_rp": 29317.63,
     "nilai_sekarang_rp": 157024.08,
     "nilai_target_kotor_rp": 446415.08,
     "biaya_pakan_rp": 83309.03,
@@ -11374,7 +11374,7 @@
     "keputusan": "menunggu",
     "kepastian": "pasti",
     "fitur_di_luar_rentang": [],
-    "alasan": "Bahkan batas bawah prakiraan (Rp27.639/kg) masih di atas harga break-even Rp15.366/kg."
+    "alasan": "Bahkan batas bawah prakiraan (Rp27.784/kg) masih di atas harga break-even Rp15.366/kg."
    }
   },
   {

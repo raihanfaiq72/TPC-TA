@@ -29,6 +29,15 @@
         harga_break_even_rp: number;
         margin_break_even_persen: number;
         harga_terakhir?: { tanggal: string; harga_rp: number };
+        harga_ringkasan?: {
+            tanggal_terakhir: string;
+            harga_terakhir_rp: number;
+            jumlah_hari: number;
+            umur_hari: number;
+            segar: boolean;
+            diperbarui_pada: string | null;
+            batas_segar_hari: number;
+        };
         riwayat_sampling?: Array<{ tanggal: string; bobot_g: number }>;
         prakiraan_bobot?: Array<{ tanggal: string; bobot_g: number; jenis: string }>;
         lingkungan?: Record<string, number | null>;
@@ -50,6 +59,10 @@
             wilayah: string;
             arti: string;
             catatan: string;
+            segar?: boolean;
+            umur_data_hari?: number;
+            diperbarui_pada?: string | null;
+            selisih_hari?: number;
         };
         harga_target: {
             nilai_rp: number;
@@ -76,12 +89,61 @@
         keputusan: {
             nilai: string;
             kepastian: string;
+            fase?: string | null;
+            catatan_fase?: string | null;
             ringkas: string;
             arti_kepastian: string;
         };
     };
 
-    let { hasil = null }: { hasil?: HasilPanen | null } = $props();
+    let {
+        hasil = null,
+        pesan = null,
+        onperbarui = undefined,
+    }: { hasil?: HasilPanen | null; pesan?: string | null; onperbarui?: () => void } = $props();
+
+    let memperbarui = $state(false);
+    let pesanHarga = $state<string | null>(null);
+    let gagalHarga = $state(false);
+
+    async function perbaruiHarga(): Promise<void> {
+        if (memperbarui) return;
+        memperbarui = true;
+        pesanHarga = null;
+        gagalHarga = false;
+
+        try {
+            const response = await fetch('/api/harga/perbarui', {
+                method: 'POST',
+                headers: { Accept: 'application/json' },
+            });
+            const body = (await response.json()) as {
+                status?: string;
+                pesan?: string;
+                hasil?: { ditambah?: number; diperbarui?: number; total?: number };
+                harga?: { tanggal_terakhir?: string; harga_terakhir_rp?: number };
+            };
+
+            if (!response.ok || body.status !== 'ok') {
+                gagalHarga = true;
+                pesanHarga = body.pesan ?? 'Harga gagal diperbarui. Coba lagi nanti.';
+                return;
+            }
+
+            const tambah = body.hasil?.ditambah ?? 0;
+            pesanHarga = tambah > 0
+                ? `Harga diperbarui: ${tambah} hari baru (total ${body.hasil?.total ?? 0} hari).`
+                : 'Harga sudah yang terbaru; tidak ada hari baru.';
+
+            // Minta halaman memuat ulang hasil model dengan harga baru.
+            onperbarui?.();
+        } catch {
+            gagalHarga = true;
+            pesanHarga = 'Tidak dapat menghubungi server.';
+        } finally {
+            memperbarui = false;
+        }
+    }
     type StatusTone = 'wait' | 'near' | 'ready';
     type ForecastRow = { label: string; value: number };
     type StatusMock = {
@@ -429,7 +491,7 @@
 <section class="harvest-plan" aria-labelledby="harvest-plan-title">
     <div class="harvest-plan-head">
         <div>
-            <span class="harvest-kicker">{adaData ? 'MODEL · KEPUTUSAN PANEN' : 'MOCKUP · KEPUTUSAN PANEN'}</span>
+            <span class="harvest-kicker">{adaData ? 'MODEL · KEPUTUSAN PANEN' : pesan ? 'MODEL · KEPUTUSAN PANEN' : 'MOCKUP · KEPUTUSAN PANEN'}</span>
             <h2 id="harvest-plan-title">Rencana panen</h2>
             {#if adaData && hasil}
                 <p>
@@ -437,12 +499,27 @@
                     nyata s.d. {hasil.penjelasan ? tanggalLengkap(hasil.penjelasan.harga.tanggal) : latestPriceDate}
                     ({hasil.sumber_harga?.wilayah ?? 'pasar'} · {hasil.sumber_harga?.level_harga ?? ''}).
                 </p>
+            {:else if pesan}
+                <p>{pesan}</p>
             {:else}
                 <p>Pratinjau alur keputusan panen. Seluruh angka dan status di bagian ini adalah data contoh, belum terhubung ke backend.</p>
             {/if}
         </div>
-        <span class="harvest-mock-badge" class:live={adaData}>{adaData ? 'Data model' : 'Data contoh'}</span>
+        <span class="harvest-mock-badge" class:live={adaData} class:blocked={!adaData && pesan !== null}>
+            {adaData ? 'Data model' : pesan ? 'Belum tersedia' : 'Data contoh'}
+        </span>
     </div>
+
+    {#if !adaData && pesan}
+        <div class="harvest-blocked">
+            <b>Rekomendasi belum bisa dihitung</b>
+            <p>{pesan}</p>
+            <p class="harvest-explain-note">
+                Sistem sengaja tidak menampilkan angka perkiraan agar tidak menyesatkan.
+                Lengkapi data yang diminta, lalu muat ulang halaman.
+            </p>
+        </div>
+    {/if}
 
     {#if adaData && hasil?.penjelasan}
         {@const p = hasil.penjelasan}
@@ -467,13 +544,25 @@
             </div>
 
             <div class="harvest-explain-item">
-                <span class="harvest-label">ARTI HARGA YANG DIPAKAI</span>
+                <span class="harvest-label">SUMBER HARGA</span>
+                <p>
+                    <b>{p.harga.sumber}</b> — {p.harga.level} {p.harga.wilayah}.
+                    {#if p.harga.diperbarui_pada}
+                        Diambil otomatis pada {rapikanTanggal(p.harga.diperbarui_pada.slice(0, 10))}.
+                    {:else}
+                        Belum pernah diperbarui otomatis; memakai data awal.
+                    {/if}
+                </p>
                 <p>{p.harga.arti}</p>
-                <p class="harvest-explain-note">Sumber: {p.harga.sumber} · {p.harga.level} · {p.harga.wilayah}.</p>
+                <p class="harvest-explain-note">
+                    Harga diambil sekali sehari dari {p.harga.sumber}. Tombol “Perbarui harga”
+                    mengambil data terbaru saat itu juga, lalu prakiraan dihitung ulang.
+                </p>
             </div>
         </div>
     {/if}
 
+    {#if adaData || !pesan}
     <div class="card harvest-status-card {currentStatus.tone}">
         <div class="harvest-status-top">
             <div>
@@ -503,7 +592,9 @@
                 <span>Dasar keputusan</span>
                 {#if hasil}
                     <span class="harvest-certainty">
-                        {hasil.kepastian === 'pasti' ? 'rentang harga sepakat'
+                        {hasil.penjelasan?.keputusan.fase === 'awal'
+                            ? 'fase awal'
+                            : hasil.kepastian === 'pasti' ? 'rentang harga sepakat'
                             : hasil.kepastian === 'rentang' ? 'di sekitar titik impas'
                             : 'skenario musiman'}
                     </span>
@@ -599,7 +690,37 @@
                     <span class="harvest-label">HARGA &amp; WAKTU PANEN</span>
                     <h3>Harga terbaru dan perbandingan</h3>
                 </div>
-                <span class="harvest-source-badge">{adaData ? 'Harga pasar nyata' : 'Harga terakhir'}</span>
+                <div class="harvest-price-head-right">
+                    <span class="harvest-source-badge">{adaData ? 'Harga pasar nyata' : 'Harga terakhir'}</span>
+                    <div class="harvest-price-actions">
+                        {#if adaData && hasil?.harga_ringkasan}
+                            {@const hr = hasil.harga_ringkasan}
+                            {@const selisih = hasil.penjelasan?.harga.selisih_hari ?? 0}
+                            <span
+                                class="harvest-fresh {selisih > 0 ? 'stale' : hr.diperbarui_pada === null ? 'awal' : hr.segar ? 'ok' : 'stale'}"
+                                title={selisih > 0
+                                    ? `Harga pasar terakhir ${selisih} hari sebelum tanggal sandbox`
+                                    : `Batas segar ${hr.batas_segar_hari} hari`}
+                            >
+                                {selisih > 0
+                                    ? `Harga ${selisih} hari sebelum sandbox`
+                                    : hr.diperbarui_pada === null
+                                        ? 'Data awal'
+                                        : hr.segar
+                                            ? 'Data terbaru'
+                                            : `Data ${hr.umur_hari} hari lalu`}
+                            </span>
+                        {/if}
+                        <button
+                            type="button"
+                            class="harvest-refresh"
+                            onclick={perbaruiHarga}
+                            disabled={memperbarui}
+                        >
+                            {memperbarui ? 'Memperbarui…' : 'Perbarui harga'}
+                        </button>
+                    </div>
+                </div>
             </div>
 
             <div class="harvest-price-latest">
@@ -623,9 +744,9 @@
                     <thead>
                         <tr>
                             <th>Pilihan</th>
-                            <th>Perkiraan bobot/hasil</th>
+                            <th>Bobot/hasil</th>
                             <th>Asumsi harga</th>
-                            <th>Perkiraan nilai kotor</th>
+                            <th>Nilai kotor</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -687,6 +808,18 @@
                 <b>{adaData ? 'Kenapa keputusannya begini' : 'Catatan forecast harga'}</b>
                 {#if adaData && hasil}
                     <p>{hasil.penjelasan?.keputusan.ringkas ?? hasil.alasan} {hasil.penjelasan?.keputusan.arti_kepastian ?? ''}</p>
+                    {#if hasil.penjelasan?.keputusan.catatan_fase}
+                        <p class="harvest-phase-note">{hasil.penjelasan.keputusan.catatan_fase}</p>
+                    {/if}
+                    {#if (hasil.penjelasan?.harga.selisih_hari ?? 0) > 0}
+                        <p class="harvest-gap-note">
+                            Kalender sandbox sudah di {tanggalLengkap(hasil.tanggal_sampling)}, sedangkan harga pasar
+                            nyata baru tercatat sampai {tanggalLengkap(hasil.penjelasan!.harga.tanggal)}
+                            ({hasil.penjelasan!.harga.selisih_hari} hari sebelumnya). Harga itu tetap dipakai sebagai
+                            acuan terakhir, tetapi nilai “panen sekarang” bersifat perkiraan.
+                            Setiap kali tombol perbarui ditekan, data harga masuk dan selisih ini mengecil.
+                        </p>
+                    {/if}
                     {#if hasil.sumber_harga_target === 'skenario_pola_musiman'}
                         <p>Harga di tanggal target ({tanggalPendek(hasil.tanggal_target)}) belum ada. Angka "menunggu target" memakai pola musiman 2024–2026 — arahnya bisa dipakai, angkanya jangan dijadikan patokan pasti.</p>
                     {:else}
@@ -700,6 +833,9 @@
                 {/if}
             </div>
             <p class="harvest-table-footnote">Nilai kotor = perkiraan bobot × asumsi harga, belum termasuk biaya panen dan transportasi.</p>
+            {#if pesanHarga}
+                <p class="harvest-refresh-note {gagalHarga ? 'gagal' : 'ok'}">{pesanHarga}</p>
+            {/if}
         </div>
 
 
@@ -738,6 +874,7 @@
             </div>
         </div>
     </div>
+    {/if}
 </section>
 
 
@@ -800,11 +937,13 @@
     }
     .harvest-card-head {
         display: flex;
+        flex-wrap: wrap;
         align-items: flex-start;
         justify-content: space-between;
-        gap: 14px;
+        gap: 10px 14px;
         margin-bottom: 12px;
     }
+    .harvest-card-head > div:first-child { flex: 1 1 200px; min-width: 0; }
     .harvest-card-head h3 {
         margin: 0;
         color: #14235c;
@@ -1008,11 +1147,11 @@
         letter-spacing: 0.03em;
         text-align: left;
         text-transform: uppercase;
+        overflow-wrap: anywhere;
     }
-    .harvest-price-table td { padding: 9px 8px; border-bottom: 1px solid #edf2f8; color: #52647e; vertical-align: top; }
+    .harvest-price-table td { padding: 9px 8px; border-bottom: 1px solid #edf2f8; color: #52647e; vertical-align: top; overflow-wrap: anywhere; }
     .harvest-price-table tbody tr:last-child td { border-bottom: 0; }
-    .harvest-price-table td b { color: #14235c; font-size: 10px; font-weight: 900; }
-    .harvest-price-table td small { display: block; margin-top: 2px; color: #7b8aa6; font-size: 8px; line-height: 1.35; }
+    .harvest-price-table td b { color: #14235c; font-size: 10px; font-weight: 900; }    .harvest-price-table td small { display: block; margin-top: 2px; color: #7b8aa6; font-size: 8px; line-height: 1.35; }
     .harvest-price-table tbody tr.not-comparable td { color: #94a3b8; background: #f8fafc; }
     .harvest-price-table tbody tr.not-comparable td b { color: #64748b; }
     .harvest-unavailable { color: #9a6500; font-size: 13px; font-weight: 900; }
@@ -1026,8 +1165,7 @@
         font-size: 9px;
         line-height: 1.45;
     }
-    .harvest-price-note b { font-size: 9px; font-weight: 900; }
-    .harvest-price-note p { margin: 3px 0 0; }
+    .harvest-price-note b { font-size: 9px; font-weight: 900; }    .harvest-price-note p { margin: 3px 0 0; }
     .harvest-table-footnote { margin: 8px 0 0; color: #94a3b8; font-size: 8px; line-height: 1.4; }
 
     .harvest-env-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
@@ -1078,6 +1216,16 @@
     .harvest-prep-item b { color: #14235c; font-size: 9px; font-weight: 800; line-height: 1.35; }
     .harvest-prep-item small { color: #7b8aa6; font-size: 8px; line-height: 1.35; }
     .harvest-mock-badge.live { color: #0f6b46; border-color: #b6e3cd; background: #f1fbf6; }
+    .harvest-mock-badge.blocked { color: #8a5200; border-color: #f0dfb1; background: #fffaf0; }
+    .harvest-blocked {
+        padding: 16px 18px;
+        border: 1px solid #f0dfb1;
+        border-radius: 12px;
+        background: #fffaf0;
+    }
+    .harvest-blocked b { display: block; margin-bottom: 6px; color: #8a5200; font-size: 12px; font-weight: 900; }
+    .harvest-blocked p { margin: 0 0 6px; color: #7a5a1e; font-size: 10px; line-height: 1.55; }
+    .harvest-blocked p:last-child { margin-bottom: 0; }
     .harvest-explain {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -1148,6 +1296,61 @@
     .harvest-price-table th:nth-child(4),
     .harvest-price-table td:nth-child(4) { width: 28%; }
     .harvest-warning { color: #9a5b00; }
+    .harvest-phase-note { color: #263c92 !important; font-weight: 700; }
+    .harvest-gap-note {
+        color: #8a5200 !important;
+        border-left: 3px solid #ecd797;
+        padding-left: 8px;
+    }
+    .harvest-price-head-right {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 6px;
+        flex: 0 1 auto;
+        min-width: 0;
+    }
+    .harvest-price-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .harvest-fresh {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 8px;
+        border-radius: 999px;
+        font-size: 8px;
+        font-weight: 800;
+        letter-spacing: 0.03em;
+        white-space: nowrap;
+    }
+    .harvest-fresh.ok { color: #0f6b46; background: #f1fbf6; border: 1px solid #b6e3cd; }
+    .harvest-fresh.stale { color: #8a5200; background: #fffaf0; border: 1px solid #f0dfb1; }
+    .harvest-fresh.awal { color: #52647e; background: #f8fbff; border: 1px solid #d7e2f2; }
+    .harvest-refresh {
+        padding: 5px 10px;
+        border: 1px solid #c9d8ee;
+        border-radius: 999px;
+        color: #263c92;
+        background: #ffffff;
+        font-family: inherit;
+        font-size: 8.5px;
+        font-weight: 800;
+        letter-spacing: 0.03em;
+        cursor: pointer;
+        transition: background 120ms ease, border-color 120ms ease;
+    }
+    .harvest-refresh:hover:not(:disabled) { background: #eef4fd; border-color: #9db8dd; }
+    .harvest-refresh:disabled { color: #94a3b8; border-color: #e2e8f0; cursor: progress; }
+    .harvest-refresh-note {
+        margin-top: 8px;
+        font-size: 8.5px;
+        line-height: 1.5;
+    }
+    .harvest-refresh-note.ok { color: #0f6b46; }
+    .harvest-refresh-note.gagal { color: #b42318; }
     @media (max-width: 1100px) {
         .harvest-lower-grid { grid-template-columns: minmax(0, 1fr); }
     }
@@ -1159,6 +1362,18 @@
         .harvest-growth-card, .harvest-price-card, .harvest-env-card { padding: 15px 13px 12px; }
         .harvest-status-top h3 { font-size: 24px; }
         .harvest-status-range strong { font-size: 19px; }
+        /* Tabel harga menyesuaikan lebar layar tanpa perlu digeser. */
+        .harvest-price-table { min-width: 0; font-size: 8px; }
+        .harvest-price-table th { padding: 5px 4px; font-size: 7px; letter-spacing: 0; }
+        .harvest-price-table td { padding: 6px 4px; }
+        .harvest-price-table td b { font-size: 8.5px; }
+        .harvest-price-table td small { font-size: 7px; }
+        .harvest-price-table th:nth-child(1), .harvest-price-table td:nth-child(1) { width: 24%; }
+        .harvest-price-table th:nth-child(2), .harvest-price-table td:nth-child(2) { width: 20%; }
+        .harvest-price-table th:nth-child(3), .harvest-price-table td:nth-child(3) { width: 26%; }
+        .harvest-price-table th:nth-child(4), .harvest-price-table td:nth-child(4) { width: 30%; }
+        .harvest-explain { grid-template-columns: minmax(0, 1fr); }
+        .harvest-price-head-right { width: 100%; justify-content: flex-start; }
     }
 </style>
 

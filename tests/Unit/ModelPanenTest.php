@@ -83,13 +83,24 @@ test('bobot di atas rentang latih tidak menghasilkan prediksi liar', function ()
 });
 
 test('prakiraan harga memakai rata-rata bergerak dan rentang 90 persen', function () {
+    // Tanggal target berada 10 hari setelah data terakhir: lebar rentang h=10.
+    $hasil = $this->model->prakiraanHarga($this->hargaDatar, '2026-12-03', 10);
+
+    expect($hasil['sumber'])->toBe('prakiraan')
+        ->and($hasil['tanggal'])->toBe('2026-12-13')
+        ->and($hasil['harga_rp'])->toEqualWithDelta(31000.0, 1e-6)
+        ->and($hasil['jarak_dari_data_hari'])->toBe(10)
+        ->and($hasil['batas_bawah_rp'])->toEqualWithDelta(29954.147978, 1e-5)
+        ->and($hasil['batas_atas_rp'])->toEqualWithDelta(32076.852982, 1e-5);
+});
+
+test('lebar rentang menyempit bila target berada di dalam rentang data', function () {
+    // Target 2026-11-30 sudah lewat dari data terakhir 2026-12-03.
     $hasil = $this->model->prakiraanHarga($this->hargaDatar, '2026-11-20', 10);
 
     expect($hasil['sumber'])->toBe('prakiraan')
-        ->and($hasil['tanggal'])->toBe('2026-11-30')
-        ->and($hasil['harga_rp'])->toEqualWithDelta(31000.0, 1e-6)
-        ->and($hasil['batas_bawah_rp'])->toEqualWithDelta(29954.147978, 1e-5)
-        ->and($hasil['batas_atas_rp'])->toEqualWithDelta(32076.852982, 1e-5);
+        ->and($hasil['jarak_dari_data_hari'])->toBeLessThan(0)
+        ->and($hasil['batas_atas_rp'] - $hasil['batas_bawah_rp'])->toBeLessThan(2000.0);
 });
 
 test('tanggal di luar data nyata memakai skenario musiman tanpa rentang', function () {
