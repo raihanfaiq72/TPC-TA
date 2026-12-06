@@ -34,6 +34,7 @@ Ketiganya bisa dibaca terpisah. Urutan yang disarankan untuk presentasi: pertumb
 2. Notebook pertumbuhan ada di `02_Notebook/Pertumbuhan/`. Notebook sandbox membaca data bersih; notebook v5 membaca data raw v5.
 3. Notebook harga ada di `02_Notebook/Harga/`. Jalankan `_fetch_harga_lele.py` lebih dulu, lalu notebook-nya.
 4. Saat notebook dijalankan, hasil eksperimen tersimpan di `03_Hasil/Pertumbuhan/` dan `03_Hasil/Harga/`.
-5. Laporan dibangun ulang dengan `python _laporan_pertumbuhan.py`, `_laporan_harga.py`, dan `_laporan_integrasi.py`.6. Untuk backend, jalankan `05_Implementasi/03_Pengujian/ekspor_parameter.py` lalu salin `05_Implementasi/01_Aplikasi/ModelPanen.php` dan `parameter_model.json`.
+5. Skrip pembangun dokumen disimpan lokal di `_Build_Lokal/`; hasil akhir ada di `06_Hasil_Akhir/`.
+6. Untuk backend gunakan panduan `05_Implementasi/`.
 
 Data sandbox berasal dari simulasi dan hasilnya belum merupakan validasi lapangan. Dataset v5 raw adalah pembanding sintetis. Harga pasar berasal dari data publik nyata, tetapi berhenti di Desember 2026; siklus sandbox sesudahnya memakai skenario pola musiman.

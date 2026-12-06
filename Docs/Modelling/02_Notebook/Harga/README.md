@@ -6,7 +6,7 @@ Folder ini melengkapi pemodelan pertumbuhan dengan modul harga pasar dan lapisan
 
 - `_fetch_harga_lele.py` — pengunduh seri harian harga ikan lele dari API publik Info Pangan Jakarta. Hasilnya masuk ke `../../01_Data/mentah/`.
 - `Modelling_Harga_Lele_Sandbox.ipynb` — notebook utama: audit, EDA, backtest model harga, pemetaan ke kalender sandbox, harga break-even, sensitivitas, dan pengujian aturan keputusan.
-- `_explore*.py`, `_build_notebook.py` — skrip bantu saat pengembangan. `_build_notebook.py` yang membangun ulang notebook; dua `_explore` hanya catatan eksplorasi awal dan boleh diabaikan.
+- Notebook tersedia langsung dalam format `.ipynb`; skrip pembangunnya disimpan lokal.
 
 ## Alur
 

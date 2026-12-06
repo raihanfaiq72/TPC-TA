@@ -12,4 +12,4 @@ Laporan baru menggantikan versi arsip. Isinya 11 bab: ringkasan, masalah, data d
 
 Yang membedakan dari versi arsip: setiap pilihan metode disertai alasan penolakan alternatifnya, galat diuraikan menurut kelompok bobot, dan rumus akhir ditulis dalam bentuk yang bisa dihitung manual.
 
-Bangun ulang dengan `python _laporan_pertumbuhan.py` dari akar folder modelling.
+Skrip pembangun dokumen tersedia di `_Build_Lokal/` pada workspace pembuat.

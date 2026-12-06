@@ -17,4 +17,4 @@ Laporan ini tidak memakai gambar baru; seluruh gambar yang dirujuk berasal dari 
 8. Pembahasan peran variabel lingkungan setelah integrasi.
 9. Batas klaim dan rekomendasi lanjutan.
 
-Setelah notebook atau model diubah, bangun ulang lewat `python _laporan_integrasi.py` dari akar folder modelling.
+Skrip pembangun dokumen tersedia di `_Build_Lokal/` pada workspace pembuat.

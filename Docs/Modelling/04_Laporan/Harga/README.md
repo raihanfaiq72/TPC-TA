@@ -13,5 +13,5 @@ Laporan berisi 11 bab: ringkasan, latar belakang, data harga dan audit, mengapa 
 
 Catatan penyajian: gambar 04 adalah yang paling kuat untuk presentasi. Titik potongnya di sekitar −6%, artinya pada data 2026 menunggu baru merugikan bila harga turun lebih dari 6% selama satu interval tunggu.
 
-Bangun ulang dengan `python _laporan_harga.py` dari akar folder modelling.
+Skrip pembangun dokumen tersedia di `_Build_Lokal/` pada workspace pembuat.
 
