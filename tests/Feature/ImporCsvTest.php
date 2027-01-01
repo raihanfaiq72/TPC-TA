@@ -128,7 +128,8 @@ test('kolam hasil unggahan tidak bisa disimulasikan agar datanya tidak tertimpa'
         expect($this->postJson("/api/kolam/{$id}/{$aksi}")->assertUnprocessable()->json('message'))->toContain('unggahan');
     }
     expect(jumlahBaris())->toBe($awal)
-        ->and($this->getJson("/api/kolam/{$id}")->json('kolam.hasil_unggahan'))->toBeTrue();
+        ->and($this->getJson("/api/kolam/{$id}")->json('kolam.hasil_unggahan'))->toBeTrue()
+        ->and(collect($this->getJson('/api/kolam')->json())->pluck('hasil_unggahan', 'kode')->all())->toBe(['K04' => true, 'C07' => false]);
 });
 
 test('kedua berkas kelompok masuk utuh dan jumlah query tidak mengikuti jumlah baris', function () {

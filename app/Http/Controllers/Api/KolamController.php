@@ -88,10 +88,11 @@ class KolamController extends Controller
 
     public function index(): JsonResponse
     {
-        $kolam = Kolam::query()->withCount(['ikans as jumlah_ikan_hidup' => fn (Builder $query) => $query->where('status', 'hidup'), 'zonas as jumlah_zona'])->orderByDesc('id')->get();
+        $kolam = Kolam::query()->withCount(['ikans as jumlah_ikan_hidup' => fn (Builder $query) => $query->where('status', 'hidup'), 'zonas as jumlah_zona'])->withExists('ikans as punya_ikan')->orderByDesc('id')->get();
         $status = $this->status->evaluasiBanyak($kolam);
 
         return response()->json($kolam->map(fn (Kolam $item): array => $item->toArray() + [
+            'hasil_unggahan' => ! $item->getAttribute('punya_ikan'),
             'status_panen' => $status[$item->id],
         ]));
     }

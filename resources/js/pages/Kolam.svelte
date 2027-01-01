@@ -15,6 +15,7 @@
         volume_air_m3: number;
         bobot_target_panen_g: number;
         foto_url: string | null;
+        hasil_unggahan: boolean;
         status_panen: StatusPanen;
     };
 
@@ -101,7 +102,7 @@
                     </div>
                     <div class="aksi">
                         <Link class="btn pri" href={`/kolam/${k.id}`} aria-label={`Buka ${k.nama}`}>Buka</Link>
-                        <button type="button" class="btn" aria-label={`Timbang ikan ${k.nama}`} onclick={() => (timbang = k)}>Timbang</button>
+                        {#if !k.hasil_unggahan}<button type="button" class="btn" aria-label={`Timbang ikan ${k.nama}`} onclick={() => (timbang = k)}>Timbang</button>{/if}
                         <button type="button" class="btn" aria-label={`Ubah ${k.nama}`} onclick={() => (ubah = k)}>Ubah</button>
                         <button type="button" class="btn teks" aria-label={`Hapus ${k.nama}`} onclick={() => { galatHapus = ''; hapus = k; }}>Hapus</button>
                     </div>
