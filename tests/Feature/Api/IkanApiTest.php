@@ -43,10 +43,10 @@ test('api can show fish summary for a pond', function () {
     $this->getJson("/api/kolam/{$kolam->id}/ikan")
         ->assertOk()
         ->assertJsonPath('kolam.id', $kolam->id)
-        ->assertJsonPath('ringkasan.jumlah_total', 12)
-        ->assertJsonPath('ringkasan.jumlah_hidup', 11)
+        ->assertJsonPath('ringkasan.jumlah_total', 120)
+        ->assertJsonPath('ringkasan.jumlah_hidup', 119)
         ->assertJsonPath('ringkasan.jumlah_mati', 1)
-        ->assertJsonCount(12, 'ikan')
+        ->assertJsonCount(120, 'ikan')
         ->assertJsonStructure([
             'kolam' => ['id', 'kode', 'nama', 'volume_air_m3', 'waktu_sandbox_sekarang'],
             'ringkasan' => [
@@ -83,15 +83,15 @@ test('api can run fish movement and daily process', function () {
     ])
         ->assertOk()
         ->assertJsonPath('kolam.id', $kolam->id)
-        ->assertJsonPath('ringkasan.jumlah_hidup', 11)
-        ->assertJsonCount(12, 'ikan');
+        ->assertJsonPath('ringkasan.jumlah_hidup', 119)
+        ->assertJsonCount(120, 'ikan');
 
     $ikanHidup = Ikan::query()
         ->where('kolam_id', $kolam->id)
         ->where('status', 'hidup')
         ->get();
 
-    expect($ikanHidup)->toHaveCount(11)
+    expect($ikanHidup)->toHaveCount(119)
         ->and($ikanHidup->sum(fn (Ikan $ikan): int => $ikan->hari_tick_atas + $ikan->hari_tick_bawah))->toBeGreaterThan(0);
 
     $this->postJson("/api/kolam/{$kolam->id}/ikan/proses-harian", [
@@ -99,7 +99,7 @@ test('api can run fish movement and daily process', function () {
     ])
         ->assertOk()
         ->assertJsonPath('kolam.id', $kolam->id)
-        ->assertJsonPath('ringkasan.jumlah_total', 12)
+        ->assertJsonPath('ringkasan.jumlah_total', 120)
         ->assertJsonStructure([
             'ringkasan' => [
                 'jumlah_total',
@@ -111,7 +111,7 @@ test('api can run fish movement and daily process', function () {
             ],
         ]);
 
-    expect(IkanLogHarian::query()->whereDate('tanggal_sandbox', '2026-11-08')->count())->toBe(11)
+    expect(IkanLogHarian::query()->whereDate('tanggal_sandbox', '2026-11-08')->count())->toBe(119)
         ->and(Ikan::query()->where('kolam_id', $kolam->id)->sum('hari_tick_atas'))->toBe(0)
         ->and(Ikan::query()->where('kolam_id', $kolam->id)->sum('hari_tick_bawah'))->toBe(0)
         ->and(Ikan::query()->where('kolam_id', $kolam->id)->sum('hari_pakan_g'))->toBe(0);

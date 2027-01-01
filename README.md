@@ -4,7 +4,7 @@ Aplikasi pemantauan kolam berbasis Laravel 13, Inertia.js, Svelte 5, dan MariaDB
 
 ## Persyaratan
 
-- PHP 8.3 atau lebih baru
+- PHP 8.4.1 atau lebih baru
 - Composer 2
 - Node.js 22 LTS
 - npm
@@ -108,11 +108,19 @@ Pastikan `php -m` memuat `pdo_mysql`.
 
 ### Ubuntu/Debian
 
+Ubuntu 24.04 dan Debian 12 belum menyediakan PHP 8.4 di repositori bawaannya. Tambahkan dahulu sumber paket PHP dari Ondřej Surý ([Ubuntu](https://launchpad.net/~ondrej/+archive/ubuntu/php), [Debian](https://packages.sury.org/php/)). Untuk Ubuntu:
+
+```bash
+sudo add-apt-repository ppa:ondrej/php
+```
+
+Lalu pasang paketnya:
+
 ```bash
 sudo apt update
 sudo apt install mariadb-server mariadb-client \
-  php8.3 php8.3-cli php8.3-mysql php8.3-mbstring \
-  php8.3-xml php8.3-curl php8.3-zip php8.3-bcmath php8.3-intl \
+  php8.4 php8.4-cli php8.4-mysql php8.4-mbstring \
+  php8.4-xml php8.4-curl php8.4-zip php8.4-bcmath php8.4-intl \
   composer nodejs npm
 
 sudo systemctl enable mariadb
@@ -126,7 +134,7 @@ Periksa PHP setelah instalasi:
 php -m | grep -E 'pdo_mysql|mbstring|bcmath|intl'
 ```
 
-Untuk versi PHP lain, sesuaikan nama paket PHP dengan versi yang tersedia, tetapi tetap gunakan PHP minimal 8.3.
+Untuk versi PHP lain, sesuaikan nama paket PHP dengan versi yang tersedia, tetapi tetap gunakan PHP minimal 8.4.1.
 
 ### Fedora/RHEL
 
@@ -153,13 +161,13 @@ sudo systemctl start mariadb
 Cara termudah adalah Laragon:
 
 1. Install Laragon.
-2. Aktifkan PHP 8.3 atau lebih baru.
+2. Aktifkan PHP 8.4.1 atau lebih baru.
 3. Aktifkan MariaDB.
 4. Install Node.js 22 LTS.
 5. Install Composer.
 6. Tambahkan PHP, Composer, Node.js, dan npm ke `PATH`.
 
-Alternatif WAMP atau XAMPP dapat digunakan jika MariaDB, PHP 8.3, Composer, dan Node.js tersedia.
+Alternatif WAMP atau XAMPP dapat digunakan jika MariaDB, PHP 8.4.1+, Composer, dan Node.js tersedia.
 
 ## 5. Install dependency
 
@@ -263,6 +271,40 @@ composer run dev
 ```
 
 Cara ini menjalankan server Laravel, queue, dan Vite secara terintegrasi.
+
+## Sumber data, contoh input, dan batasan
+
+### Sumber data
+
+| Data | Asal | Catatan |
+|---|---|---|
+| Kolam, ikan, sensor, pakan | Simulasi sandbox di aplikasi ini | Bukan hasil ukur kolam nyata |
+| Data latih pertumbuhan | `Docs/Modelling/01_Data/bersih/growth_management_lele_sandbox_v5_cleaned.csv` | Simulasi, sekitar 120 ekor per kolam |
+| Harga lele | Info Pangan Jakarta (Pemprov DKI Jakarta), `harga_lele_jakarta_harian_cleaned.csv` | Harga eceran pasar, bukan harga di tingkat pembudidaya |
+| Ambang kualitas air | `database/seeders/AturanAmbangSeeder.php` | Rujukan tiap ambang tertulis di kolom `sumber_rujukan` |
+
+### Contoh input
+
+Kolam demo C07 terisi otomatis oleh seeder: 120 ekor, target 100 g, empat kali timbang (35; 53; 70; 88,4 g). Contoh satu hasil timbang:
+
+```json
+{
+  "tanggal": "2026-11-15",
+  "jumlah_sampel": 25,
+  "jumlah_mati": 0,
+  "bobot_total_sampel_g": 2500,
+  "panjang_rata_cm": 18.7
+}
+```
+
+Bobot rata-rata dihitung aplikasi: 2.500 g / 25 ekor = 100 g. Jarak antartimbang minimal 7 hari, dan tanggal timbang tidak boleh melewati waktu virtual kolam.
+
+### Batasan
+
+- Model pertumbuhan dilatih dan diuji hanya pada data simulasi, jadi akurasinya di kolam nyata belum diketahui.
+- Prakiraan harga memakai harga eceran Jakarta. Harga di tingkat pembudidaya biasanya berbeda.
+- Waktu kolam adalah waktu virtual. Jika melewati data harga terakhir, angka harga hanya skenario.
+- Hasil aplikasi adalah alat bantu belajar, bukan pengganti pemeriksaan langsung di kolam.
 
 ## 8. Akun demo
 

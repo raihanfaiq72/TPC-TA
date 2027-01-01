@@ -23,7 +23,7 @@ test('api can list and show sandbox ponds', function () {
     $this->getJson('/api/kolam')
         ->assertOk()
         ->assertJsonPath('0.kode', 'C07')
-        ->assertJsonPath('0.jumlah_ikan_hidup', 11)
+        ->assertJsonPath('0.jumlah_ikan_hidup', 119)
         ->assertJsonPath('0.jumlah_zona', 2);
 
     $this->getJson("/api/kolam/{$kolam->id}")
@@ -85,7 +85,7 @@ test('api can update pond dimensions and recalculate volume density', function (
         ->assertOk()
         ->assertJsonPath('kolam.nama', 'Kolam C07 diperbarui')
         ->assertJsonPath('kolam.volume_air_m3', 12)
-        ->assertJsonPath('kolam.padat_tebar_per_m3', round($kolam->jumlah_ikan_awal / 12, 2));
+        ->assertJsonPath('kolam.padat_tebar_per_m3', 10);
 
     expect((float) $kolam->fresh()->volume_air_m3)->toBe(12.0);
 });

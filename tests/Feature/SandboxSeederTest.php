@@ -18,10 +18,10 @@ test('sandbox seeder fills every table with an example', function () {
         'pembacaan_sensors' => 27,
         'jenis_pakans' => 1,
         'jadwal_pakans' => 3,
-        'log_pakans' => 6,
+        'log_pakans' => 207,
         'keadaan_zonas' => 2,
-        'ikans' => 12,
-        'ikan_log_harians' => 33,
+        'ikans' => 120,
+        'ikan_log_harians' => 357,
         'profil_lingkungans' => 8,
         'skenario_simulasis' => 3,
         'sampling_pertumbuhans' => 4,
@@ -48,10 +48,10 @@ test('sandbox seeder is idempotent when run twice', function () {
     $this->seed(SandboxSeeder::class);
 
     expect(Kolam::count())->toBe(1)
-        ->and(Ikan::count())->toBe(12)
+        ->and(Ikan::count())->toBe(120)
         ->and(DB::table('perangkats')->count())->toBe(10)
         ->and(DB::table('pembacaan_sensors')->count())->toBe(27)
-        ->and(DB::table('ikan_log_harians')->count())->toBe(33);
+        ->and(DB::table('ikan_log_harians')->count())->toBe(357);
 });
 
 test('database seeder can run twice without duplicate test user', function () {
@@ -60,5 +60,5 @@ test('database seeder can run twice without duplicate test user', function () {
 
     expect(User::query()->where('email', 'test@example.com')->count())->toBe(1)
         ->and(Kolam::count())->toBe(1)
-        ->and(Ikan::count())->toBe(12);
+        ->and(Ikan::count())->toBe(120);
 });

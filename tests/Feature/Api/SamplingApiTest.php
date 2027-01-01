@@ -8,7 +8,7 @@ test('api sampling enforces the weekly weighing window', function () {
     $this->seed(SandboxSeeder::class);
 
     $kolam = Kolam::query()->where('kode', 'C07')->firstOrFail();
-    $kolam->update(['waktu_sandbox_sekarang' => '2026-11-13 14:00:00']);
+    $kolam->update(['waktu_sandbox_sekarang' => '2026-11-15 14:00:00']);
 
     $payload = [
         'jumlah_sampel' => 5,
@@ -18,15 +18,15 @@ test('api sampling enforces the weekly weighing window', function () {
 
     $this->postJson("/api/kolam/{$kolam->id}/sampling", [
         ...$payload,
-        'tanggal' => '2026-11-12',
+        'tanggal' => '2026-11-14',
     ])->assertStatus(422)
-        ->assertJsonPath('message', 'Timbangan berikutnya minimal 7 hari setelah timbangan terakhir (2026-11-13).');
+        ->assertJsonPath('message', 'Timbangan berikutnya minimal 7 hari setelah timbangan terakhir (2026-11-15).');
 
     $this->postJson("/api/kolam/{$kolam->id}/sampling", [
         ...$payload,
-        'tanggal' => '2026-11-14',
+        'tanggal' => '2026-11-16',
     ])->assertStatus(422)
-        ->assertJsonPath('message', 'Tanggal timbang tidak boleh melewati tanggal virtual kolam (2026-11-13).');
+        ->assertJsonPath('message', 'Tanggal timbang tidak boleh melewati tanggal virtual kolam (2026-11-15).');
 
     $this->postJson("/api/kolam/{$kolam->id}/sampling", [
         ...$payload,
@@ -35,19 +35,19 @@ test('api sampling enforces the weekly weighing window', function () {
 
     $this->postJson("/api/kolam/{$kolam->id}/sampling", [
         ...$payload,
-        'tanggal' => '2026-11-13',
+        'tanggal' => '2026-11-15',
     ])->assertOk()
-        ->assertJsonPath('tanggal', '2026-11-13');
+        ->assertJsonPath('tanggal', '2026-11-15');
 });
 
 test('api can list, show, update, and delete sampling records', function () {
     $this->seed(SandboxSeeder::class);
 
     $kolam = Kolam::query()->where('kode', 'C07')->firstOrFail();
-    $kolam->update(['waktu_sandbox_sekarang' => '2026-11-13 14:00:00']);
+    $kolam->update(['waktu_sandbox_sekarang' => '2026-11-15 14:00:00']);
 
     $this->postJson("/api/kolam/{$kolam->id}/sampling", [
-        'tanggal' => '2026-11-13',
+        'tanggal' => '2026-11-15',
         'jumlah_sampel' => 5,
         'jumlah_mati' => 2,
         'bobot_total_sampel_g' => 440.5,
@@ -56,7 +56,7 @@ test('api can list, show, update, and delete sampling records', function () {
 
     $sampling = SamplingPertumbuhan::query()
         ->where('kolam_id', $kolam->id)
-        ->whereDate('tanggal', '2026-11-13')
+        ->whereDate('tanggal', '2026-11-15')
         ->orderByDesc('id')
         ->firstOrFail();
 

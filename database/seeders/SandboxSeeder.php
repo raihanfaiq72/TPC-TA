@@ -17,9 +17,11 @@ use App\Models\Perangkat;
 use App\Models\ProfilLingkungan;
 use App\Models\RekomendasiPanen;
 use App\Models\SamplingPertumbuhan;
+use App\Models\SiklusKolam;
 use App\Models\SkenarioSimulasi;
 use App\Models\ZonaKolam;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Carbon;
 
 /**
  * Contoh data lengkap satu kolam sandbox (C07) untuk semua tabel.
@@ -29,6 +31,28 @@ use Illuminate\Database\Seeder;
  */
 class SandboxSeeder extends Seeder
 {
+    private const JUMLAH_TEBAR = 120;
+
+    private const MULAI = '2026-09-01 06:00:00';
+
+    private const SEKARANG = '2026-11-08 14:00:00';
+
+    private const DOSIS_HARIAN_PERSEN = 5;
+
+    private const BOBOT_AWAL_G = 1.2;
+
+    private const KOEF_A = 0.0152;
+
+    /**
+     * Hasil timbang demo: jarak minimal 7 hari, sesuai aturan SamplingController.
+     */
+    private const SAMPLING = [
+        ['tanggal' => '2026-10-15', 'jumlah' => 20, 'total' => 700.00, 'panjang' => 13.2],
+        ['tanggal' => '2026-10-25', 'jumlah' => 20, 'total' => 1060.00, 'panjang' => 15.0],
+        ['tanggal' => '2026-11-01', 'jumlah' => 25, 'total' => 1750.00, 'panjang' => 16.6],
+        ['tanggal' => '2026-11-08', 'jumlah' => 25, 'total' => 2210.00, 'panjang' => 18.0],
+    ];
+
     public function run(): void
     {
         $this->call([
@@ -40,6 +64,7 @@ class SandboxSeeder extends Seeder
         Kolam::query()->where('kode', 'C07')->delete();
 
         $kolam = $this->buatKolam();
+        $this->buatSiklus($kolam);
         [$atas, $bawah] = $this->buatZona($kolam);
 
         $this->buatProfilLingkungan($kolam, $atas, $bawah);
@@ -66,19 +91,31 @@ class SandboxSeeder extends Seeder
             'panjang_m' => 3,
             'lebar_m' => 2,
             'tinggi_air_m' => 1.5,
-            'jumlah_ikan_awal' => 1300,
-            'bobot_awal_rata_g' => 1.2,
-            'bobot_awal_sd_g' => 0.15,
+            'jumlah_ikan_awal' => self::JUMLAH_TEBAR,
+            'bobot_awal_rata_g' => self::BOBOT_AWAL_G,
+            'bobot_awal_sd_g' => 0.11,
             'panjang_awal_rata_cm' => 3.5,
-            'koef_a' => 0.0152,
-            'biomassa_awal_g' => 1560,
-            'padat_tebar_per_m3' => 144.44,
-            'dosis_harian_persen' => 5,
+            'koef_a' => self::KOEF_A,
+            'biomassa_awal_g' => self::JUMLAH_TEBAR * self::BOBOT_AWAL_G,
+            'padat_tebar_per_m3' => round(self::JUMLAH_TEBAR / (3 * 2 * 1.5), 2),
+            'dosis_harian_persen' => self::DOSIS_HARIAN_PERSEN,
             'bobot_target_panen_g' => 100,
-            'waktu_mulai_sandbox' => '2026-09-01 06:00:00',
-            'waktu_sandbox_sekarang' => '2026-11-08 14:00:00',
+            'waktu_mulai_sandbox' => self::MULAI,
+            'waktu_sandbox_sekarang' => self::SEKARANG,
             'kecepatan_waktu' => 60,
             'status' => 'aktif',
+        ]);
+    }
+
+    private function buatSiklus(Kolam $kolam): void
+    {
+        SiklusKolam::create([
+            'kolam_id' => $kolam->id,
+            'urutan' => 1,
+            'jumlah_tebar' => self::JUMLAH_TEBAR,
+            'target_bobot_g' => $kolam->bobot_target_panen_g,
+            'status' => 'aktif',
+            'tanggal_mulai' => self::MULAI,
         ]);
     }
 
@@ -136,8 +173,8 @@ class SandboxSeeder extends Seeder
             'kolam_id' => $kolam->id,
             'suhu_asli' => 28.6,
             'ph_asli' => 7.25,
-            'do_asli' => 2.6,
-            'amonia_asli' => 0.42,
+            'do_asli' => 3.6,
+            'amonia_asli' => 0.29,
             'sisa_pakan_g' => 12.5,
             'diperbarui_pada' => '2026-11-08 14:00:00',
         ]);
@@ -147,8 +184,8 @@ class SandboxSeeder extends Seeder
             'kolam_id' => $kolam->id,
             'suhu_asli' => 28.2,
             'ph_asli' => 7.30,
-            'do_asli' => 2.4,
-            'amonia_asli' => 0.55,
+            'do_asli' => 3.1,
+            'amonia_asli' => 0.36,
             'sisa_pakan_g' => 18.2,
             'diperbarui_pada' => '2026-11-08 14:00:00',
         ]);
@@ -193,7 +230,7 @@ class SandboxSeeder extends Seeder
             'jenis_perangkat_id' => $jenis['feeder']->id,
             'status' => 'aktif',
             'interval_menit' => 0,
-            'terakhir_baca' => '2026-11-08 14:20:00',
+            'terakhir_baca' => '2026-11-08 12:00:00',
             'baterai_persen' => 100,
             'tanggal_kalibrasi' => '2026-09-15',
         ]);
@@ -225,18 +262,20 @@ class SandboxSeeder extends Seeder
         $jenis = JenisPerangkat::query()->get()->keyBy('kode');
         $zona = ['atas' => $atas, 'bawah' => $bawah];
 
+        // Pagi aerator mati sehingga DO sempat kritis pukul 10:00, lalu pulih
+        // ke pita waspada pada pembacaan terakhir pukul 14:00.
         $sampel = [
             '06:00' => [
                 'atas' => ['suhu' => 27.8, 'ph' => 7.20, 'do' => 4.8, 'amonia' => 0.18],
                 'bawah' => ['suhu' => 27.4, 'ph' => 7.30, 'do' => 4.2, 'amonia' => 0.22],
             ],
             '10:00' => [
-                'atas' => ['suhu' => 28.2, 'ph' => 7.15, 'do' => 3.6, 'amonia' => 0.29],
-                'bawah' => ['suhu' => 27.9, 'ph' => 7.25, 'do' => 3.1, 'amonia' => 0.36],
+                'atas' => ['suhu' => 28.2, 'ph' => 7.15, 'do' => 2.6, 'amonia' => 0.42],
+                'bawah' => ['suhu' => 27.9, 'ph' => null, 'do' => 2.4, 'amonia' => 0.55],
             ],
             '14:00' => [
-                'atas' => ['suhu' => 28.6, 'ph' => 7.25, 'do' => 2.6, 'amonia' => 0.42],
-                'bawah' => ['suhu' => 28.2, 'ph' => null, 'do' => 2.4, 'amonia' => 0.55],
+                'atas' => ['suhu' => 28.6, 'ph' => 7.25, 'do' => 3.6, 'amonia' => 0.29],
+                'bawah' => ['suhu' => 28.2, 'ph' => 7.30, 'do' => 3.1, 'amonia' => 0.36],
             ],
         ];
 
@@ -313,28 +352,70 @@ class SandboxSeeder extends Seeder
             'aktif' => true,
         ]));
 
-        $log = [
-            ['waktu' => '2026-11-07 07:00:00', 'jumlah' => 1600, 'jadwal' => 0, 'pemicu' => 'jadwal'],
-            ['waktu' => '2026-11-07 12:00:00', 'jumlah' => 1600, 'jadwal' => 1, 'pemicu' => 'jadwal'],
-            ['waktu' => '2026-11-07 16:05:00', 'jumlah' => 2200, 'jadwal' => 2, 'pemicu' => 'jadwal'],
-            ['waktu' => '2026-11-08 07:00:00', 'jumlah' => 1600, 'jadwal' => 0, 'pemicu' => 'jadwal'],
-            ['waktu' => '2026-11-08 12:00:00', 'jumlah' => 1600, 'jadwal' => 1, 'pemicu' => 'jadwal'],
-            ['waktu' => '2026-11-08 14:20:00', 'jumlah' => 600, 'jadwal' => null, 'pemicu' => 'manual'],
+        // Pakan dicatat tiap jadwal sejak tebar, 5% biomassa per hari, supaya
+        // setiap interval sampling punya catatan pakan yang lengkap.
+        $mulai = Carbon::parse(self::MULAI);
+        $sekarang = Carbon::parse(self::SEKARANG);
+        $baris = [];
+
+        for ($hari = $mulai->copy()->startOfDay(); $hari->lte($sekarang); $hari->addDay()) {
+            $dosisHarian = $this->bobotDemo($hari) * self::JUMLAH_TEBAR * self::DOSIS_HARIAN_PERSEN / 100;
+
+            foreach ($jadwal as $item) {
+                $waktu = $hari->copy()->setTimeFromTimeString((string) $item->jam);
+
+                if ($waktu->lt($mulai) || $waktu->gt($sekarang)) {
+                    continue;
+                }
+
+                $baris[] = [
+                    'kolam_id' => $kolam->id,
+                    'perangkat_id' => $feeder->id,
+                    'jadwal_id' => $item->id,
+                    'jenis_pakan_id' => $pakan->id,
+                    'waktu' => $waktu->toDateTimeString(),
+                    'jumlah_g' => round($dosisHarian * (float) $item->porsi_dosis_persen / 100, 2),
+                    'pemicu' => 'jadwal',
+                ];
+            }
+        }
+
+        // Contoh pemberian pakan manual di luar jadwal.
+        $baris[] = [
+            'kolam_id' => $kolam->id,
+            'perangkat_id' => $feeder->id,
+            'jadwal_id' => null,
+            'jenis_pakan_id' => $pakan->id,
+            'waktu' => '2026-11-07 14:20:00',
+            'jumlah_g' => 20,
+            'pemicu' => 'manual',
         ];
 
-        foreach ($log as $baris) {
-            LogPakan::create([
-                'kolam_id' => $kolam->id,
-                'perangkat_id' => $feeder->id,
-                'jadwal_id' => $baris['jadwal'] === null
-                    ? null
-                    : $jadwal[$baris['jadwal']]->id,
-                'jenis_pakan_id' => $pakan->id,
-                'waktu' => $baris['waktu'],
-                'jumlah_g' => $baris['jumlah'],
-                'pemicu' => $baris['pemicu'],
-            ]);
+        LogPakan::query()->insert($baris);
+    }
+
+    /**
+     * Bobot rata-rata demo pada suatu tanggal: tumbuh eksponensial di antara
+     * bobot tebar dan hasil timbang, jadi pakan selaras dengan sampling.
+     */
+    private function bobotDemo(Carbon $tanggal): float
+    {
+        $titik = [[Carbon::parse(self::MULAI)->startOfDay(), self::BOBOT_AWAL_G]];
+
+        foreach (self::SAMPLING as $baris) {
+            $titik[] = [Carbon::parse($baris['tanggal']), $baris['total'] / $baris['jumlah']];
         }
+
+        for ($i = 1; $i < count($titik); $i++) {
+            [$t0, $w0] = $titik[$i - 1];
+            [$t1, $w1] = $titik[$i];
+
+            if ($tanggal->lte($t1)) {
+                return $w0 * ($w1 / $w0) ** ($t0->diffInDays($tanggal) / $t0->diffInDays($t1));
+            }
+        }
+
+        return end($titik)[1];
     }
 
     /**
@@ -346,51 +427,61 @@ class SandboxSeeder extends Seeder
         ZonaKolam $bawah,
     ): array {
         $contoh = [
-            ['kode' => 'C07-001', 'zona' => 'atas', 'genetik' => 1.05, 'pref' => 0.72, 'bobot' => 91.4, 'panjang' => 18.1, 'isi' => 22, 'stres' => 6, 'mati' => null],
-            ['kode' => 'C07-002', 'zona' => 'atas', 'genetik' => 0.98, 'pref' => 0.45, 'bobot' => 87.2, 'panjang' => 17.9, 'isi' => 10, 'stres' => 9, 'mati' => null],
-            ['kode' => 'C07-003', 'zona' => 'atas', 'genetik' => 1.10, 'pref' => 0.80, 'bobot' => 94.1, 'panjang' => 18.3, 'isi' => 30, 'stres' => 5, 'mati' => null],
-            ['kode' => 'C07-004', 'zona' => 'atas', 'genetik' => 1.02, 'pref' => 0.60, 'bobot' => 89.8, 'panjang' => 18.0, 'isi' => 0, 'stres' => 8, 'mati' => null],
-            ['kode' => 'C07-005', 'zona' => 'atas', 'genetik' => 0.95, 'pref' => 0.30, 'bobot' => 86.5, 'panjang' => 17.8, 'isi' => 15, 'stres' => 10, 'mati' => null],
-            ['kode' => 'C07-006', 'zona' => 'atas', 'genetik' => 1.07, 'pref' => 0.70, 'bobot' => 90.3, 'panjang' => 18.1, 'isi' => 25, 'stres' => 7, 'mati' => null],
-            ['kode' => 'C07-007', 'zona' => 'bawah', 'genetik' => 1.01, 'pref' => 0.55, 'bobot' => 85.9, 'panjang' => 17.7, 'isi' => 18, 'stres' => 12, 'mati' => null],
-            ['kode' => 'C07-008', 'zona' => 'bawah', 'genetik' => 1.04, 'pref' => 0.40, 'bobot' => 88.4, 'panjang' => 18.0, 'isi' => 8, 'stres' => 9, 'mati' => null],
-            ['kode' => 'C07-009', 'zona' => 'bawah', 'genetik' => 0.93, 'pref' => 0.25, 'bobot' => 83.2, 'panjang' => 17.6, 'isi' => 0, 'stres' => 14, 'mati' => null],
-            ['kode' => 'C07-010', 'zona' => 'bawah', 'genetik' => 1.08, 'pref' => 0.65, 'bobot' => 92.0, 'panjang' => 18.2, 'isi' => 35, 'stres' => 6, 'mati' => null],
-            ['kode' => 'C07-011', 'zona' => 'bawah', 'genetik' => 0.99, 'pref' => 0.35, 'bobot' => 87.6, 'panjang' => 17.9, 'isi' => 12, 'stres' => 11, 'mati' => null],
-            ['kode' => 'C07-012', 'zona' => 'bawah', 'genetik' => 0.90, 'pref' => 0.20, 'bobot' => 84.8, 'panjang' => 17.6, 'isi' => 0, 'stres' => 18, 'mati' => '2026-11-06'],
+            ['zona' => 'atas', 'genetik' => 1.05, 'pref' => 0.72, 'bobot' => 91.4, 'isi' => 22, 'stres' => 6],
+            ['zona' => 'atas', 'genetik' => 0.98, 'pref' => 0.45, 'bobot' => 87.2, 'isi' => 10, 'stres' => 9],
+            ['zona' => 'atas', 'genetik' => 1.10, 'pref' => 0.80, 'bobot' => 94.1, 'isi' => 30, 'stres' => 5],
+            ['zona' => 'atas', 'genetik' => 1.02, 'pref' => 0.60, 'bobot' => 89.8, 'isi' => 0, 'stres' => 8],
+            ['zona' => 'atas', 'genetik' => 0.95, 'pref' => 0.30, 'bobot' => 86.5, 'isi' => 15, 'stres' => 10],
+            ['zona' => 'atas', 'genetik' => 1.07, 'pref' => 0.70, 'bobot' => 90.3, 'isi' => 25, 'stres' => 7],
+            ['zona' => 'bawah', 'genetik' => 1.01, 'pref' => 0.55, 'bobot' => 85.9, 'isi' => 18, 'stres' => 12],
+            ['zona' => 'bawah', 'genetik' => 1.04, 'pref' => 0.40, 'bobot' => 88.4, 'isi' => 8, 'stres' => 9],
+            ['zona' => 'bawah', 'genetik' => 0.93, 'pref' => 0.25, 'bobot' => 83.2, 'isi' => 0, 'stres' => 14],
+            ['zona' => 'bawah', 'genetik' => 1.08, 'pref' => 0.65, 'bobot' => 92.0, 'isi' => 35, 'stres' => 6],
+            ['zona' => 'bawah', 'genetik' => 0.99, 'pref' => 0.35, 'bobot' => 87.6, 'isi' => 12, 'stres' => 11],
+            ['zona' => 'bawah', 'genetik' => 0.90, 'pref' => 0.20, 'bobot' => 84.8, 'isi' => 0, 'stres' => 18],
         ];
 
-        $hasil = [];
+        // 12 contoh di atas diulang 10 kali dengan selisih bobot kecil, jadi
+        // rata-rata populasi tetap sekitar 88,4 g seperti sampling terakhir.
+        $tickHariIni = 8 * 6; // 06:00-14:00, satu tick per 10 menit
+        $data = [];
 
-        foreach ($contoh as $index => $baris) {
-            $jamAtas = (int) round($baris['pref'] * 24);
+        for ($index = 0; $index < self::JUMLAH_TEBAR; $index++) {
+            $baris = $contoh[$index % 12];
+            $mati = $index === 11;
+            $bobot = round($baris['bobot'] + (intdiv($index, 12) - 4.5) * 0.4, 3);
+            $bobotAwal = round(self::BOBOT_AWAL_G + (($index % 5) - 2) * 0.075, 3);
+            $tickAtas = (int) round($baris['pref'] * $tickHariIni);
 
-            $hasil[] = Ikan::create([
+            $data[] = [
                 'kolam_id' => $kolam->id,
-                'kode' => $baris['kode'],
+                'kode' => sprintf('C07-%03d', $index + 1),
                 'faktor_genetik' => $baris['genetik'],
                 'preferensi_zona' => $baris['pref'],
-                'bobot_awal_g' => 1.20 + ($index % 4) * 0.03,
-                'panjang_awal_cm' => 3.50 + ($index % 3) * 0.03,
-                'bobot_g' => $baris['bobot'],
-                'panjang_cm' => $baris['panjang'],
+                'bobot_awal_g' => $bobotAwal,
+                'panjang_awal_cm' => round(($bobotAwal / self::KOEF_A) ** (1 / 3), 3),
+                'bobot_g' => $bobot,
+                'panjang_cm' => round(($bobot / self::KOEF_A) ** (1 / 3), 3),
                 'zona_id' => $baris['zona'] === 'atas' ? $atas->id : $bawah->id,
                 'isi_lambung_persen' => $baris['isi'],
                 'stres' => $baris['stres'],
-                'status' => $baris['mati'] === null ? 'hidup' : 'mati',
-                'tanggal_mati' => $baris['mati'],
-                'penyebab_mati' => $baris['mati'] === null ? null : 'stres_suhu',
-                'hari_tick_atas' => $jamAtas,
-                'hari_tick_bawah' => 24 - $jamAtas,
-                'hari_sum_suhu' => 28.0 * 24,
-                'hari_sum_ph' => 7.22 * 24,
-                'hari_sum_do' => 3.6 * 24,
-                'hari_sum_amonia' => 0.35 * 24,
-                'hari_pakan_g' => $baris['mati'] === null ? 78.5 : 61.0,
-            ]);
+                'status' => $mati ? 'mati' : 'hidup',
+                'tanggal_mati' => $mati ? '2026-11-06' : null,
+                'penyebab_mati' => $mati ? 'stres_suhu' : null,
+                'hari_tick_atas' => $mati ? 0 : $tickAtas,
+                'hari_tick_bawah' => $mati ? 0 : $tickHariIni - $tickAtas,
+                'hari_sum_suhu' => $mati ? 0 : 28.0 * $tickHariIni,
+                'hari_sum_ph' => $mati ? 0 : 7.22 * $tickHariIni,
+                'hari_sum_do' => $mati ? 0 : 3.6 * $tickHariIni,
+                'hari_sum_amonia' => $mati ? 0 : 0.35 * $tickHariIni,
+                // Dua dari tiga jadwal (60% dosis) sudah diberikan hari ini.
+                'hari_pakan_g' => $mati ? 0 : round($bobot * self::DOSIS_HARIAN_PERSEN / 100 * 0.6, 3),
+            ];
         }
 
-        return $hasil;
+        Ikan::query()->insert($data);
+
+        return Ikan::query()->where('kolam_id', $kolam->id)->orderBy('id')->get()->all();
     }
 
     /**
@@ -399,10 +490,12 @@ class SandboxSeeder extends Seeder
     private function buatLogHarian(array $ikans): void
     {
         $tanggal = [
-            '2026-11-06' => 2,
-            '2026-11-07' => 1,
-            '2026-11-08' => 0,
+            '2026-11-05' => 2,
+            '2026-11-06' => 1,
+            '2026-11-07' => 0,
         ];
+
+        $data = [];
 
         foreach ($ikans as $ikan) {
             if ($ikan->status === 'mati') {
@@ -412,7 +505,7 @@ class SandboxSeeder extends Seeder
             foreach ($tanggal as $tgl => $mundur) {
                 $maju = 2 - $mundur;
 
-                IkanLogHarian::create([
+                $data[] = [
                     'ikan_id' => $ikan->id,
                     'tanggal_sandbox' => $tgl,
                     'bobot_g' => round($ikan->bobot_g - $mundur * 1.1, 3),
@@ -427,9 +520,11 @@ class SandboxSeeder extends Seeder
                     'pakan_dimakan_g' => 4.2 + $maju * 0.4,
                     'faktor_ransum' => 1.02 + $maju * 0.015,
                     'stres' => min(100, $ikan->stres + $maju * 2),
-                ]);
+                ];
             }
         }
+
+        IkanLogHarian::query()->insert($data);
     }
 
     private function buatSkenario(Kolam $kolam): void
@@ -447,8 +542,8 @@ class SandboxSeeder extends Seeder
             'kolam_id' => $kolam->id,
             'jenis_kejadian' => 'aerator_mati',
             'besar_dampak' => 0.8,
-            'mulai' => '2026-11-08 12:00:00',
-            'selesai' => '2026-11-08 15:00:00',
+            'mulai' => '2026-11-08 08:00:00',
+            'selesai' => '2026-11-08 11:00:00',
             'sudah_diterapkan' => false,
         ]);
 
@@ -464,14 +559,7 @@ class SandboxSeeder extends Seeder
 
     private function buatSampling(Kolam $kolam): void
     {
-        $sampling = [
-            ['tanggal' => '2026-10-15', 'jumlah' => 20, 'total' => 700.00, 'panjang' => 13.2],
-            ['tanggal' => '2026-10-25', 'jumlah' => 20, 'total' => 1060.00, 'panjang' => 15.0],
-            ['tanggal' => '2026-11-01', 'jumlah' => 25, 'total' => 1750.00, 'panjang' => 16.6],
-            ['tanggal' => '2026-11-06', 'jumlah' => 25, 'total' => 2210.00, 'panjang' => 18.0],
-        ];
-
-        foreach ($sampling as $baris) {
+        foreach (self::SAMPLING as $baris) {
             SamplingPertumbuhan::create([
                 'kolam_id' => $kolam->id,
                 'tanggal' => $baris['tanggal'],
@@ -507,7 +595,7 @@ class SandboxSeeder extends Seeder
             'parameter' => 'do',
             'nilai' => 2.6,
             'tingkat' => 'kritis',
-            'waktu' => '2026-11-08 14:00:00',
+            'waktu' => '2026-11-08 10:00:00',
             'status' => 'baru',
         ]);
 
@@ -518,7 +606,7 @@ class SandboxSeeder extends Seeder
             'parameter' => 'amonia',
             'nilai' => 0.55,
             'tingkat' => 'waspada',
-            'waktu' => '2026-11-08 14:00:00',
+            'waktu' => '2026-11-08 10:00:00',
             'status' => 'baru',
         ]);
 
@@ -529,47 +617,31 @@ class SandboxSeeder extends Seeder
             'parameter' => 'suhu',
             'nilai' => 28.6,
             'tingkat' => 'aman',
-            'waktu' => '2026-11-08 14:00:00',
+            'waktu' => '2026-11-08 10:00:00',
             'status' => 'ditangani',
         ]);
     }
 
     private function buatRekomendasi(Kolam $kolam): void
     {
-        RekomendasiPanen::create([
-            'kolam_id' => $kolam->id,
-            'tanggal_evaluasi' => '2026-10-25 06:00:00',
-            'bobot_rata_g' => 53.0,
-            'skor_bobot' => 42.0,
-            'skor_air' => 70.0,
-            'skor_kesiapan' => 50.0,
-            'estimasi_hari_ke_target' => 20,
-            'status' => 'belum siap',
-            'alasan' => 'Bobot rata-rata masih 53 gram dari target 100 gram. Pertumbuhan baik, lanjutkan pakan dan pantau air.',
-        ]);
+        $contoh = [
+            ['2026-10-25 06:00:00', 53.0, 'belum siap'],
+            ['2026-11-01 06:00:00', 70.0, 'belum siap'],
+            [self::SEKARANG, 88.4, 'hampir siap'],
+        ];
 
-        RekomendasiPanen::create([
-            'kolam_id' => $kolam->id,
-            'tanggal_evaluasi' => '2026-11-06 06:00:00',
-            'bobot_rata_g' => 85.1,
-            'skor_bobot' => 64.0,
-            'skor_air' => 55.0,
-            'skor_kesiapan' => 59.0,
-            'estimasi_hari_ke_target' => 7,
-            'status' => 'hampir siap',
-            'alasan' => 'Bobot mendekati target, tetapi oksigen air mulai rendah. Perbaiki aerasi sebelum panen.',
-        ]);
-
-        RekomendasiPanen::create([
-            'kolam_id' => $kolam->id,
-            'tanggal_evaluasi' => '2026-11-08 14:00:00',
-            'bobot_rata_g' => 88.4,
-            'skor_bobot' => 70.0,
-            'skor_air' => 50.0,
-            'skor_kesiapan' => 63.0,
-            'estimasi_hari_ke_target' => 5,
-            'status' => 'hampir siap',
-            'alasan' => 'Tinggal 12 gram menuju target. Oksigen 2,6 mg/L perlu dinaikkan; perkiraan panen 5 hari lagi.',
-        ]);
+        foreach ($contoh as [$tanggal, $bobot, $status]) {
+            RekomendasiPanen::create([
+                'kolam_id' => $kolam->id,
+                'tanggal_evaluasi' => $tanggal,
+                'bobot_rata_g' => $bobot,
+                'skor_bobot' => $bobot,
+                'skor_air' => 70.0,
+                'skor_kesiapan' => round(0.7 * $bobot + 0.3 * 70.0, 2),
+                'estimasi_hari_ke_target' => null,
+                'status' => $status,
+                'alasan' => sprintf('Bobot rata-rata %.1f g dari target 100 g.', $bobot),
+            ]);
+        }
     }
 }
