@@ -89,7 +89,7 @@ class PanenController extends Controller
             ->values();
 
         return $baris->map(fn (object $row): array => [
-            'tanggal' => (string) $row->tanggal,
+            'tanggal' => Carbon::parse((string) $row->tanggal)->toDateString(),
             'bobot_g' => round((float) $row->bobot_rata_g, 3),
         ])->all();
     }
