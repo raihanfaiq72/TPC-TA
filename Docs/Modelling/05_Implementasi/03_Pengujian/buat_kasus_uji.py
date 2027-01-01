@@ -38,8 +38,8 @@ for i in range(80):
         "bobot_rata_rata_sampel_g": float(rng.uniform(2, 140)),
         "umur_hari": float(rng.uniform(8, 85)),
         "hari_ke_sampling_sebelumnya": None if i % 5 == 0 else float(rng.uniform(7, 15)),
-        "pakan_interval_g": None if i % 7 == 0 else float(rng.uniform(50, 3000)),
-        "jumlah_ikan_mati_interval_ekor": None if i % 11 == 0 else float(rng.integers(0, 2)),
+        "pakan_per_ekor_g": None if i % 7 == 0 else float(rng.uniform(0.3, 40)),
+        "kematian_interval_persen": None if i % 11 == 0 else float(rng.uniform(0, 2.5)),
     }
     kasus["pertumbuhan"].append({
         "id": f"tumb-{i:03d}",
@@ -55,15 +55,13 @@ for i in range(80):
         "bobot_rata_rata_sampel_g": bobot,
         "umur_hari": float(rng.uniform(8, 85)),
         "hari_ke_sampling_sebelumnya": float(rng.uniform(7, 15)),
-        "pakan_interval_g": float(rng.uniform(100, 3000)),
-        "jumlah_ikan_mati_interval_ekor": float(rng.integers(0, 2)),
+        "pakan_per_ekor_g": float(rng.uniform(0.3, 40)),
+        "kematian_interval_persen": float(rng.uniform(0, 2.5)),
     }
-    interval = None if i % 4 == 0 else float(rng.choice([7.0, 10.0, 14.0]))
-    hasil = ref.estimasi_hari_ke_target(bobot, target, fitur, interval)
+    hasil = ref.estimasi_hari_ke_target(bobot, target, fitur)
     kasus["estimasi"].append({
         "id": f"est-{i:03d}",
-        "masukan": {"bobot_sekarang_g": bobot, "target_bobot_g": target,
-                    "interval_hari": interval, "fitur": fitur},
+        "masukan": {"bobot_sekarang_g": bobot, "target_bobot_g": target, "fitur": fitur},
         "harapan": None if hasil is None else {
             "hari_ke_target": ref.bulat(hasil["hari_ke_target"], 6),
             "sgr_harian": None if hasil["sgr_harian"] is None
@@ -126,14 +124,15 @@ for i in range(110):
         bobot = float(rng.uniform(2, 145))
         target = float(rng.uniform(118, 142))
     akhir = int(rng.integers(29, len(harga)))
+    ditebar = float(rng.choice([50, 112, 120, 500, 1300]))
     masukan = {
         "tanggal_evaluasi": tanggal_str,
         "bobot_sekarang_g": bobot,
         "target_bobot_g": target,
         "umur_hari": float(rng.uniform(8, 85)),
-        "pakan_interval_g": float(rng.uniform(80, 3000)),
+        "pakan_interval_g": float(rng.uniform(0.7, 30)) * ditebar,
         "jumlah_ikan_mati_interval_ekor": float(rng.integers(0, 2)),
-        "jumlah_ikan_ditebar": 120.0,
+        "jumlah_ikan_ditebar": ditebar,
         "jumlah_ikan_mati_kumulatif": float(rng.integers(0, 4)),
         "harga_sekarang_rp": float(harga.iloc[akhir]),
         "harga_harian_terakhir": riwayat_harga(akhir),

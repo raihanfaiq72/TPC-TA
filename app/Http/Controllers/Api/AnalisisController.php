@@ -4,17 +4,22 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Alert;
-use App\Models\AturanAmbang;
 use App\Models\Ikan;
 use App\Models\Kolam;
 use App\Models\PembacaanSensor;
 use App\Models\RekomendasiPanen;
-use App\Models\SamplingPertumbuhan;
+use App\Services\AmbangAirService;
+use App\Services\StatusPanenService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Carbon;
 
 class AnalisisController extends Controller
 {
+    public function __construct(
+        private readonly AmbangAirService $ambang,
+        private readonly StatusPanenService $status,
+    ) {}
+
     public function evaluasiAlert(int $kolamId, string $waktu): int
     {
         $waktuCarbon = Carbon::parse($waktu);
@@ -31,23 +36,14 @@ class AnalisisController extends Controller
             return 0;
         }
 
-        $aturan = AturanAmbang::query()
-            ->whereIn('parameter', $pembacaan->pluck('parameter')->unique()->values())
-            ->get()
-            ->groupBy('parameter');
-
+        $pita = $this->ambang->pita();
         $batas = $waktuCarbon->copy()->subHours(6);
         $jumlahAlert = 0;
 
         foreach ($pembacaan as $baca) {
-            $kandidat = $aturan->get($baca->parameter, collect());
+            $rule = $this->ambang->cocok($pita, $baca->parameter, $baca->zona?->nama, $baca->nilai);
 
-            $rule = $kandidat->first(
-                fn (AturanAmbang $item): bool => $item->tingkat !== 'aman'
-                    && $this->cocokDenganPita($baca, $item),
-            );
-
-            if (! $rule instanceof AturanAmbang) {
+            if ($rule === null || $rule->tingkat === 'aman') {
                 continue;
             }
 
@@ -85,156 +81,6 @@ class AnalisisController extends Controller
         return $jumlahAlert;
     }
 
-    private function cocokDenganPita(PembacaanSensor $pembacaan, AturanAmbang $aturan): bool
-    {
-        if ($aturan->parameter !== $pembacaan->parameter) {
-            return false;
-        }
-
-        if ($aturan->zona !== null && $aturan->zona !== $pembacaan->zona?->nama) {
-            return false;
-        }
-
-        if ($pembacaan->nilai === null) {
-            return false;
-        }
-
-        if ($aturan->batas_min !== null && $pembacaan->nilai < $aturan->batas_min) {
-            return false;
-        }
-
-        if ($aturan->batas_maks !== null && $pembacaan->nilai >= $aturan->batas_maks) {
-            return false;
-        }
-
-        return true;
-    }
-
-    /**
-     * @return array{status: string, skor_kesiapan: float, alasan: string}|null
-     */
-    public function rekomendasiPanen(int $kolamId, string $waktu): ?array
-    {
-        /** @var array<string, float|int>|null $cfg */
-        $cfg = config('sandbox.rekomendasi');
-
-        if (! is_array($cfg)) {
-            return null;
-        }
-
-        $kolam = Kolam::query()
-            ->select(['id', 'bobot_target_panen_g'])
-            ->find($kolamId);
-
-        if (! $kolam instanceof Kolam) {
-            return null;
-        }
-
-        $samp = SamplingPertumbuhan::query()
-            ->where('kolam_id', $kolamId)
-            ->orderByDesc('tanggal')
-            ->orderByDesc('id')
-            ->limit(2)
-            ->get(['tanggal', 'bobot_rata_g']);
-
-        if ($samp->isEmpty()) {
-            return null;
-        }
-
-        $waktuCarbon = Carbon::parse($waktu);
-        $target = max(0.0001, (float) $kolam->bobot_target_panen_g);
-        $bobot = (float) $samp[0]->bobot_rata_g;
-        $skorBobot = min(100.0, $bobot / $target * 100);
-
-        $jendelaAir = max(1, (int) $cfg['jendela_air_hari']);
-        $parameter = ['suhu', 'ph', 'do', 'amonia'];
-
-        $pembacaan = PembacaanSensor::query()
-            ->with('zona:id,nama')
-            ->where('kolam_id', $kolamId)
-            ->whereIn('parameter', $parameter)
-            ->where('kualitas_data', 'normal')
-            ->where('waktu_ukur', '>', $waktuCarbon->copy()->subDays($jendelaAir))
-            ->get();
-
-        $aturanAman = AturanAmbang::query()
-            ->whereIn('parameter', $parameter)
-            ->where('tingkat', 'aman')
-            ->get();
-
-        $totalPembacaan = $pembacaan->count();
-        $pembacaanAman = $pembacaan
-            ->filter(fn (PembacaanSensor $baca): bool => $aturanAman
-                ->contains(fn (AturanAmbang $aturan): bool => $this->cocokDenganPita($baca, $aturan)))
-            ->count();
-
-        $skorAir = $totalPembacaan > 0
-            ? $pembacaanAman / $totalPembacaan * 100
-            : 0.0;
-
-        $bobotSkor = (float) $cfg['bobot_skor'];
-        $airSkor = (float) $cfg['air_skor'];
-        $skor = $bobotSkor * $skorBobot + $airSkor * $skorAir;
-
-        $hampirSiap = (float) $cfg['hampir_siap'];
-
-        $status = $bobot >= $target
-            ? 'siap panen'
-            : ($bobot >= $hampirSiap * $target ? 'hampir siap' : 'belum siap');
-
-        $hari = null;
-
-        if ($samp->count() === 2 && $bobot < $target) {
-            $t0 = Carbon::parse($samp[0]->tanggal);
-            $t1 = Carbon::parse($samp[1]->tanggal);
-            $dt = ((int) $t0->timestamp - (int) $t1->timestamp) / 86400;
-            $w0 = (float) $samp[1]->bobot_rata_g;
-
-            if ($dt > 0 && $w0 > 0 && $bobot > $w0) {
-                $sgr = (log($bobot) - log($w0)) / $dt;
-                $hari = round(log($target / $bobot) / $sgr, 1);
-            }
-        }
-
-        $alasan = sprintf(
-            'Bobot rata-rata sampling %.1f g dari target %.0f g (%.0f%%); kualitas air aman %.0f%% selama %d hari terakhir.',
-            $bobot,
-            $target,
-            $skorBobot,
-            $skorAir,
-            $jendelaAir,
-        );
-
-        if ($hari !== null) {
-            $alasan .= sprintf(
-                ' Estimasi %.1f hari lagi mencapai target pada laju tumbuh terakhir.',
-                $hari,
-            );
-        }
-
-        RekomendasiPanen::query()->updateOrCreate(
-            [
-                'kolam_id' => $kolamId,
-                'tanggal_evaluasi' => $waktuCarbon,
-            ],
-            [
-                'bobot_rata_g' => round($bobot, 3),
-                'skor_bobot' => round($skorBobot, 2),
-                'skor_air' => round($skorAir, 2),
-                'skor_kesiapan' => round($skor, 2),
-                'estimasi_hari_ke_target' => $hari,
-                'status' => $status,
-                'alasan' => $alasan,
-            ],
-        );
-
-        return [
-            'status' => $status,
-            'skor_kesiapan' => round($skor, 2),
-            'alasan' => $alasan,
-        ];
-    }
-
     public function daftarAlert(int $id): JsonResponse
     {
         $alerts = Alert::query()
@@ -256,14 +102,35 @@ class AnalisisController extends Controller
         return response()->json($alerts);
     }
 
+    /**
+     * Status saat ini, dilengkapi angka ekonomi dari evaluasi terakhir yang
+     * tersimpan pada siklus berjalan selama statusnya tidak ditahan.
+     */
     public function rekomendasiTerbaru(int $id): JsonResponse
     {
-        $rekomendasi = RekomendasiPanen::query()
+        $kolam = Kolam::query()->find($id);
+
+        if (! $kolam instanceof Kolam) {
+            return response()->json(['message' => 'Kolam tidak ditemukan.'], 404);
+        }
+
+        $status = $this->status->evaluasi($kolam);
+        $ditahan = in_array($status['status'], [StatusPanenService::BELUM_LENGKAP, StatusPanenService::PERLU_EVALUASI], true);
+        $tersimpan = $ditahan ? null : RekomendasiPanen::query()
             ->where('kolam_id', $id)
+            ->where('siklus_id', $status['siklus_id'])
+            ->orderByDesc('tanggal_evaluasi')
             ->orderByDesc('id')
             ->first();
 
-        return response()->json($rekomendasi);
+        return response()->json($status + [
+            'kolam_id' => $id,
+            'estimasi_hari_ke_target' => $tersimpan?->estimasi_hari_ke_target,
+            'tanggal_evaluasi' => $tersimpan?->tanggal_evaluasi,
+            'keputusan' => $tersimpan?->keputusan,
+            'kepastian' => $tersimpan?->kepastian,
+            'harga_break_even_rp' => $tersimpan?->harga_break_even_rp,
+        ]);
     }
 
     /**

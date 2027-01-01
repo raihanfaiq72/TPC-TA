@@ -92,12 +92,25 @@ def fitur_di_luar_rentang(fitur: dict) -> list[str]:
     return _fitur_terisi(fitur)[1]
 
 
-def estimasi_hari_ke_target(bobot_sekarang_g: float, target_g: float, fitur: dict,
-                            interval_hari: float | None = None) -> dict | None:
+def fitur_populasi(pakan_interval_g, mati_interval, hidup: float) -> dict:
+    """Pakan dan kematian interval relatif terhadap populasi, seperti data latih."""
+    awal = hidup + float(mati_interval or 0)
+    return {
+        "pakan_per_ekor_g": None if pakan_interval_g is None or hidup <= 0
+        else float(pakan_interval_g) / hidup,
+        "kematian_interval_persen": None if mati_interval is None or awal <= 0
+        else float(mati_interval) / awal * 100.0,
+    }
+
+
+def estimasi_hari_ke_target(bobot_sekarang_g: float, target_g: float,
+                            fitur: dict) -> dict | None:
     """Perkiraan hari sampai bobot menyentuh target.
 
     Bobot sampling berikutnya diprediksi model, lalu laju pertumbuhan spesifik
     (SGR) dari prediksi itu dipakai untuk mengekstrapolasi tanggal target.
+    Horizon laju selalu INTERVAL_SAMPLING: model memprediksi sampling
+    *berikutnya*, sehingga jeda ke sampling sebelumnya tidak relevan di sini.
     Mengembalikan None bila model memperkirakan bobot tidak bertambah.
     """
     if bobot_sekarang_g <= 0:
@@ -107,12 +120,11 @@ def estimasi_hari_ke_target(bobot_sekarang_g: float, target_g: float, fitur: dic
                 "bobot_berikutnya_g": bobot_sekarang_g,
                 "sgr_dari": "sudah_mencapai_target", "terpotong_batas": False}
 
-    interval = float(interval_hari or INTERVAL_SAMPLING)
     bobot_berikutnya = prediksi_bobot(fitur)
     if bobot_berikutnya <= bobot_sekarang_g:
         return None
 
-    sgr = math.log(bobot_berikutnya / bobot_sekarang_g) / interval
+    sgr = math.log(bobot_berikutnya / bobot_sekarang_g) / INTERVAL_SAMPLING
     hari = math.log(target_g / bobot_sekarang_g) / sgr
     return {
         "hari_ke_target": min(hari, float(BATAS_HARI)),
@@ -196,10 +208,10 @@ def rekomendasi(masukan: dict) -> dict:
         "bobot_rata_rata_sampel_g": bobot,
         "umur_hari": masukan.get("umur_hari"),
         "hari_ke_sampling_sebelumnya": masukan.get("hari_ke_sampling_sebelumnya"),
-        "pakan_interval_g": masukan.get("pakan_interval_g"),
-        "jumlah_ikan_mati_interval_ekor": masukan.get("jumlah_ikan_mati_interval_ekor"),
+        **fitur_populasi(masukan.get("pakan_interval_g"),
+                         masukan.get("jumlah_ikan_mati_interval_ekor"), hidup),
     }
-    estimasi = estimasi_hari_ke_target(bobot, target_g, fitur, masukan.get("interval_hari"))
+    estimasi = estimasi_hari_ke_target(bobot, target_g, fitur)
 
     biomass_sekarang = bobot * hidup / 1000.0
     nilai_sekarang = biomass_sekarang * harga_sekarang
@@ -257,6 +269,7 @@ def rekomendasi(masukan: dict) -> dict:
     return {
         "status": "ok",
         "hari_ke_target": bulat(hari, 2),
+        "hari_terpotong_batas": estimasi["terpotong_batas"],
         "tanggal_target": tanggal_target.isoformat(),
         "sgr_harian": None if estimasi["sgr_harian"] is None else bulat(estimasi["sgr_harian"], 6),
         "bobot_berikutnya_g": bulat(estimasi["bobot_berikutnya_g"], 4),

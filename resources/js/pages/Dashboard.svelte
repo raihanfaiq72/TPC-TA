@@ -2,6 +2,7 @@
     import { Link } from '@inertiajs/svelte';
     import { onMount } from 'svelte';
     import AppHead from '@/components/AppHead.svelte';
+    import type { StatusPanen } from '@/lib/panen';
 
     type Pond = {
         id: number;
@@ -17,6 +18,7 @@
         waktu_mulai_sandbox?: string;
         waktu_sandbox_sekarang?: string;
         foto_url?: string | null;
+        status_panen: StatusPanen;
     };
     type Reading = {
         perangkat: string;
@@ -26,12 +28,7 @@
         satuan: string;
         waktu_ukur: string;
         kualitas_data: string;
-    };
-    type Recommendation = {
-        status: string;
-        skor_kesiapan: number;
-        alasan: string;
-        estimasi_hari_ke_target?: number | null;
+        tingkat: 'aman' | 'waspada' | 'kritis' | null;
     };
     type SamplingRow = {
         id: number;
@@ -50,7 +47,7 @@
     };
     type PondSummary = Pond & {
         readings: Reading[];
-        recommendation: Recommendation | null;
+        recommendation: StatusPanen;
         latestSample: SamplingRow | null;
         alerts: AlertRow[];
         lastReadingAt: string | null;
@@ -128,9 +125,8 @@
 
             const ponds = (await response.json()) as Pond[];
             summaries = await Promise.all(ponds.map(async (pond) => {
-                const [readings, recommendation, sampling, alerts] = await Promise.all([
+                const [readings, sampling, alerts] = await Promise.all([
                     fetchJson<Reading[]>(`/api/kolam/${pond.id}/sensor/terbaru`),
-                    fetchJson<Recommendation | null>(`/api/kolam/${pond.id}/rekomendasi`),
                     fetchJson<SamplingRow[]>(`/api/kolam/${pond.id}/sampling`),
                     fetchJson<AlertRow[]>(`/api/kolam/${pond.id}/alert`),
                 ]);
@@ -144,7 +140,7 @@
                 return {
                     ...pond,
                     readings: readings ?? [],
-                    recommendation: recommendation ?? null,
+                    recommendation: pond.status_panen,
                     latestSample,
                     alerts: alerts ?? [],
                     lastReadingAt,
@@ -182,15 +178,11 @@
             : null;
     }
 
-    function sensorTone(parameter: string, value: number | null): 'ok' | 'warn' | 'bad' {
-        if (value === null) return 'bad';
+    /** Zona terburuk yang mewakili, memakai penilaian dari backend. */
+    function sensorTone(pond: PondSummary, parameter: string): 'ok' | 'warn' | 'bad' {
+        const tingkat = pond.readings.filter((reading) => reading.parameter === parameter).map((reading) => reading.tingkat);
 
-        if (parameter === 'do') return value < 3 ? 'bad' : value < 5 ? 'warn' : 'ok';
-        if (parameter === 'ph') return value < 6.5 || value > 8.5 ? 'warn' : 'ok';
-        if (parameter === 'suhu') return value > 31 || value < 25 ? 'warn' : 'ok';
-        if (parameter === 'amonia') return value > 0.5 ? 'warn' : 'ok';
-
-        return 'ok';
+        return tingkat.includes('kritis') ? 'bad' : tingkat.includes('waspada') ? 'warn' : 'ok';
     }
 
     function recommendationTone(status?: string): 'ready' | 'near' | 'wait' {
@@ -374,9 +366,6 @@
                                         <span class="dash-rec-badge {recommendationTone(pond.recommendation?.status)}">
                                             {pond.recommendation?.status ?? 'Belum ada rekomendasi'}
                                         </span>
-                                        {#if pond.recommendation?.estimasi_hari_ke_target}
-                                            <small class="dash-cell-note">± {pond.recommendation.estimasi_hari_ke_target} hari</small>
-                                        {/if}
                                     </td>
                                     <td>
                                         <b>{formatNumber(pond.jumlah_ikan_hidup)}</b>
@@ -438,7 +427,7 @@
                         <div class="dash-panel-empty">
                             <span class="dash-empty-line"></span>
                             <b>Tidak ada peringatan baru</b>
-                            <p>Semua sensor terakhir berada di bawah ambang peringatan.</p>
+                            <p>Peringatan muncul saat kualitas air keluar dari batas aman.</p>
                         </div>
                     {/if}
                 </section>
@@ -533,10 +522,10 @@
                                     <b>{pond.kode}</b>
                                     <small>{pond.lastReadingAt ? formatDateTime(pond.lastReadingAt) : 'Belum ada data'}</small>
                                 </span>
-                                <span class="dash-water-value {sensorTone('suhu', suhu)}">{suhu === null ? '—' : `${formatNumber(suhu, 1)}°`}</span>
-                                <span class="dash-water-value {sensorTone('do', oksigen)}">{oksigen === null ? '—' : formatNumber(oksigen, 1)}</span>
-                                <span class="dash-water-value {sensorTone('ph', ph)}">{ph === null ? '—' : formatNumber(ph, 1)}</span>
-                                <span class="dash-water-value {sensorTone('amonia', amonia)}">{amonia === null ? '—' : formatNumber(amonia, 2)}</span>
+                                <span class="dash-water-value {sensorTone(pond, 'suhu')}">{suhu === null ? '—' : `${formatNumber(suhu, 1)}°`}</span>
+                                <span class="dash-water-value {sensorTone(pond, 'do')}">{oksigen === null ? '—' : formatNumber(oksigen, 1)}</span>
+                                <span class="dash-water-value {sensorTone(pond, 'ph')}">{ph === null ? '—' : formatNumber(ph, 1)}</span>
+                                <span class="dash-water-value {sensorTone(pond, 'amonia')}">{amonia === null ? '—' : formatNumber(amonia, 2)}</span>
                             </Link>
                         {/each}
                     </div>

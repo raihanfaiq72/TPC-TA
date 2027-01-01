@@ -59,36 +59,40 @@ $hasil = $this->model->rekomendasi([
 Model aslinya `SimpleImputer → StandardScaler → LinearRegression`. Setelah koefisien distandardisasi dikembalikan ke skala asli, semuanya menjadi satu persamaan:
 
 ```
-W_berikutnya = 14,5061
-             + 0,504893 × bobot_sekarang_g
-             + 0,257441 × umur_hari
-             − 2,130701 × hari_sejak_sampling_sebelumnya
-             + 0,0155533 × pakan_interval_g
-             + 3,987009 × jumlah_ikan_mati_interval_ekor
+W_berikutnya = 26,940881
+             + 0,110277 × bobot_sekarang_g
+             + 0,262829 × umur_hari
+             − 3,861779 × hari_sejak_sampling_sebelumnya
+             + 2,981175 × pakan_per_ekor_g
+             + 1,120423 × kematian_interval_persen
 ```
 
-Nilai kosong diisi median latih `[23,24, 39,5, 7,0, 806,485, 0,0]`. Fitur ditahan ke rentang pelatihan:
+Nilai kosong diisi median latih `[23,24, 39,5, 7,0, 7,668, 0,0]`. Fitur ditahan ke rentang pelatihan:
 
 | Fitur | Min | Maks |
 |---|---|---|
 | bobot_rata_rata_sampel_g | 2,531 | 115,038 |
 | umur_hari | 8 | 78 |
 | hari_ke_sampling_sebelumnya | 7 | 15 |
-| pakan_interval_g | 74,31 | 3.945,82 |
-| jumlah_ikan_mati_interval_ekor | 0 | 2 |
+| pakan_per_ekor_g | 0,736 | 35,548 |
+| kematian_interval_persen | 0 | 1,980 |
 
-Bila ada nilai di luar rentang, keluaran memuat `fitur_di_luar_rentang`. Tampilkan peringatan "hasil ekstrapolasi" bila daftar itu tidak kosong.
+`pakan_per_ekor_g = pakan_interval_g / ikan_hidup`, sehingga prediksi tidak berubah menurut jumlah ikan. Dua fitur terakhir dihitung `ModelPanen` dari masukan per kolam.
+
+Validasi GroupKFold 5 lipatan (kelompok `siklus_id`, 318 baris, 32 siklus): **MAE 1,98 g, RMSE 3,47 g, R² 0,9906**. Fitur lama (pakan total per kolam) dengan cara uji yang sama: MAE 2,32 g, RMSE 3,78 g, R² 0,9889. Hanya 2 baris memuat kematian, jadi koefisien kematian berbukti lemah.
+
+Bila ada nilai di luar rentang, keluaran memuat `fitur_di_luar_rentang`. Antarmuka menampilkan peringatan "di luar jangkauan data latih" bila daftar itu tidak kosong.
 
 ### Hari menuju target
 
 Model memprediksi bobot satu sampling ke depan, bukan tanggal panen. Jembatannya laju pertumbuhan spesifik:
 
 ```
-SGR            = ln(W_berikutnya / W_sekarang) / hari_sejak_sampling_sebelumnya
+SGR            = ln(W_berikutnya / W_sekarang) / 7
 hari_ke_target = ln(W_target / W_sekarang) / SGR
 ```
 
-`hari_ke_target` dibatasi 60 hari. Bila model memperkirakan bobot tidak bertambah, hasilnya `tidak_dapat_diestimasi`.
+Pembaginya 7 hari karena model memprediksi sampling *berikutnya*, bukan jeda sebelumnya. `hari_ke_target` dibatasi 60 hari. Estimasi ditahan bila sampling pada siklus itu kurang dari 4. Bila model memperkirakan bobot tidak bertambah, hasilnya `tidak_dapat_diestimasi`.
 
 ### Model harga
 
@@ -136,7 +140,7 @@ margin_%       = (1 − break_even / harga_sekarang) × 100
 
 Keluaran `estimasi_hari_ke_target`, `status`, dan `alasan` cocok langsung dengan kolom `rekomendasi_panens`. Kolom harga dan break-even sudah ditambahkan lewat migration `2026_12_04_000000_add_harga_to_rekomendasi_panens_table`.
 
-**Catatan penting:** `pakan_interval_g` harus agregat pakan **sejak sampling sebelumnya**, bukan pakan harian. Ini koefisien terbesar (0,0156 per gram); salah satuan langsung merusak prediksi.
+**Catatan penting:** `pakan_interval_g` harus agregat pakan **sejak sampling sebelumnya**, bukan pakan harian. Salah satuan langsung merusak prediksi.
 
 ## Dua kalender yang tidak boleh dicampur
 
@@ -182,17 +186,18 @@ Contoh `break_even` yang dikirim:
 }
 ```
 
-Antarmuka menampilkan ini sebagai tiga kartu di atas status panen: **Dari mana angka ini**, **Cara membaca harga break-even**, dan **Arti harga yang dipakai**. Tujuannya agar pengguna baru paham tanpa perlu bertanya.
+Antarmuka menampilkan rincian ini di bagian **Lihat cara hitung** yang bisa dibuka pada kartu rencana panen.
 
 ## Endpoint dan antarmuka
 
 | Bagian | Berkas | Peran |
 |---|---|---|
 | Route | `routes/api.php` | `GET /api/kolam/{kolamId}/panen` |
-| Controller | `app/Http/Controllers/Api/PanenController.php` | Menjalankan model, menambah data tampilan, menyimpan hasil |
+| Controller | `app/Http/Controllers/Api/PanenController.php` | Menjalankan model dan menambah data tampilan; tidak menyimpan apa pun |
 | Service | `app/Services/PanenRecommendationService.php` | Menyusun fitur dari basis data |
 | Harga | `app/Services/HargaPasarService.php` | Membaca seri harga harian |
-| Tampilan | `resources/js/components/HarvestPlanMockup.svelte` | Kartu "Rencana panen", menerima prop `hasil` |
+| Status | `app/Services/StatusPanenService.php` | Satu sumber status panen untuk semua layar, API, dan CLI |
+| Tampilan | `resources/js/components/RencanaPanen.svelte` | Kartu "Rencana panen", menerima prop `hasil` |
 | Halaman | `resources/js/pages/KolamDetail.svelte` | Memuat endpoint dan meneruskan hasil |
 
 Endpoint mengembalikan:

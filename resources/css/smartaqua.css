@@ -5730,3 +5730,35 @@ body {
         gap: 5px;
     }
 }
+
+/* ===== DIALOG KOLAM (form timbang, form kolam, impor) ===== */
+.aqua-app .dialog-kolam {
+    width: min(560px, calc(100vw - 24px));
+    max-height: calc(100dvh - 24px);
+    margin: auto;
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    background: var(--card);
+    color: var(--text);
+    overflow-y: auto;
+}
+.aqua-app .dialog-kolam::backdrop { background: rgba(8, 24, 58, 0.5); }
+.aqua-app .dialog-kolam form { display: grid; gap: 16px; }
+.aqua-app .dialog-kolam header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.aqua-app .dialog-kolam h2 { font-size: 20px; line-height: 1.25; }
+.aqua-app .dialog-kolam .tutup { width: 44px; height: 44px; margin: -10px -10px 0 0; flex: none; font-size: 26px; border-radius: var(--r3); }
+.aqua-app .dialog-kolam label { display: grid; gap: 6px; align-content: start; font-size: 14px; font-weight: 600; }
+.aqua-app .dialog-kolam input,
+.aqua-app .dialog-kolam select { width: 100%; min-width: 0; min-height: 46px; padding: 0 12px; border: 1px solid #8090ab; border-radius: var(--r3); background: var(--card); font-size: 16px; font-weight: 500; }
+.aqua-app .dialog-kolam input[aria-invalid='true'] { border-color: var(--bad); background: var(--bad-bg); }
+.aqua-app .dialog-kolam .dua { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 14px; }
+.aqua-app .dialog-kolam .galat { color: var(--bad); font-size: 14px; font-weight: 600; }
+.aqua-app .dialog-kolam .petunjuk { color: var(--muted); font-size: 13px; font-weight: 400; }
+.aqua-app .dialog-kolam .info { padding: 10px 12px; border-radius: var(--r3); background: var(--soft); font-size: 14px; color: var(--text2); }
+.aqua-app .dialog-kolam .rata { display: block; padding: 12px 14px; border-radius: var(--r3); background: var(--green-l); }
+.aqua-app .dialog-kolam .rata b { font-size: 20px; }
+.aqua-app .dialog-kolam .rata small { display: block; font-size: 14px; color: var(--text2); }
+.aqua-app .dialog-kolam .peringatan { display: grid; gap: 8px; justify-items: start; padding: 14px; border-radius: var(--r3); background: var(--warn-bg); color: #6b3f03; }
+.aqua-app .dialog-kolam footer { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; }
+.aqua-app .dialog-kolam .btn { min-height: 46px; }

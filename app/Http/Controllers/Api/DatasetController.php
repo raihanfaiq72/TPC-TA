@@ -160,6 +160,7 @@ class DatasetController extends Controller
 
         $samplingRows = SamplingPertumbuhan::query()
             ->where('kolam_id', $kolam->id)
+            ->where('siklus_id', $kolam->siklusBerjalan()?->id)
             ->get()
             ->keyBy(fn (SamplingPertumbuhan $row): string => $row->tanggal->toDateString());
 
@@ -278,6 +279,7 @@ class DatasetController extends Controller
         $populationQuery = $this->populationQuery($kolam);
         $sampling = SamplingPertumbuhan::query()
             ->where('kolam_id', $kolam->id)
+            ->where('siklus_id', $kolam->siklusBerjalan()?->id)
             ->orderBy('tanggal')
             ->orderBy('id')
             ->get()

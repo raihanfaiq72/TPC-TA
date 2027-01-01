@@ -67,5 +67,29 @@ return [
         'air_skor' => 0.3,
         'hampir_siap' => 0.85,  // >= 85% bobot target = "hampir siap"
         'jendela_air_hari' => 7,
+        // ASUMSI: jadwal timbang 7 hari + toleransi 3 hari. Lebih dari ini
+        // (waktu virtual) sampling dianggap kedaluwarsa.
+        'sampling_kedaluwarsa_hari' => 10,
+        // Syarat minimal dari proposal sebelum perkiraan hari ditampilkan.
+        'minimal_sampling_estimasi' => 4,
+    ],
+
+    'sampling' => [
+        'jarak_minimal_hari' => 7,
+        // ASUMSI: batas wajar bobot rata-rata per ekor untuk lele konsumsi.
+        'bobot_min_g' => 0.1,
+        'bobot_maks_g' => 1000,
+        // ASUMSI: kenaikan bobot dianggap tidak wajar bila melebihi laju tumbuh
+        // maksimum simulator (ikan.sgr_ref) dikali toleransi ini. Penurunan
+        // sekecil apa pun selalu minta konfirmasi.
+        'toleransi_laju_naik' => 1.5,
+    ],
+
+    // ASUMSI: saran umum budidaya, bukan kutipan dari rujukan ambang.
+    'saran_air' => [
+        'do' => ['rendah' => 'Nyalakan atau tambah aerator dan kurangi pakan sampai oksigen naik.', 'tinggi' => 'Periksa sensor oksigen.'],
+        'amonia' => ['rendah' => 'Periksa sensor amonia.', 'tinggi' => 'Ganti sebagian air dan kurangi pakan.'],
+        'ph' => ['rendah' => 'Ganti sebagian air secara bertahap dan ukur ulang pH.', 'tinggi' => 'Ganti sebagian air secara bertahap dan ukur ulang pH.'],
+        'suhu' => ['rendah' => 'Kurangi pakan dan lindungi kolam dari udara dingin.', 'tinggi' => 'Beri peneduh dan tambah aerasi.'],
     ],
 ];

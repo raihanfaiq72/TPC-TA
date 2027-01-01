@@ -9,6 +9,7 @@ use App\Models\Kolam;
 use App\Models\LogPakan;
 use App\Models\ZonaKolam;
 use App\Services\KolamCycleService;
+use App\Services\PanenRecommendationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -23,6 +24,7 @@ class SimulasiController extends Controller
         private SensorController $sensor,
         private AnalisisController $analisis,
         private KolamCycleService $siklus,
+        private PanenRecommendationService $panen,
     ) {}
 
     /**
@@ -35,31 +37,6 @@ class SimulasiController extends Controller
      * waktu eksekusi dibatasi sandbox.maks_detik_per_eksekusi. Frontend
      * mengirim batch berikutnya sampai target menit tercapai.
      */
-    /**
-     * Waktu virtual berjalan realtime dari titik sinkronisasi terakhir.
-     * Waktu ini tetap berjalan meski tidak ada tick simulasi.
-     */
-    private function waktuLive(Kolam $kolam): Carbon
-    {
-        $virtual = Carbon::parse($kolam->waktu_sandbox_sekarang);
-
-        if ($kolam->status === 'selesai') {
-            return $virtual;
-        }
-
-        if ($kolam->waktu_sandbox_sinkron === null) {
-            return $virtual;
-        }
-
-        $selisihDetik = max(
-            0,
-            Carbon::now()->getTimestamp()
-                - Carbon::parse($kolam->waktu_sandbox_sinkron)->getTimestamp(),
-        );
-
-        return $virtual->copy()->addSeconds($selisihDetik);
-    }
-
     /**
      * Target panen dihitung dari bobot rata-rata ikan hidup, sesuai target
      * per ekor pada kolam. Satu kolam bisa berhenti lebih awal jika rata-rata
@@ -96,7 +73,7 @@ class SimulasiController extends Controller
                 ], 404);
             }
 
-            $waktuAwal = $this->waktuLive($kolam);
+            $waktuAwal = $kolam->waktuVirtual();
             $targetBobot = (float) $kolam->bobot_target_panen_g;
             $targetTercapai = $kolam->status === 'selesai'
                 || $this->targetPanenTercapai($id, $targetBobot);
@@ -156,10 +133,7 @@ class SimulasiController extends Controller
                     );
 
                     // Evaluasi rekomendasi panen mengikuti pertumbuhan harian.
-                    $this->analisis->rekomendasiPanen(
-                        $id,
-                        $waktuBerikutnya->format('Y-m-d H:i:s'),
-                    );
+                    $this->panen->simpan($kolam, $waktuBerikutnya);
 
                     $targetTercapai = $targetTercapai
                         || $this->targetPanenTercapai($id, $targetBobot);
@@ -196,13 +170,14 @@ class SimulasiController extends Controller
 
             $pakan = LogPakan::query()
                 ->where('kolam_id', $id)
+                ->where('siklus_id', $kolam->siklusBerjalan()?->id)
                 ->where('waktu', '>=', $waktuAwal)
                 ->where('waktu', '<', $waktuSekarang)
                 ->get(['waktu', 'jumlah_g']);
 
             return response()->json([
                 'message' => $targetTercapai
-                    ? 'Target panen tercapai. Simulasi selesai dan kolam siap panen.'
+                    ? 'Ikan simulasi sudah mencapai target. Simulasi berhenti; timbang untuk memastikan status panen.'
                     : 'Tick simulasi berhasil dijalankan',
                 'waktu_sebelum' => $waktuAwal->format('Y-m-d H:i:s'),
                 'waktu_sekarang' => $waktuSekarang->format('Y-m-d H:i:s'),
@@ -244,7 +219,7 @@ class SimulasiController extends Controller
 
         if ($kolam->status === 'selesai') {
             return response()->json([
-                'message' => 'Kolam sudah selesai dan siap panen.',
+                'message' => 'Simulasi kolam ini sudah selesai. Mulai ulang untuk siklus baru.',
             ], 422);
         }
 
@@ -326,14 +301,10 @@ class SimulasiController extends Controller
             $kolam->status = 'selesai';
         }
 
-        $waktuSinkron = Carbon::now();
-
-        $kolam->update([
-            'waktu_sandbox_sekarang' => $this->waktuLive($kolam),
-            'waktu_sandbox_sinkron' => $waktuSinkron,
-            'status' => $kolam->status,
-            'auto_pilot_aktif' => $targetTercapai ? false : (bool) $kolam->auto_pilot_aktif,
-        ]);
+        // Hanya ditampilkan, tidak disimpan: membuka halaman tidak mengubah data.
+        $kolam->waktu_sandbox_sekarang = $kolam->waktuVirtual();
+        $kolam->waktu_sandbox_sinkron = Carbon::now();
+        $kolam->auto_pilot_aktif = ! $targetTercapai && $kolam->auto_pilot_aktif;
 
         $ringkasanIkan = [
             'jumlah_awal' => $ikan->count(),

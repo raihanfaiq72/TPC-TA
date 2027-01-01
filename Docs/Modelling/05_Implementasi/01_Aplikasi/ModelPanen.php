@@ -180,14 +180,16 @@ final class ModelPanen
     /**
      * Perkiraan hari sampai bobot menyentuh target.
      *
+     * Horizon laju selalu interval sampling baku (7 hari): model memprediksi
+     * sampling *berikutnya*, jadi jeda ke sampling sebelumnya tidak dipakai.
+     *
      * @param array<string, float|int|null> $fitur
      * @return array<string, mixed>|null null bila model memperkirakan bobot tidak bertambah
      */
     public function estimasiHariKeTarget(
         float $bobotSekarangG,
         float $targetG,
-        array $fitur,
-        ?float $intervalHari = null
+        array $fitur
     ): ?array {
         if ($bobotSekarangG <= 0) {
             return null;
@@ -202,13 +204,12 @@ final class ModelPanen
             ];
         }
 
-        $interval = $intervalHari ?? $this->intervalSampling;
         $bobotBerikutnya = $this->prediksiBobot($fitur);
         if ($bobotBerikutnya <= $bobotSekarangG) {
             return null;
         }
 
-        $sgr = log($bobotBerikutnya / $bobotSekarangG) / $interval;
+        $sgr = log($bobotBerikutnya / $bobotSekarangG) / $this->intervalSampling;
         $hari = log($targetG / $bobotSekarangG) / $sgr;
 
         return [
@@ -217,6 +218,26 @@ final class ModelPanen
             'bobot_berikutnya_g' => $bobotBerikutnya,
             'sgr_dari' => 'model',
             'terpotong_batas' => $hari > $this->batasHari,
+        ];
+    }
+
+    /**
+     * Pakan dan kematian interval relatif terhadap populasi, seperti data latih.
+     *
+     * Total per kolam hanya benar untuk kolam seukuran data latih, jadi fitur
+     * model selalu dinyatakan per ekor hidup.
+     *
+     * @return array{pakan_per_ekor_g: float|null, kematian_interval_persen: float|null}
+     */
+    public static function fiturPopulasi(?float $pakanIntervalG, ?float $matiInterval, float $hidup): array
+    {
+        $awal = $hidup + ($matiInterval ?? 0.0);
+
+        return [
+            'pakan_per_ekor_g' => $pakanIntervalG === null || $hidup <= 0
+                ? null : $pakanIntervalG / $hidup,
+            'kematian_interval_persen' => $matiInterval === null || $awal <= 0
+                ? null : $matiInterval / $awal * 100,
         ];
     }
 
@@ -336,11 +357,13 @@ final class ModelPanen
             'bobot_rata_rata_sampel_g' => $bobot,
             'umur_hari' => $masukan['umur_hari'] ?? null,
             'hari_ke_sampling_sebelumnya' => $masukan['hari_ke_sampling_sebelumnya'] ?? null,
-            'pakan_interval_g' => $masukan['pakan_interval_g'] ?? null,
-            'jumlah_ikan_mati_interval_ekor' => $masukan['jumlah_ikan_mati_interval_ekor'] ?? null,
-        ];
-        $estimasi = $this->estimasiHariKeTarget($bobot, $targetG, $fitur,
-            isset($masukan['interval_hari']) ? (float) $masukan['interval_hari'] : null);
+        ] + self::fiturPopulasi(
+            isset($masukan['pakan_interval_g']) ? (float) $masukan['pakan_interval_g'] : null,
+            isset($masukan['jumlah_ikan_mati_interval_ekor'])
+                ? (float) $masukan['jumlah_ikan_mati_interval_ekor'] : null,
+            $hidup,
+        );
+        $estimasi = $this->estimasiHariKeTarget($bobot, $targetG, $fitur);
 
         $biomassSekarang = $bobot * $hidup / 1000.0;
         $nilaiSekarang = $biomassSekarang * $hargaSekarang;
@@ -418,6 +441,7 @@ final class ModelPanen
         return [
             'status' => 'ok',
             'hari_ke_target' => self::bulat($hari, 2),
+            'hari_terpotong_batas' => $estimasi['terpotong_batas'],
             'tanggal_target' => $tanggalTarget->format('Y-m-d'),
             'sgr_harian' => $estimasi['sgr_harian'] === null
                 ? null : self::bulat($estimasi['sgr_harian'], 6),

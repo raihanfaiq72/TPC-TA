@@ -62,7 +62,7 @@ function kolamSampelWaktu(array $sampel, string $mulai = '2026-11-20'): Kolam
         'waktu_sandbox_sekarang' => $mulai.' 06:00:00',
     ]);
 
-    DB::table('siklus_kolams')->insert([
+    $siklusId = DB::table('siklus_kolams')->insertGetId([
         'kolam_id' => $kolamId,
         'urutan' => 1,
         'jumlah_tebar' => 120,
@@ -82,6 +82,7 @@ function kolamSampelWaktu(array $sampel, string $mulai = '2026-11-20'): Kolam
     foreach ($sampel as $tanggal => $total) {
         DB::table('sampling_pertumbuhans')->insert([
             'kolam_id' => $kolamId,
+            'siklus_id' => $siklusId,
             'tanggal' => $tanggal,
             'jumlah_sampel' => 25,
             'bobot_total_sampel_g' => $total,
@@ -92,6 +93,7 @@ function kolamSampelWaktu(array $sampel, string $mulai = '2026-11-20'): Kolam
         for ($d = 0; $d < 7; $d++) {
             DB::table('log_pakans')->insert([
                 'kolam_id' => $kolamId,
+                'siklus_id' => $siklusId,
                 'jenis_pakan_id' => $jenis,
                 'waktu' => Carbon::parse($tanggal)->addDays($d)->toDateString().' 07:00:00',
                 'jumlah_g' => 500,
@@ -102,6 +104,10 @@ function kolamSampelWaktu(array $sampel, string $mulai = '2026-11-20'): Kolam
 
     return Kolam::query()->findOrFail($kolamId);
 }
+
+// Syarat minimal 4 kali timbang diuji di ModelPertumbuhanTest. Berkas ini menguji
+// hubungan waktu dan harga, jadi syarat itu dilonggarkan lewat config supaya datanya tetap ringkas.
+beforeEach(fn () => config(['sandbox.rekomendasi.minimal_sampling_estimasi' => 1]));
 
 test('harga tidak pernah diambil setelah tanggal evaluasi', function () {
     // Harga naik tajam setelah tanggal 10 Des.
@@ -210,7 +216,7 @@ test('kolam dengan dua siklus memakai target siklus yang sesuai', function () {
         'status' => 'selesai',
         'tanggal_selesai' => '2026-12-08 00:00:00',
     ]);
-    DB::table('siklus_kolams')->insert([
+    $siklusDua = DB::table('siklus_kolams')->insertGetId([
         'kolam_id' => $kolam->id,
         'urutan' => 2,
         'jumlah_tebar' => 100,
@@ -223,6 +229,7 @@ test('kolam dengan dua siklus memakai target siklus yang sesuai', function () {
     // Sampling siklus 2.
     DB::table('sampling_pertumbuhans')->insert([
         'kolam_id' => $kolam->id,
+        'siklus_id' => $siklusDua,
         'tanggal' => '2026-12-16',
         'jumlah_sampel' => 25,
         'bobot_total_sampel_g' => 62.5,

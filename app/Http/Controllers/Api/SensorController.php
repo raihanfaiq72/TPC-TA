@@ -8,6 +8,7 @@ use App\Models\KeadaanZona;
 use App\Models\Kolam;
 use App\Models\PembacaanSensor;
 use App\Models\Perangkat;
+use App\Services\AmbangAirService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -15,6 +16,8 @@ use Illuminate\Support\Facades\DB;
 
 class SensorController extends Controller
 {
+    public function __construct(private readonly AmbangAirService $ambang) {}
+
     private function gauss(): float
     {
         $u1 = (mt_rand() + 1) / (mt_getrandmax() + 1);
@@ -191,12 +194,13 @@ class SensorController extends Controller
 
     public function terbaru(int $id): JsonResponse
     {
+        $pita = $this->ambang->pita();
         $rows = Perangkat::query()
             ->with(['pembacaanTerbaru', 'zona:id,nama'])
             ->where('kolam_id', $id)
             ->orderBy('kode')
             ->get()
-            ->map(function (Perangkat $alat): ?array {
+            ->map(function (Perangkat $alat) use ($pita): ?array {
                 $baca = $alat->pembacaanTerbaru;
 
                 if (! $baca instanceof PembacaanSensor) {
@@ -211,6 +215,9 @@ class SensorController extends Controller
                     'satuan' => $baca->satuan,
                     'waktu_ukur' => $baca->waktu_ukur->toDateTimeString(),
                     'kualitas_data' => $baca->kualitas_data,
+                    'tingkat' => $baca->kualitas_data === 'normal'
+                        ? $this->ambang->cocok($pita, $baca->parameter, $alat->zona?->nama, $baca->nilai)?->tingkat
+                        : null,
                 ];
             })
             ->filter()
@@ -241,7 +248,7 @@ class SensorController extends Controller
 
         $config = $ranges[$range] ?? $ranges['1d'];
         $bucketSeconds = $config['bucket'];
-        $end = $this->waktuVirtual($kolam);
+        $end = $kolam->waktuVirtual();
         $start = $end->copy()->subSeconds($config['seconds']);
 
         $driver = DB::connection()->getDriverName();
@@ -278,27 +285,6 @@ class SensorController extends Controller
             ->values();
 
         return response()->json($rows);
-    }
-
-    private function waktuVirtual(Kolam $kolam): Carbon
-    {
-        $virtual = Carbon::parse($kolam->waktu_sandbox_sekarang);
-
-        if ($kolam->status === 'selesai') {
-            return $virtual;
-        }
-
-        if ($kolam->waktu_sandbox_sinkron === null) {
-            return $virtual;
-        }
-
-        $elapsed = max(
-            0,
-            Carbon::now()->getTimestamp()
-                - Carbon::parse($kolam->waktu_sandbox_sinkron)->getTimestamp(),
-        );
-
-        return $virtual->copy()->addSeconds($elapsed);
     }
 
     public function riwayat(Request $request, int $id): JsonResponse

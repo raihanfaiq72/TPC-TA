@@ -102,6 +102,32 @@ class Kolam extends Model
     }
 
     /**
+     * Waktu virtual saat ini: berjalan realtime sejak sinkronisasi terakhir,
+     * berhenti bila kolam selesai. Tidak menyimpan apa pun.
+     */
+    public function waktuVirtual(): Carbon
+    {
+        $virtual = Carbon::parse($this->waktu_sandbox_sekarang);
+
+        if ($this->status === 'selesai' || $this->waktu_sandbox_sinkron === null) {
+            return $virtual;
+        }
+
+        return $virtual->copy()->addSeconds(max(
+            0,
+            Carbon::now()->getTimestamp() - Carbon::parse($this->waktu_sandbox_sinkron)->getTimestamp(),
+        ));
+    }
+
+    /**
+     * Siklus yang sedang dinilai: yang aktif, atau yang terakhir selesai.
+     */
+    public function siklusBerjalan(): ?SiklusKolam
+    {
+        return SiklusKolam::berjalanUntuk([$this->id])->get($this->id);
+    }
+
+    /**
      * @return HasMany<ZonaKolam, $this>
      */
     public function zonas(): HasMany

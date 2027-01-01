@@ -85,8 +85,7 @@ foreach ($kasus['estimasi'] as $k) {
     $hasil = $model->estimasiHariKeTarget(
         (float) $m['bobot_sekarang_g'],
         (float) $m['target_bobot_g'],
-        $m['fitur'],
-        $m['interval_hari'] === null ? null : (float) $m['interval_hari']
+        $m['fitur']
     );
     $nyata = $hasil === null ? null : [
         'hari_ke_target' => round($hasil['hari_ke_target'], 6),

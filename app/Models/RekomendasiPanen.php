@@ -10,6 +10,7 @@ use Illuminate\Support\Carbon;
 /**
  * @property int $id
  * @property int $kolam_id
+ * @property int|null $siklus_id
  * @property Carbon $tanggal_evaluasi
  * @property float $bobot_rata_g
  * @property float $skor_bobot
@@ -30,6 +31,7 @@ use Illuminate\Support\Carbon;
  */
 #[Fillable([
     'kolam_id',
+    'siklus_id',
     'tanggal_evaluasi',
     'bobot_rata_g',
     'skor_bobot',

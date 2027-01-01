@@ -13,30 +13,18 @@ import json
 import warnings
 from pathlib import Path
 
-import pandas as pd
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LinearRegression
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
+from fitur_pertumbuhan import FITUR, data_latih
+
 warnings.filterwarnings("ignore")
 
 HERE = Path(__file__).resolve().parent
-MODEL_DIR = HERE.parent.parent
 
-growth = pd.read_csv(MODEL_DIR / "01_Data" / "bersih" / "growth_management_lele_sandbox_v5_cleaned.csv",
-                     parse_dates=["tanggal_waktu"])
-growth = growth.sort_values(["kolam_id", "siklus_id", "tanggal_waktu"]).copy()
-growth["target_bobot_berikutnya_g"] = (
-    growth.groupby(["kolam_id", "siklus_id"]).bobot_rata_rata_sampel_g.shift(-1))
-growth["hari_ke_sampling_sebelumnya"] = (
-    growth.groupby(["kolam_id", "siklus_id"]).tanggal_waktu.diff().dt.total_seconds() / 86400)
-
-data = growth.dropna(subset=["target_bobot_berikutnya_g"]).copy()
-data["hari_ke_sampling_sebelumnya"] = data["hari_ke_sampling_sebelumnya"].fillna(data.umur_hari - 1)
-
-FITUR = ["bobot_rata_rata_sampel_g", "umur_hari", "hari_ke_sampling_sebelumnya",
-         "pakan_interval_g", "jumlah_ikan_mati_interval_ekor"]
+data = data_latih()
 
 pipeline = make_pipeline(
     SimpleImputer(strategy="median"),

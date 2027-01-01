@@ -11,48 +11,48 @@
       "bobot_rata_rata_sampel_g",
       "umur_hari",
       "hari_ke_sampling_sebelumnya",
-      "pakan_interval_g",
-      "jumlah_ikan_mati_interval_ekor"
+      "pakan_per_ekor_g",
+      "kematian_interval_persen"
     ],
     "median_imputasi": [
       23.240000000000002,
       39.5,
       7.0,
-      806.4849999999999,
+      7.668185373326883,
       0.0
     ],
     "scaler_mean": [
       33.47583018867924,
       39.644654088050316,
       7.078616352201258,
-      1168.711603773585,
-      0.009433962264150943
+      10.405191348246609,
+      0.009403456068877328
     ],
     "scaler_scale": [
       28.81077068452999,
       20.334996780494826,
       0.6169375349229098,
-      1040.578322470057,
-      0.12503707768598138
+      9.244955924228094,
+      0.12430143295563705
     ],
     "koefisien_terstandar": [
-      14.546370214222213,
-      5.235060902931437,
-      -1.3145094310624104,
-      16.184384043985894,
-      0.49852389905471806
+      3.1771772472439554,
+      5.3446196204351395,
+      -2.382476420342797,
+      27.56082902406285,
+      0.1392701412798639
     ],
     "intersep_terstandar": 44.746437106918236,
     "koefisien_langsung": [
-      0.5048934779808899,
-      0.257440950664564,
-      -2.1307010137204028,
-      0.01555325888931499,
-      3.9870085600265948
+      0.11027741263963994,
+      0.2628286435511835,
+      -3.861779005941829,
+      2.9811747346284982,
+      1.1204226529678798
     ],
-    "intersep_langsung": 14.50607894609665,
+    "intersep_langsung": 26.940881128212354,
     "formula": "W = intersep_langsung + sum(koefisien_langsung[i] * x[i])",
-    "catatan_fitur": "hari_ke_sampling_sebelumnya diisi interval_sampling_hari bila kosong",
+    "catatan_fitur": "hari_ke_sampling_sebelumnya diisi interval_sampling_hari bila kosong; pakan dan kematian relatif terhadap ikan hidup",
     "rentang_latih": {
       "bobot_rata_rata_sampel_g": {
         "min": 2.531,
@@ -66,21 +66,22 @@
         "min": 7.0,
         "max": 15.0
       },
-      "pakan_interval_g": {
-        "min": 74.31,
-        "max": 3945.82
+      "pakan_per_ekor_g": {
+        "min": 0.7358974358974358,
+        "max": 35.54792792792793
       },
-      "jumlah_ikan_mati_interval_ekor": {
+      "kematian_interval_persen": {
         "min": 0.0,
-        "max": 2.0
+        "max": 1.9801980198019802
       }
     },
     "interval_sampling_hari": 7.0,
     "interval_min_hari": 7.0,
     "interval_maks_hari": 15.0,
-    "mae_g": 2.3112761408945333,
-    "rmse_g": 3.693096595967977,
-    "r2": 0.98934541000188,
+    "validasi": "GroupKFold 5 lipatan, kelompok = siklus_id",
+    "mae_g": 1.9819570538950224,
+    "rmse_g": 3.466758047952297,
+    "r2": 0.9906113646246646,
     "jumlah_data_latih": 318,
     "jumlah_siklus_latih": 32
   },

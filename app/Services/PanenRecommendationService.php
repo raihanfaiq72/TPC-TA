@@ -3,10 +3,13 @@
 namespace App\Services;
 
 use App\Models\Kolam;
+use App\Models\RekomendasiPanen;
 use App\Models\SiklusKolam;
 use App\Support\ModelPanen;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Throwable;
 
 /**
  * Menyusun masukan model dari basis data dan menjalankan rekomendasi panen.
@@ -19,76 +22,169 @@ class PanenRecommendationService
     public function __construct(
         private readonly ModelPanen $model,
         private readonly HargaPasarService $harga,
+        private readonly StatusPanenService $status,
     ) {}
+
+    private const NAMA_FITUR = [
+        'bobot_rata_rata_sampel_g' => 'bobot sampel',
+        'umur_hari' => 'umur ikan',
+        'hari_ke_sampling_sebelumnya' => 'jarak antar-timbang',
+        'pakan_per_ekor_g' => 'pakan per ekor',
+        'kematian_interval_persen' => 'persentase kematian',
+    ];
+
+    private const KOLOM_EKONOMI = [
+        'harga_sekarang_rp',
+        'harga_target_rp',
+        'harga_break_even_rp',
+        'margin_break_even_persen',
+        'nilai_sekarang_rp',
+        'nilai_target_bersih_rp',
+        'keputusan',
+        'kepastian',
+        'sumber_harga_target',
+    ];
 
     /**
      * Rekomendasi untuk satu kolam.
      *
      * $tanggalSampling boleh diisi untuk mengevaluasi sampling historis;
-     * bila null dipakai sampling terakhir.
+     * bila null dipakai sampling terakhir pada siklus berjalan, dan hasilnya
+     * tunduk pada status dari StatusPanenService.
      *
      * @return array<string, mixed>
      */
-    public function untukKolam(Kolam $kolam, ?string $tanggalSampling = null): array
+    public function untukKolam(Kolam $kolam, ?string $tanggalSampling = null, ?Carbon $waktu = null): array
     {
+        $status = $this->status->evaluasi($kolam, $waktu);
         $masukan = $this->masukan($kolam, $tanggalSampling);
 
         if (($masukan['status'] ?? null) === 'tidak_tersedia') {
-            return $masukan;
+            return $masukan + ['status_panen' => $status];
         }
 
-        $hasil = $this->model->rekomendasi($masukan['nilai']) + $masukan['meta'];
+        $meta = $masukan['meta'] + ['status_panen' => $status];
+        $tahan = $this->alasanDitahan($status, $masukan, $tanggalSampling !== null);
 
-        if (($hasil['status'] ?? null) === 'ok') {
-            $hasil = $this->sesuaikanFase($hasil);
+        if ($tahan !== null) {
+            return $tahan + ['bobot_target_g' => $masukan['nilai']['target_bobot_g']] + $meta;
+        }
 
-            if (($hasil['status'] ?? null) === 'ok') {
-                $hasil['penjelasan'] = $this->penjelasan($hasil);
-            }
+        $hasil = $this->model->rekomendasi($masukan['nilai']);
+        $luar = array_map(fn (string $f): string => self::NAMA_FITUR[$f] ?? $f, $hasil['fitur_di_luar_rentang'] ?? []);
+
+        if ($luar !== []) {
+            $meta['peringatan'][] = ucfirst(implode(', ', $luar)).' di luar jangkauan data latih, jadi perkiraan kurang bisa diandalkan.';
+        }
+
+        $hasil += $meta;
+
+        if ($hasil['status'] === 'ok') {
+            $hasil = $this->tandaiFase($hasil);
+            $hasil['penjelasan'] = $this->penjelasan($hasil);
         }
 
         return $hasil;
     }
 
     /**
-     * Menyesuaikan penyajian menurut fase budidaya.
+     * Menyimpan evaluasi. Hanya dipanggil saat sampling dicatat atau diubah,
+     * dan saat hari virtual berganti; membuka halaman tidak menyimpan apa pun.
      *
-     * Dua hal yang dijaga di sini:
+     * @return array<string, mixed>|null status terbaru, null bila belum ada sampling
+     */
+    public function simpan(Kolam $kolam, ?Carbon $waktu = null): ?array
+    {
+        $waktu ??= $kolam->waktuVirtual();
+        $status = $this->status->evaluasi($kolam, $waktu);
+
+        if ($status['bobot_g'] === null) {
+            return null;
+        }
+
+        try {
+            $hasil = $this->untukKolam($kolam, null, $waktu);
+        } catch (Throwable $e) {
+            // Harga yang belum tersedia tidak boleh menggagalkan pencatatan timbang.
+            report($e);
+            $hasil = [];
+        }
+
+        $ekonomi = ($hasil['status'] ?? null) === 'ok' ? $hasil : [];
+        $hari = isset($ekonomi['hari_ke_target'])
+            ? max(0.0, round($ekonomi['hari_ke_target'] - $status['umur_sampling_hari'], 1))
+            : null;
+
+        RekomendasiPanen::query()->updateOrCreate(
+            ['kolam_id' => $kolam->id, 'siklus_id' => $status['siklus_id'], 'tanggal_evaluasi' => $waktu],
+            [
+                'bobot_rata_g' => round($status['bobot_g'], 3),
+                'skor_bobot' => $status['skor_bobot'],
+                'skor_air' => $status['skor_air'],
+                'skor_kesiapan' => $status['skor_kesiapan'],
+                'estimasi_hari_ke_target' => $hari,
+                'status' => $status['status'],
+                'alasan' => $status['alasan'],
+            ] + array_map(fn (string $k) => $ekonomi[$k] ?? null, array_combine(self::KOLOM_EKONOMI, self::KOLOM_EKONOMI)),
+        );
+
+        return $status + ['estimasi_hari_ke_target' => $hari];
+    }
+
+    /**
+     * Alasan menahan perkiraan dan keputusan ekonomi, atau null bila boleh.
      *
-     * 1. Tanpa catatan pakan, biaya pakan dianggap nol sehingga break-even
-     *    jatuh ke angka yang tidak masuk akal. Sistem menolak memberi
-     *    keputusan ekonomi daripada menampilkan saran yang menyesatkan.
-     * 2. Pada fase awal, kenaikan bobot sangat besar sehingga margin
-     *    break-even bisa di atas 90%. Angka itu benar secara aritmetika,
-     *    tetapi belum berguna sebagai saran: keputusan panen belum ditentukan
-     *    harga. Ditandai agar tidak dibaca sebagai rekomendasi.
+     * @param  array<string, mixed>  $status
+     * @param  array<string, mixed>  $masukan
+     * @return array<string, mixed>|null
+     */
+    private function alasanDitahan(array $status, array $masukan, bool $historis): ?array
+    {
+        $nilai = $masukan['nilai'];
+        $tercapai = $nilai['bobot_sekarang_g'] >= $nilai['target_bobot_g'];
+        $minimal = (int) config('sandbox.rekomendasi.minimal_sampling_estimasi');
+        $jumlah = $masukan['meta']['jumlah_sampling'];
+
+        if (! $historis && in_array($status['status'], [StatusPanenService::PERLU_EVALUASI, StatusPanenService::BELUM_LENGKAP], true)) {
+            return ['status' => 'ditahan', 'alasan' => $status['alasan'].' '.$status['tindakan']];
+        }
+
+        // Tanpa catatan pakan biaya dianggap nol, sehingga harga impas jatuh ke
+        // angka yang menyesatkan.
+        if (! $tercapai && $nilai['pakan_interval_g'] <= 0 && $nilai['umur_hari'] > 3) {
+            return [
+                'status' => 'tidak_dapat_diestimasi',
+                'alasan' => 'Catatan pakan sejak timbangan sebelumnya belum ada, sehingga biaya pakan dan perkiraan '
+                    .'pertumbuhan tidak bisa dihitung. Lengkapi data pakan, lalu muat ulang.',
+            ];
+        }
+
+        if (! $tercapai && $jumlah < $minimal) {
+            return [
+                'status' => 'ditahan',
+                'alasan' => "Perkiraan hari panen butuh minimal {$minimal} kali timbang pada siklus ini; baru ada {$jumlah} kali timbang.",
+            ];
+        }
+
+        if (! $historis && $tercapai && $status['status'] !== StatusPanenService::SIAP_PANEN) {
+            return ['status' => 'ditahan', 'alasan' => $status['alasan'].' '.$status['tindakan']];
+        }
+
+        return null;
+    }
+
+    /**
+     * Menandai fase awal: kenaikan bobot masih sangat besar sehingga margin
+     * harga impas bisa di atas 50%. Angkanya benar secara aritmetika, tetapi
+     * belum berguna sebagai saran jual.
      *
      * @param  array<string, mixed>  $hasil
      * @return array<string, mixed>
      */
-    private function sesuaikanFase(array $hasil): array
+    private function tandaiFase(array $hasil): array
     {
-        $umur = (float) ($hasil['umur_hari'] ?? 0);
-        $pakan = (float) ($hasil['pakan_interval_g'] ?? 0);
-        $margin = (float) ($hasil['margin_break_even_persen'] ?? 0);
+        $margin = (float) $hasil['margin_break_even_persen'];
 
-        // 1. Data pakan hilang pada siklus yang sudah berjalan beberapa hari.
-        if ($pakan <= 0 && $umur > 3) {
-            return [
-                'status' => 'tidak_dapat_diestimasi',
-                'alasan' => 'Catatan pakan pada interval ini belum ada, sehingga biaya pakan tidak bisa dihitung. '
-                    .'Tanpa biaya pakan, harga break-even akan tampak jauh lebih rendah daripada kenyataan. '
-                    .'Lengkapi data pakan, lalu muat ulang.',
-                'bobot_sekarang_g' => $hasil['bobot_sekarang_g'] ?? null,
-                'bobot_target_g' => $hasil['bobot_target_g'] ?? null,
-                'umur_hari' => $umur,
-                'peringatan' => [
-                    'Rekomendasi ekonomi ditahan sampai ada catatan pakan minimal satu interval.',
-                ],
-            ] + ($hasil['meta'] ?? []);
-        }
-
-        // 2. Fase awal: harga belum menentukan, beri catatan eksplisit.
         if ($margin > 50) {
             $hasil['fase'] = 'awal';
             $hasil['catatan_fase'] = sprintf(
@@ -160,7 +256,7 @@ class PanenRecommendationService
                 'level' => (string) config('modelling.harga_meta.level_harga', 'eceran pasar'),
                 'wilayah' => (string) config('modelling.harga_meta.wilayah', 'DKI Jakarta'),
                 'arti' => 'Harga yang dibayar pembeli di pasar eceran, bukan harga yang diterima pembudidaya. '
-                    .'Selisihnya bisa 20–30% lebih rendah di tingkat pengepul.',
+                    .'Harga ini harga eceran; harga di tingkat pembudidaya biasanya berbeda.',
                 'catatan' => match ($hasil['harga_status'] ?? '') {
                     'sebelum_data' => "Data harga belum mencakup tanggal sandbox "
                         ."({$tanggalSampling->toDateString()}). Dipakai harga paling awal yang tersedia "
@@ -232,7 +328,8 @@ class PanenRecommendationService
      */
     public function masukan(Kolam $kolam, ?string $tanggalSampling = null): array
     {
-        $sampling = $this->sampling($kolam->id, $tanggalSampling);
+        $siklus = $this->konteksSiklus($kolam, $tanggalSampling);
+        $sampling = $siklus === null ? null : $this->sampling($kolam->id, $siklus['id'], $tanggalSampling);
 
         if ($sampling === null) {
             return $this->tidakTersedia(
@@ -241,15 +338,7 @@ class PanenRecommendationService
         }
 
         $tanggalSampling = Carbon::parse($sampling->tanggal)->startOfDay();
-        $siklus = $this->konteksSiklus($kolam, $tanggalSampling);
-
-        if ($siklus === null) {
-            return $this->tidakTersedia(
-                'Kolam belum memiliki siklus budidaya maupun waktu mulai sandbox.'
-            );
-        }
-
-        $sebelumnya = $this->samplingSebelum($kolam->id, $tanggalSampling);
+        $sebelumnya = $this->samplingSebelum($kolam->id, $siklus['id'], $tanggalSampling);
         $tanggalMulai = $siklus['tanggal_mulai'];
 
         // Konvensi data latih: umur hari pertama = 1, bukan 0.
@@ -260,6 +349,7 @@ class PanenRecommendationService
 
         $pakanInterval = $this->pakanInterval(
             $kolam->id,
+            $siklus['id'],
             $sebelumnya === null ? $tanggalMulai : Carbon::parse($sebelumnya->tanggal)->startOfDay()->addDay(),
             $tanggalSampling,
         );
@@ -303,7 +393,7 @@ class PanenRecommendationService
             'hari_ke_sampling_sebelumnya' => $intervalHari,
             'pakan_interval_g' => $pakanInterval,
             'jumlah_ikan_mati_interval_ekor' => $kematian['interval'],
-            'jumlah_ikan_ditebar' => $siklus['jumlah_tebar'],
+            'jumlah_ikan_ditebar' => $kematian['tebar'],
             'jumlah_ikan_mati_kumulatif' => $kematian['kumulatif'],
             'harga_sekarang_rp' => $hargaPada['harga_rp'],
             'harga_harian_terakhir' => $hargaHarian,
@@ -325,6 +415,7 @@ class PanenRecommendationService
                 'kolam_kode' => $kolam->kode,
                 'siklus_urutan' => $siklus['urutan'],
                 'siklus_id' => $siklus['id'],
+                'jumlah_sampling' => $this->hitungSampling($kolam->id, $siklus['id'], $tanggalSampling),
                 'tanggal_sampling' => $tanggalSampling->toDateString(),
                 'umur_hari' => $umurHari,
                 'bobot_sekarang_g' => (float) $sampling->bobot_rata_g,
@@ -337,91 +428,79 @@ class PanenRecommendationService
         ];
     }
 
-    private function sampling(int $kolamId, ?string $tanggal): ?object
+    private function kueriSampling(int $kolamId, ?int $siklusId): Builder
     {
-        $query = DB::table('sampling_pertumbuhans')->where('kolam_id', $kolamId);
-
-        if ($tanggal !== null) {
-            $query->whereDate('tanggal', $tanggal);
-        }
-
-        return $query->orderByDesc('tanggal')->orderByDesc('id')->first();
+        return DB::table('sampling_pertumbuhans')->where('kolam_id', $kolamId)->where('siklus_id', $siklusId);
     }
 
-    private function samplingSebelum(int $kolamId, Carbon $tanggal): ?object
+    private function sampling(int $kolamId, ?int $siklusId, ?string $tanggal): ?object
     {
-        return DB::table('sampling_pertumbuhans')
-            ->where('kolam_id', $kolamId)
-            ->where('tanggal', '<', $tanggal->toDateString())
+        return $this->kueriSampling($kolamId, $siklusId)
+            ->when($tanggal !== null, fn ($q) => $q->whereDate('tanggal', $tanggal))
+            ->orderByDesc('tanggal')
+            ->orderByDesc('id')
+            ->first();
+    }
+
+    private function samplingSebelum(int $kolamId, ?int $siklusId, Carbon $tanggal): ?object
+    {
+        return $this->kueriSampling($kolamId, $siklusId)
+            ->whereDate('tanggal', '<', $tanggal->toDateString())
             ->orderByDesc('tanggal')
             ->first();
     }
 
-    /**
-     * Konteks siklus yang mencakup tanggal sampling.
-     *
-     * Satu kolam bisa punya beberapa siklus berurutan, jadi siklus terbaru
-     * belum tentu siklus yang berlaku pada sampling lama. Bila kolam belum
-     * punya baris siklus, dipakai kolom rencana pada tabel kolam.
-     *
-     * @return array{id: int|null, urutan: int, jumlah_tebar: int, target_bobot_g: float, jumlah_mati: int, tanggal_mulai: Carbon}|null
-     */
-    private function konteksSiklus(Kolam $kolam, Carbon $tanggal): ?array
+    private function hitungSampling(int $kolamId, ?int $siklusId, Carbon $sampai): int
     {
-        $kandidat = SiklusKolam::query()
-            ->where('kolam_id', $kolam->id)
-            ->whereDate('tanggal_mulai', '<=', $tanggal->toDateString())
-            ->orderByDesc('urutan')
-            ->get();
+        return $this->kueriSampling($kolamId, $siklusId)->whereDate('tanggal', '<=', $sampai->toDateString())->count();
+    }
 
-        $siklus = null;
-        foreach ($kandidat as $baris) {
-            $selesai = $baris->tanggal_selesai;
-            if ($selesai === null || Carbon::parse($selesai)->startOfDay()->gte($tanggal)) {
-                $siklus = $baris;
-                break;
-            }
+    /**
+     * Siklus yang dinilai: siklus berjalan, atau siklus pemilik sampling bila
+     * tanggal historis diminta.
+     *
+     * @return array{id: int|null, urutan: int, jumlah_tebar: int, target_bobot_g: float, jumlah_mati: int, tanggal_mulai: Carbon, berjalan: bool}|null
+     */
+    private function konteksSiklus(Kolam $kolam, ?string $tanggal): ?array
+    {
+        $siklus = $berjalan = $kolam->siklusBerjalan();
+
+        if ($tanggal !== null) {
+            $pemilik = DB::table('sampling_pertumbuhans')
+                ->where('kolam_id', $kolam->id)
+                ->whereDate('tanggal', $tanggal)
+                ->whereNotNull('siklus_id')
+                ->orderByDesc('siklus_id')
+                ->value('siklus_id');
+            $siklus = $pemilik === null ? $berjalan : SiklusKolam::query()->find($pemilik);
         }
 
-        // Tanggal sampling lebih awal dari semua siklus: pakai siklus paling awal.
-        $siklus ??= SiklusKolam::query()
-            ->where('kolam_id', $kolam->id)
-            ->orderBy('urutan')
-            ->first();
+        $mulai = $siklus->tanggal_mulai ?? $kolam->waktu_mulai_sandbox;
 
-        if ($siklus !== null) {
-            return [
-                'id' => (int) $siklus->id,
-                'urutan' => (int) $siklus->urutan,
-                'jumlah_tebar' => (int) $siklus->jumlah_tebar,
-                'target_bobot_g' => (float) $siklus->target_bobot_g,
-                'jumlah_mati' => (int) $siklus->jumlah_mati,
-                'tanggal_mulai' => Carbon::parse($siklus->tanggal_mulai)->startOfDay(),
-            ];
-        }
-
-        if ($kolam->waktu_mulai_sandbox === null || $kolam->bobot_target_panen_g === null) {
+        if ($mulai === null) {
             return null;
         }
 
         return [
-            'id' => null,
-            'urutan' => 1,
-            'jumlah_tebar' => (int) $kolam->jumlah_ikan_awal,
-            'target_bobot_g' => (float) $kolam->bobot_target_panen_g,
-            'jumlah_mati' => 0,
-            'tanggal_mulai' => Carbon::parse($kolam->waktu_mulai_sandbox)->startOfDay(),
+            'id' => $siklus?->id,
+            'urutan' => (int) ($siklus->urutan ?? 1),
+            'jumlah_tebar' => (int) ($siklus->jumlah_tebar ?? $kolam->jumlah_ikan_awal),
+            'target_bobot_g' => (float) ($siklus->target_bobot_g ?? $kolam->bobot_target_panen_g),
+            // Total kematian akhir siklus hanya berlaku untuk sampling terakhir.
+            'jumlah_mati' => $tanggal === null ? (int) ($siklus->jumlah_mati ?? 0) : 0,
+            'tanggal_mulai' => Carbon::parse($mulai)->startOfDay(),
+            'berjalan' => $siklus === null || ($siklus->id === $berjalan?->id && $siklus->status === 'aktif'),
         ];
     }
 
     /**
-     * Jumlah ikan mati pada interval dan secara kumulatif.
+     * Jumlah tebar dan ikan mati pada interval serta secara kumulatif.
      *
-     * Sumber utamanya tabel `ikans` (status mati + tanggal_mati), karena
-     * begitulah data latih diturunkan. Bila kolam tidak mencatat ikan
-     * individual, dipakai isian pada sampling dan siklus.
+     * Tabel `ikans` hanya memuat populasi siklus berjalan, jadi siklus lama dan
+     * kolam tanpa catatan per ekor memakai isian saat timbang.
      *
-     * @return array{interval: int, kumulatif: int}
+     * @param  array<string, mixed>  $siklus
+     * @return array{tebar: int, interval: int, kumulatif: int}
      */
     private function kematian(
         int $kolamId,
@@ -430,44 +509,44 @@ class PanenRecommendationService
         array $siklus,
         object $sampling,
     ): array {
-        $punyaIkan = DB::table('ikans')->where('kolam_id', $kolamId)->exists();
+        $mati = "CASE WHEN status = 'mati' AND tanggal_mati IS NOT NULL AND DATE(tanggal_mati) <= ?";
+        $ikan = $siklus['berjalan'] ? DB::table('ikans')
+            ->where('kolam_id', $kolamId)
+            ->selectRaw("COUNT(*) AS tebar, SUM({$mati} THEN 1 ELSE 0 END) AS kumulatif, SUM({$mati} AND DATE(tanggal_mati) > ? THEN 1 ELSE 0 END) AS mati_interval", [
+                $batasAtas->toDateString(), $batasAtas->toDateString(), $batasBawah->toDateString(),
+            ])
+            ->first() : null;
 
-        if (! $punyaIkan) {
+        if ($ikan === null || (int) $ikan->tebar === 0) {
             return [
+                'tebar' => $siklus['jumlah_tebar'],
                 'interval' => (int) ($sampling->jumlah_mati ?? 0),
-                'kumulatif' => $siklus['jumlah_mati'],
+                'kumulatif' => max($siklus['jumlah_mati'], (int) $this->kueriSampling($kolamId, $siklus['id'])
+                    ->whereDate('tanggal', '<=', $batasAtas->toDateString())
+                    ->sum('jumlah_mati')),
             ];
         }
 
-        $dasar = DB::table('ikans')
-            ->where('kolam_id', $kolamId)
-            ->where('status', 'mati')
-            ->whereNotNull('tanggal_mati');
-
-        $interval = (clone $dasar)
-            ->whereDate('tanggal_mati', '>', $batasBawah->toDateString())
-            ->whereDate('tanggal_mati', '<=', $batasAtas->toDateString())
-            ->count();
-
-        $kumulatif = (clone $dasar)
-            ->whereDate('tanggal_mati', '<=', $batasAtas->toDateString())
-            ->count();
-
-        return ['interval' => (int) $interval, 'kumulatif' => (int) $kumulatif];
+        return [
+            'tebar' => (int) $ikan->tebar,
+            'interval' => (int) $ikan->mati_interval,
+            'kumulatif' => (int) $ikan->kumulatif,
+        ];
     }
 
     /**
-     * Total pakan dari batas bawah sampai tanggal sampling.
+     * Total pakan siklus ini dari batas bawah sampai tanggal sampling.
      *
      * Sampling pertama memakai awal siklus sebagai batas bawah, karena itulah
      * yang dipakai saat model dilatih.
      */
-    private function pakanInterval(int $kolamId, Carbon $mulai, Carbon $tanggalSampling): float
+    private function pakanInterval(int $kolamId, ?int $siklusId, Carbon $mulai, Carbon $tanggalSampling): float
     {
         return (float) DB::table('log_pakans')
             ->where('kolam_id', $kolamId)
-            ->whereDate('waktu', '>=', $mulai->toDateString())
-            ->whereDate('waktu', '<=', $tanggalSampling->toDateString())
+            ->where('siklus_id', $siklusId)
+            ->where('waktu', '>=', $mulai->toDateString())
+            ->where('waktu', '<', $tanggalSampling->copy()->addDay()->toDateString())
             ->sum('jumlah_g');
     }
 

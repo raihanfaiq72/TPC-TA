@@ -12,7 +12,7 @@ test('api sampling enforces the weekly weighing window', function () {
 
     $payload = [
         'jumlah_sampel' => 5,
-        'bobot_total_sampel_g' => 440.5,
+        'bobot_total_sampel_g' => 470.5,
         'panjang_rata_cm' => 17.9,
     ];
 
@@ -50,7 +50,7 @@ test('api can list, show, update, and delete sampling records', function () {
         'tanggal' => '2026-11-15',
         'jumlah_sampel' => 5,
         'jumlah_mati' => 2,
-        'bobot_total_sampel_g' => 440.5,
+        'bobot_total_sampel_g' => 470.5,
         'panjang_rata_cm' => 17.9,
     ])->assertOk();
 

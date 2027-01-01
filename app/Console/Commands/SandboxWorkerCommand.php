@@ -214,6 +214,8 @@ class SandboxWorkerCommand extends Command
                 'jumlah_mati' => 0,
                 'bobot_total_sampel_g' => (float) ($sample['bobot_total_sampel_g'] ?? 0),
                 'panjang_rata_cm' => (float) ($sample['panjang_rata_cm'] ?? 0),
+                // Sampel otomatis dari simulator, tidak ada orang yang bisa ditanya.
+                'konfirmasi' => true,
             ]),
             $kolam->id,
         );

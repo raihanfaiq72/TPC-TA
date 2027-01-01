@@ -20,27 +20,27 @@ test('memprediksi bobot sampling berikutnya sesuai model latih', function () {
         'bobot_rata_rata_sampel_g' => 84.723,
         'umur_hari' => 71,
         'hari_ke_sampling_sebelumnya' => 7,
-        'pakan_interval_g' => 3253.25,
-        'jumlah_ikan_mati_interval_ekor' => 0,
+        'pakan_per_ekor_g' => 29.047,
+        'kematian_interval_persen' => 0,
     ]);
 
-    expect($bobot)->toEqualWithDelta(111.244209, 1e-6);
+    expect($bobot)->toEqualWithDelta(114.506478, 1e-6);
 });
 
 test('hari_ke_sampling_sebelumnya kosong memakai interval baku, bukan umur - 1', function () {
     $baku = $this->model->prediksiBobot([
         'bobot_rata_rata_sampel_g' => 20.0,
         'umur_hari' => 70,
-        'pakan_interval_g' => 500.0,
-        'jumlah_ikan_mati_interval_ekor' => 0,
+        'pakan_per_ekor_g' => 4.464,
+        'kematian_interval_persen' => 0,
     ]);
 
     $tujuh = $this->model->prediksiBobot([
         'bobot_rata_rata_sampel_g' => 20.0,
         'umur_hari' => 70,
         'hari_ke_sampling_sebelumnya' => 7,
-        'pakan_interval_g' => 500.0,
-        'jumlah_ikan_mati_interval_ekor' => 0,
+        'pakan_per_ekor_g' => 4.464,
+        'kematian_interval_persen' => 0,
     ]);
 
     expect($baku)->toEqualWithDelta($tujuh, 1e-9)
@@ -52,16 +52,16 @@ test('fitur di luar rentang latih dipotong dan dilaporkan', function () {
         'bobot_rata_rata_sampel_g' => 50.0,
         'umur_hari' => 40,
         'hari_ke_sampling_sebelumnya' => 15,
-        'pakan_interval_g' => 1000.0,
-        'jumlah_ikan_mati_interval_ekor' => 0,
+        'pakan_per_ekor_g' => 8.929,
+        'kematian_interval_persen' => 0,
     ]);
 
     $diLuar = [
         'bobot_rata_rata_sampel_g' => 50.0,
         'umur_hari' => 40,
         'hari_ke_sampling_sebelumnya' => 69,
-        'pakan_interval_g' => 1000.0,
-        'jumlah_ikan_mati_interval_ekor' => 0,
+        'pakan_per_ekor_g' => 8.929,
+        'kematian_interval_persen' => 0,
     ];
 
     expect($this->model->prediksiBobot($diLuar))->toEqualWithDelta($dalamRentang, 1e-9)
@@ -74,8 +74,8 @@ test('bobot di atas rentang latih tidak menghasilkan prediksi liar', function ()
         'bobot_rata_rata_sampel_g' => 128.0,
         'umur_hari' => 70,
         'hari_ke_sampling_sebelumnya' => 7,
-        'pakan_interval_g' => 3400.0,
-        'jumlah_ikan_mati_interval_ekor' => 0,
+        'pakan_per_ekor_g' => 30.357,
+        'kematian_interval_persen' => 0,
     ]);
 
     expect($bobot)->toBeGreaterThan(115.0)
@@ -132,9 +132,9 @@ test('rekomendasi menghasilkan break-even dan keputusan yang konsisten', functio
         ->and($hasil['ikan_hidup_ekor'])->toBe(118.0)
         ->and($hasil['biomass_sekarang_kg'])->toEqualWithDelta(11.21, 1e-4)
         ->and($hasil['biomass_target_kg'])->toEqualWithDelta(15.34, 1e-4)
-        ->and($hasil['hari_ke_target'])->toEqualWithDelta(9.95, 1e-2)
-        ->and($hasil['harga_break_even_rp'])->toEqualWithDelta(26749.15, 1e-2)
-        ->and($hasil['margin_break_even_persen'])->toEqualWithDelta(13.71, 1e-2)
+        ->and($hasil['hari_ke_target'])->toEqualWithDelta(11.66, 1e-2)
+        ->and($hasil['harga_break_even_rp'])->toEqualWithDelta(27453.98, 1e-2)
+        ->and($hasil['margin_break_even_persen'])->toEqualWithDelta(11.44, 1e-2)
         ->and($hasil['keputusan'])->toBe('menunggu')
         ->and($hasil['kepastian'])->toBe('pasti');
 });
@@ -148,7 +148,7 @@ test('harga sekarang jauh di atas rerata membuat keputusan panen sekarang', func
         'target_bobot_g' => 113.0,
         'umur_hari' => 70,
         'hari_ke_sampling_sebelumnya' => 7,
-        'pakan_interval_g' => 3000.0,
+        'pakan_interval_g' => 3900.0,
         'jumlah_ikan_mati_interval_ekor' => 0,
         'jumlah_ikan_ditebar' => 120,
         'jumlah_ikan_mati_kumulatif' => 0,

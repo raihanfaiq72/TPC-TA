@@ -11,7 +11,9 @@ use App\Models\KeadaanZona;
 use App\Models\Kolam;
 use App\Models\PembacaanSensor;
 use App\Models\ProfilLingkungan;
+use App\Models\SiklusKolam;
 use App\Services\KolamCycleService;
+use App\Services\StatusPanenService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
@@ -22,6 +24,8 @@ use Illuminate\Support\Facades\Storage;
 
 class KolamController extends Controller
 {
+    public function __construct(private readonly StatusPanenService $status) {}
+
     private function gauss(): float
     {
         $random_1 = (mt_rand() + 1) / (mt_getrandmax() + 1);
@@ -38,8 +42,11 @@ class KolamController extends Controller
     public function index(): JsonResponse
     {
         $kolam = Kolam::query()->withCount(['ikans as jumlah_ikan_hidup' => fn (Builder $query) => $query->where('status', 'hidup'), 'zonas as jumlah_zona'])->orderByDesc('id')->get();
+        $status = $this->status->evaluasiBanyak($kolam);
 
-        return response()->json($kolam);
+        return response()->json($kolam->map(fn (Kolam $item): array => $item->toArray() + [
+            'status_panen' => $status[$item->id],
+        ]));
     }
 
     public function store(Request $request): JsonResponse
@@ -280,6 +287,7 @@ class KolamController extends Controller
             'zona' => $zona,
             'perangkat' => $perangkat,
             'jadwal_pakan' => $jadwalPakan,
+            'status_panen' => $this->status->evaluasi($kolam),
         ]);
     }
 
@@ -312,6 +320,12 @@ class KolamController extends Controller
         if (is_array($siklus)) {
             app(KolamCycleService::class)->syncConfigured($kolam, $siklus);
             $kolam->refresh();
+        } elseif (isset($data['bobot_target_panen_g'])) {
+            // Target kolam dan target siklus aktif harus selalu sama.
+            SiklusKolam::query()
+                ->where('kolam_id', $kolam->id)
+                ->where('status', 'aktif')
+                ->update(['target_bobot_g' => $data['bobot_target_panen_g']]);
         }
 
         if ($kolam->volume_air_m3 > 0) {
@@ -334,6 +348,20 @@ class KolamController extends Controller
             return response()->json(['message' => 'Kolam tidak ditemukan'], 404);
         }
 
+        app(KolamCycleService::class)->mulaiUlang($kolam);
+
+        return response()->json([
+            'message' => 'Kolam berhasil diperbarui dari awal.',
+            'kolam' => $kolam->fresh(),
+        ]);
+    }
+
+    /**
+     * Mengembalikan ikan, sensor, dan lingkungan ke kondisi hari tebar.
+     * Catatan per siklus tidak disentuh di sini.
+     */
+    public function tebarUlang(Kolam $kolam): void
+    {
         DB::transaction(function () use ($kolam): void {
             $ikanIds = Ikan::query()->where('kolam_id', $kolam->id)->pluck('id');
             IkanLogHarian::query()->whereIn('ikan_id', $ikanIds)->delete();
@@ -403,11 +431,6 @@ class KolamController extends Controller
                 'status' => 'aktif',
             ]);
         });
-
-        return response()->json([
-            'message' => 'Kolam berhasil diperbarui dari awal.',
-            'kolam' => $kolam->fresh(),
-        ]);
     }
 
     public function uploadFoto(Request $request, int $id): JsonResponse

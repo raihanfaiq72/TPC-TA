@@ -3,9 +3,12 @@
     import { onMount } from 'svelte';
     import AppHead from '@/components/AppHead.svelte';
     import FishIcon from '@/components/FishIcon.svelte';
-    import HarvestPlanMockup from '@/components/HarvestPlanMockup.svelte';
+    import GrafikBobot from '@/components/kolam/GrafikBobot.svelte';
+    import KualitasAir from '@/components/kolam/KualitasAir.svelte';
+    import RencanaPanen from '@/components/RencanaPanen.svelte';
     import SensorIcon from '@/components/SensorIcon.svelte';
     import { say } from '@/lib/aqua-ui.svelte';
+    import type { HasilPanen, StatusPanen, Tingkat } from '@/lib/panen';
 
     type Pond = {
         id: number;
@@ -45,6 +48,7 @@
         satuan: string;
         waktu_ukur: string;
         kualitas_data: 'normal' | 'outlier' | 'gagal';
+        tingkat: Tingkat;
     };
     type HistoryRow = {
         tanggal: string;
@@ -147,104 +151,6 @@
             target_tercapai?: boolean;
         };
     };
-    type Recommendation = {
-        status: string;
-        skor_kesiapan: number;
-        alasan: string;
-        estimasi_hari_ke_target?: number | null;
-    };
-    type HasilPanen = {
-        status: string;
-        keputusan: string;
-        kepastian: string;
-        alasan: string;
-        tanggal_sampling: string;
-        umur_hari: number;
-        bobot_sekarang_g: number;
-        bobot_target_g: number;
-        bobot_berikutnya_g: number;
-        sgr_harian: number | null;
-        hari_ke_target: number;
-        tanggal_target: string;
-        ikan_hidup_ekor: number;
-        biomass_sekarang_kg: number;
-        biomass_target_kg: number;
-        harga_sekarang_rp: number;
-        harga_target_rp: number;
-        harga_target_bawah_rp: number | null;
-        harga_target_atas_rp: number | null;
-        sumber_harga_target: string;
-        nilai_sekarang_rp: number;
-        nilai_target_kotor_rp: number;
-        nilai_target_bersih_rp: number;
-        biaya_pakan_rp: number;
-        harga_break_even_rp: number;
-        margin_break_even_persen: number;
-        harga_terakhir?: { tanggal: string; harga_rp: number };
-        harga_ringkasan?: {
-            tanggal_terakhir: string;
-            harga_terakhir_rp: number;
-            jumlah_hari: number;
-            umur_hari: number;
-            segar: boolean;
-            diperbarui_pada: string | null;
-            batas_segar_hari: number;
-        };
-        riwayat_sampling?: Array<{ tanggal: string; bobot_g: number }>;
-        prakiraan_bobot?: Array<{ tanggal: string; bobot_g: number; jenis: string }>;
-        lingkungan?: Record<string, number | null>;
-        sumber_harga?: { komoditas: string; level_harga: string; wilayah: string; sumber?: string };
-        peringatan?: string[];
-        fitur_di_luar_rentang?: string[];
-        penjelasan?: {
-            waktu: { tanggal_evaluasi: string; kalender: string; catatan: string };
-            harga: {
-                nilai_rp: number;
-                tanggal: string;
-                umur_hari: number;
-                status: string;
-                sumber: string;
-                level: string;
-                wilayah: string;
-                arti: string;
-                catatan: string;
-                segar?: boolean;
-                umur_data_hari?: number;
-                diperbarui_pada?: string | null;
-                selisih_hari?: number;
-            };
-            harga_target: {
-                nilai_rp: number;
-                status: string;
-                arti: string;
-                batas_bawah_rp: number | null;
-                batas_atas_rp: number | null;
-                catatan: string;
-            };
-            break_even: {
-                nilai_rp: number;
-                margin_persen: number;
-                rumus: string;
-                contoh: {
-                    nilai_sekarang_rp: number;
-                    biaya_pakan_rp: number;
-                    biomass_target_kg: number;
-                    hasil_rp: number;
-                };
-                arti: string;
-                cara_baca: string;
-                catatan: string;
-            };
-            keputusan: {
-                nilai: string;
-                kepastian: string;
-                fase?: string | null;
-                catatan_fase?: string | null;
-                ringkas: string;
-                arti_kepastian: string;
-            };
-        };
-    };
     type TickResponse = {
         proses_harian?: boolean;
         pakan_kejadian?: number;
@@ -301,7 +207,7 @@
     );
     let simulation = $state<SimulationStatus | null>(null);
     let clockNow = $state(Date.now());
-    let recommendation = $state<Recommendation | null>(null);
+    let recommendation = $state<StatusPanen | null>(null);
     let panen = $state<HasilPanen | null>(null);
     let panenPesan = $state<string | null>(null);
     let playing = $state(false);
@@ -391,27 +297,7 @@
         if (value === null) return 'bad';
         if (reading.kualitas_data === 'outlier') return 'warn';
 
-        if (reading.parameter === 'do') {
-            if (value < 3) return 'bad';
-            if (value < 5) return 'warn';
-        }
-
-        if (reading.parameter === 'amonia') {
-            if (value > 1.5) return 'bad';
-            if (value > 0.5) return 'warn';
-        }
-
-        if (reading.parameter === 'ph') {
-            if (value < 5 || value > 9) return 'bad';
-            if (value < 6.5 || value > 8.5) return 'warn';
-        }
-
-        if (reading.parameter === 'suhu') {
-            if (value < 22 || value > 34) return 'bad';
-            if (value < 26 || value > 31) return 'warn';
-        }
-
-        return 'ok';
+        return reading.tingkat === 'kritis' ? 'bad' : reading.tingkat === 'waspada' ? 'warn' : 'ok';
     }
 
     function statusLabel(status: 'ok' | 'warn' | 'bad'): string {
@@ -469,7 +355,7 @@
 
             if (!response.ok) return;
 
-            recommendation = (await response.json()) as Recommendation | null;
+            recommendation = (await response.json()) as StatusPanen;
         } catch {
             recommendation = null;
         }
@@ -485,16 +371,8 @@
                 return;
             }
 
-            const body = (await response.json()) as HasilPanen & { alasan?: string; peringatan?: string[] };
-
-            if (body.status === 'ok') {
-                panen = body;
-                panenPesan = null;
-                return;
-            }
-
-            panen = null;
-            panenPesan = body.alasan ?? 'Rekomendasi panen belum tersedia untuk kolam ini.';
+            panen = (await response.json()) as HasilPanen;
+            panenPesan = null;
         } catch {
             panen = null;
             panenPesan = 'Rekomendasi panen belum bisa dimuat.';
@@ -757,9 +635,9 @@
 
             if (targetReached) {
                 stopPlayback();
-                say('Target panen tercapai. Kolam selesai dan siap panen.');
+                say('Ikan simulasi sudah mencapai target. Timbang untuk memastikan status panen.');
             } else if (simulasiSelesai) {
-                say('Kolam sudah selesai dan siap panen.');
+                say('Simulasi kolam ini sudah selesai.');
             } else if (remaining > 0) {
                 say(`Simulasi berhenti pada batas langkah; sisa ${formatMinuteSpan(remaining)} virtual`);
             }
@@ -995,6 +873,8 @@
                 tanggal,
                 jumlah_sampel: sample.jumlah_sampel,
                 jumlah_mati: 0,
+                // Sampel berasal dari ikan simulasi, jadi tidak ada salah ketik untuk dikonfirmasi.
+                konfirmasi: true,
                 bobot_total_sampel_g: sample.bobot_total_sampel_g,
                 panjang_rata_cm: sample.panjang_rata_cm ?? 0,
             }),
@@ -1254,7 +1134,7 @@
                         targetReached = true;
                         allCyclesDone = true;
                         autoPilotProgress = 100;
-                        autoPilotMessage = 'Semua siklus selesai. Kolam siap panen.';
+                        autoPilotMessage = 'Semua siklus simulasi selesai.';
                         break;
                     }
 
@@ -1306,8 +1186,8 @@
                 autoPilotProgress = 100;
                 autoPilotCountdown = '0 menit';
                 autoPilotMessage = allCyclesDone
-                    ? 'Semua siklus selesai. Kolam siap panen.'
-                    : 'Target panen tercapai. Kolam selesai dan siap panen.';
+                    ? 'Semua siklus simulasi selesai.'
+                    : 'Ikan simulasi sudah mencapai target. Timbang untuk memastikan.';
                 say(autoPilotMessage);
 
                 try {
@@ -1426,7 +1306,7 @@
             if (!response.ok) throw new Error('Kolam tidak dapat direset.');
             resetOpen = false;
             stopPlayback();
-            await Promise.all([loadDetail(), loadSimulation(), loadReadings(), loadHistory(), loadFish(), loadSampling(), loadPanen()]);
+            await Promise.all([loadDetail(), loadSimulation(), loadReadings(), loadHistory(), loadFish(), loadSampling(), loadPanen(), loadRecommendation(), loadCycles()]);
             say('Kolam kembali ke kondisi awal');
         } catch (reason) {
             error = reason instanceof Error ? reason.message : 'Kolam tidak dapat direset.';
@@ -1838,17 +1718,15 @@
     const onlineCount = $derived(detail?.perangkat.filter((device) => device.status === 'aktif').length ?? 0);
     const offlineCount = $derived(Math.max(0, (detail?.perangkat.length ?? 0) - onlineCount));
     const fishCount = $derived(simulation?.ikan.jumlah_hidup ?? fishRecords.length ?? detail?.kolam.jumlah_ikan_awal ?? 0);
-    const doValue = $derived(readings.find((reading) => reading.parameter === 'do')?.nilai ?? null);
-    const suhuValue = $derived(readings.find((reading) => reading.parameter === 'suhu')?.nilai ?? null);
-    const phValue = $derived(readings.find((reading) => reading.parameter === 'ph')?.nilai ?? null);
-    const amoniaValue = $derived(readings.find((reading) => reading.parameter === 'amonia')?.nilai ?? null);
+    const tingkatAir = (parameter: string): Tingkat =>
+        recommendation?.air.parameter.find((item) => item.parameter === parameter)?.tingkat ?? null;
     const simulasiSelesai = $derived(
         simulation?.kolam.status === 'selesai'
         || simulation?.ikan.target_tercapai === true,
     );
     const autoPilotAktif = $derived(autoPilotBusy || simulation?.kolam.auto_pilot_aktif === true);
     const harvestStatus = $derived(
-        simulasiSelesai ? 'siap panen' : recommendation?.status ?? 'belum siap',
+        recommendation?.status ?? 'data belum lengkap',
     );
     const harvestTone = $derived(
         harvestStatus === 'siap panen' ? 'ready' : harvestStatus === 'hampir siap' ? 'near' : 'wait',
@@ -2429,7 +2307,7 @@
             <div class="hero-topline">
                 <span class="eyebrow"><i class="status-pulse"></i> OPERASIONAL KOLAM</span>
                 <span class="hero-code">KODE {detail.kolam.kode}</span>
-                <span class="hero-status" class:offline={onlineCount === 0} class:warning={onlineCount > 0 && offlineCount > 0 && !simulasiSelesai} class:ready={simulasiSelesai}><i></i> {simulasiSelesai ? 'Siap panen' : onlineCount === 0 ? 'Perangkat offline' : offlineCount > 0 ? `${offlineCount} perangkat perlu perhatian` : 'Monitoring aktif'}</span>
+                <span class="hero-status" class:offline={onlineCount === 0} class:warning={onlineCount > 0 && offlineCount > 0 && !simulasiSelesai} class:ready={simulasiSelesai}><i></i> {simulasiSelesai ? 'Simulasi selesai' : onlineCount === 0 ? 'Perangkat offline' : offlineCount > 0 ? `${offlineCount} perangkat perlu perhatian` : 'Monitoring aktif'}</span>
             </div>
 
             <div class="hero-title-block">
@@ -2565,7 +2443,7 @@
                 <button class="sim-bottom-action run" class:playing onclick={togglePlayback} disabled={simBusy || simulasiSelesai || autoPilotAktif}>
                     <span class="sim-action-icon">{simulasiSelesai ? '✓' : playing ? 'Ⅱ' : '▶'}</span>
                     <span class="sim-action-copy">
-                        <b>{simulasiSelesai ? 'Siap panen' : playing ? 'Jeda simulasi' : 'Jalankan simulasi'}</b>
+                        <b>{simulasiSelesai ? 'Simulasi selesai' : playing ? 'Jeda simulasi' : 'Jalankan simulasi'}</b>
                         <small>{simulasiSelesai ? 'Target tercapai — reset untuk siklus baru' : playing ? 'Hentikan sementara laju waktu' : `Mulai percepatan ${simulationSpeed}×`}</small>
                     </span>
                 </button>
@@ -2597,7 +2475,7 @@
             </div>
             <div class="sim-deck-footer-meta">
                 <span class="sim-deck-hint">
-                    {autoPilotAktif ? (autoPilotMessage || `Auto pilot berjalan · target ${autoPilotTarget} g`) : simulasiSelesai ? 'Target panen tercapai. Kolam selesai dan siap panen; reset untuk memulai siklus baru.' : simBusy ? 'Simulasi sedang diproses. Sensor membaca setiap tick virtual.' : playing ? `Percepatan ${simulationSpeed}× aktif. Sensor tetap membaca sesuai interval.` : 'Sensor membaca otomatis setiap interval. Mulai simulasi hanya mempercepat waktu.'}
+                    {autoPilotAktif ? (autoPilotMessage || `Auto pilot berjalan · target ${autoPilotTarget} g`) : simulasiSelesai ? 'Ikan simulasi sudah mencapai target. Timbang untuk memastikan status panen, atau mulai ulang untuk siklus baru.' : simBusy ? 'Simulasi sedang diproses. Sensor membaca setiap tick virtual.' : playing ? `Percepatan ${simulationSpeed}× aktif. Sensor tetap membaca sesuai interval.` : 'Sensor membaca otomatis setiap interval. Mulai simulasi hanya mempercepat waktu.'}
                 </span>
                 <span class="sim-sensor-status"><i></i> {autoPilotAktif ? 'Auto pilot berjalan' : simulasiSelesai ? 'Siklus selesai' : 'Sensor merekam otomatis'}</span>
                 <button class="sim-deck-edit" onclick={openEdit}>Edit kolam</button>
@@ -2612,16 +2490,16 @@
                     <h3>Topologi kolam & sensor</h3>
                     <p>Pemantauan kolam seperti topology map: status perangkat, zona air, dan populasi ikan dalam satu tampilan.</p>
                 </div>
-                <span class="badge ok"><span class="d"></span>{simulasiSelesai ? 'Siap panen' : 'Kolam aktif'}</span>
+                <span class="badge ok"><span class="d"></span>{simulasiSelesai ? 'Simulasi selesai' : 'Kolam aktif'}</span>
             </div>
             <div
                 class="pond-stage"
                 class:playing
                 class:simulating={simBusy || playing || autoPilotAktif}
-                class:oxygen-rich={doValue !== null && doValue > 6}
-                class:temperature-high={suhuValue !== null && suhuValue > 31}
-                class:ph-unstable={phValue !== null && (phValue < 6.5 || phValue > 8.5)}
-                class:ammonia-high={amoniaValue !== null && amoniaValue > 1.5}
+                class:oxygen-rich={tingkatAir('do') === 'aman'}
+                class:temperature-high={(tingkatAir('suhu') ?? 'aman') !== 'aman'}
+                class:ph-unstable={(tingkatAir('ph') ?? 'aman') !== 'aman'}
+                class:ammonia-high={tingkatAir('amonia') === 'kritis'}
                 class:feed-active={feedActive}
             >
                 <svg class="pond-illustration" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
@@ -3159,7 +3037,16 @@
         </div>
     </section>
 
-    <HarvestPlanMockup hasil={panen} pesan={panenPesan} onperbarui={loadPanen} />
+    {#if panen}
+        <section class="card">
+            <h2>Bobot menuju target</h2>
+            <GrafikBobot riwayat={panen.riwayat_sampling ?? []} prakiraan={panen.prakiraan_bobot} target={panen.status_panen.target_g} />
+        </section>
+        <KualitasAir air={panen.status_panen.air} />
+        <RencanaPanen hasil={panen} onperbarui={loadPanen} />
+    {:else if panenPesan}
+        <div class="note warn">{panenPesan}</div>
+    {/if}
 {/if}
 
 {#if deviceModalOpen && selectedDevice}
@@ -3426,8 +3313,8 @@
             <button class="pond-modal-close" aria-label="Tutup" onclick={() => (resetOpen = false)}>×</button>
             <span class="modal-kicker">MULAI SIKLUS BARU</span>
             <h2>Perbarui kolam dari awal?</h2>
-            <p class="modal-subtitle">Semua ikan, riwayat sensor, pertumbuhan, dan waktu sandbox akan dikembalikan ke kondisi awal. Tindakan ini tidak dapat dibatalkan.</p>
-            <div class="reset-warning">Data lama akan dihapus, lalu ikan ditebar ulang sesuai jumlah awal.</div>
+            <p class="modal-subtitle">Ikan ditebar ulang dan waktu simulasi kembali ke awal. Riwayat siklus yang sudah selesai tetap disimpan.</p>
+            <div class="reset-warning">Timbangan, catatan pakan, dan rekomendasi siklus yang sedang berjalan dihapus dan tidak bisa dikembalikan.</div>
             <div class="modal-actions"><button class="btn" onclick={() => (resetOpen = false)}>Batal</button><button class="btn pri" disabled={editBusy} onclick={() => void resetPond()}>{editBusy ? 'Memulai...' : 'Ya, mulai ulang'}</button></div>
         </dialog>
     </div>

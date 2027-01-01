@@ -1,5 +1,27 @@
 {
  "catatan": "318 baris latih; harapan = prediksi sklearn pipeline yang sama dengan notebook",
+ "rentang_latih": {
+  "bobot_rata_rata_sampel_g": {
+   "min": 2.531,
+   "max": 115.038
+  },
+  "umur_hari": {
+   "min": 8.0,
+   "max": 78.0
+  },
+  "hari_ke_sampling_sebelumnya": {
+   "min": 7.0,
+   "max": 15.0
+  },
+  "pakan_per_ekor_g": {
+   "min": 0.7358974358974358,
+   "max": 35.54792792792793
+  },
+  "kematian_interval_persen": {
+   "min": 0.0,
+   "max": 1.9801980198019802
+  }
+ },
  "baris": [
   {
    "id": "G000001",
@@ -7,10 +29,10 @@
     "bobot_rata_rata_sampel_g": 2.57,
     "umur_hari": 8.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 88.54,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 0.7378333333333333,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 4.32536123584115
+   "harapan_g": 4.494080277212952
   },
   {
    "id": "G000002",
@@ -18,10 +40,10 @@
     "bobot_rata_rata_sampel_g": 4.818,
     "umur_hari": 15.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 159.86,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 1.3321666666666667,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 8.37170685298009
+   "harapan_g": 8.353595922966015
   },
   {
    "id": "G000003",
@@ -29,10 +51,10 @@
     "bobot_rata_rata_sampel_g": 7.915,
     "umur_hari": 22.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 280.42,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 2.3368333333333333,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 13.612549500634678
+   "harapan_g": 13.530012458159366
   },
   {
    "id": "G000004",
@@ -40,10 +62,10 @@
     "bobot_rata_rata_sampel_g": 13.009,
     "umur_hari": 29.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 453.67,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 3.7805833333333334,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 20.681165634695105
+   "harapan_g": 20.235637126123873
   },
   {
    "id": "G000005",
@@ -51,10 +73,10 @@
     "bobot_rata_rata_sampel_g": 19.308,
     "umur_hari": 36.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 690.61,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 5.755083333333333,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 29.34876546838298
+   "harapan_g": 28.656404566723218
   },
   {
    "id": "G000006",
@@ -62,10 +84,10 @@
     "bobot_rata_rata_sampel_g": 27.632,
     "umur_hari": 43.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1002.86,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 8.357166666666666,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 40.210090521936465
+   "harapan_g": 39.1714193451251
   },
   {
    "id": "G000007",
@@ -73,10 +95,10 @@
     "bobot_rata_rata_sampel_g": 38.985,
     "umur_hari": 50.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1402.63,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 11.688583333333334,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 53.961959138286915
+   "harapan_g": 52.19473451286818
   },
   {
    "id": "G000008",
@@ -84,10 +106,10 @@
     "bobot_rata_rata_sampel_g": 51.94,
     "umur_hari": 57.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1902.26,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 15.852166666666667,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 70.07581553904974
+   "harapan_g": 67.87554833732663
   },
   {
    "id": "G000009",
@@ -95,10 +117,10 @@
     "bobot_rata_rata_sampel_g": 67.962,
     "umur_hari": 64.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 2514.74,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 20.956166666666665,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 89.49336550243916
+   "harapan_g": 86.69812939304109
   },
   {
    "id": "G000010",
@@ -106,10 +128,10 @@
     "bobot_rata_rata_sampel_g": 84.723,
     "umur_hari": 71.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 3253.25,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 27.110416666666666,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 111.24420896387683
+   "harapan_g": 108.7331842217398
   },
   {
    "id": "G000012",
@@ -117,10 +139,10 @@
     "bobot_rata_rata_sampel_g": 2.627,
     "umur_hari": 8.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 89.13,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 0.7427499999999999,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 4.363316586830763
+   "harapan_g": 4.51502353217866
   },
   {
    "id": "G000013",
@@ -128,10 +150,10 @@
     "bobot_rata_rata_sampel_g": 5.032,
     "umur_hari": 15.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 162.37,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 1.3530833333333334,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 8.518792737080183
+   "harapan_g": 8.439551527470215
   },
   {
    "id": "G000014",
@@ -139,10 +161,10 @@
     "bobot_rata_rata_sampel_g": 8.28,
     "umur_hari": 22.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 286.39,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 2.3865833333333333,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 13.889688575666913
+   "harapan_g": 13.7185771568206
   },
   {
    "id": "G000015",
@@ -150,10 +172,10 @@
     "bobot_rata_rata_sampel_g": 13.588,
     "umur_hari": 29.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 465.1,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 3.8758333333333335,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 21.151272707550913
+   "harapan_g": 20.58344464151559
   },
   {
    "id": "G000016",
@@ -161,10 +183,10 @@
     "bobot_rata_rata_sampel_g": 19.211,
     "umur_hari": 36.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 710.17,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 5.918083333333333,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 29.60401254489383
+   "harapan_g": 29.131639139441617
   },
   {
    "id": "G000017",
@@ -172,10 +194,10 @@
     "bobot_rata_rata_sampel_g": 27.023,
     "umur_hari": 43.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1033.79,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 8.614916666666666,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 40.38367269129262
+   "harapan_g": 39.87265818867806
   },
   {
    "id": "G000018",
@@ -183,10 +205,10 @@
     "bobot_rata_rata_sampel_g": 39.446,
     "umur_hari": 50.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1448.52,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 12.071,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 54.90845408206677
+   "harapan_g": 53.38562330486256
   },
   {
    "id": "G000019",
@@ -194,10 +216,10 @@
     "bobot_rata_rata_sampel_g": 56.343,
     "umur_hari": 57.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1967.63,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 16.396916666666666,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 73.31557805619413
+   "harapan_g": 69.98509472186785
   },
   {
    "id": "G000020",
@@ -205,10 +227,10 @@
     "bobot_rata_rata_sampel_g": 67.406,
     "umur_hari": 64.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 2604.46,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 21.703833333333332,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 90.60808311623113
+   "harapan_g": 88.86574012820401
   },
   {
    "id": "G000021",
@@ -216,10 +238,10 @@
     "bobot_rata_rata_sampel_g": 87.336,
     "umur_hari": 71.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 3373.05,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 28.10875,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 114.42677603678082
+   "harapan_g": 111.99754521103797
   },
   {
    "id": "G000023",
@@ -227,10 +249,10 @@
     "bobot_rata_rata_sampel_g": 2.549,
     "umur_hari": 8.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 86.1,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 0.7358974358974358,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 4.276808521113622
+   "harapan_g": 4.485993203022787
   },
   {
    "id": "G000024",
@@ -238,10 +260,10 @@
     "bobot_rata_rata_sampel_g": 4.8,
     "umur_hari": 15.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 154.96,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 1.3244444444444445,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 8.28640780181879
+   "harapan_g": 8.328589635754426
   },
   {
    "id": "G000025",
@@ -249,10 +271,10 @@
     "bobot_rata_rata_sampel_g": 7.998,
     "umur_hari": 22.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 271.29,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 2.318717948717949,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 13.512454405647649
+   "harapan_g": 13.485160356484993
   },
   {
    "id": "G000026",
@@ -260,10 +282,10 @@
     "bobot_rata_rata_sampel_g": 13.159,
     "umur_hari": 29.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 438.13,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 3.7447008547008545,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 20.515202013252285
+   "harapan_g": 20.145206799304823
   },
   {
    "id": "G000027",
@@ -271,10 +293,10 @@
     "bobot_rata_rata_sampel_g": 17.79,
     "umur_hari": 36.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 666.16,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 5.693675213675213,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 28.202059988964233
+   "harapan_g": 28.305935119510412
   },
   {
    "id": "G000028",
@@ -282,10 +304,10 @@
     "bobot_rata_rata_sampel_g": 29.024,
     "umur_hari": 43.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 966.47,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 8.260427350427351,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 40.34691915230369
+   "harapan_g": 39.0365286981016
   },
   {
    "id": "G000029",
@@ -293,10 +315,10 @@
     "bobot_rata_rata_sampel_g": 37.568,
     "umur_hari": 50.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1350.63,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 11.543846153846156,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 52.43775561774361
+   "harapan_g": 51.60698459650924
   },
   {
    "id": "G000030",
@@ -304,10 +326,10 @@
     "bobot_rata_rata_sampel_g": 48.936,
     "umur_hari": 57.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1830.58,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 15.645982905982905,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 67.44425793400904
+   "harapan_g": 66.92960517171605
   },
   {
    "id": "G000031",
@@ -315,10 +337,10 @@
     "bobot_rata_rata_sampel_g": 69.378,
     "umur_hari": 64.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 2418.64,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 20.67213675213675,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 88.71362648799693
+   "harapan_g": 86.00753940426354
   },
   {
    "id": "G000032",
@@ -326,10 +348,10 @@
     "bobot_rata_rata_sampel_g": 88.494,
     "umur_hari": 71.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 3127.46,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 26.73042735042735,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 111.19171783365583
+   "harapan_g": 108.0162257958025
   },
   {
    "id": "G000034",
@@ -337,10 +359,10 @@
     "bobot_rata_rata_sampel_g": 2.638,
     "umur_hari": 8.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 84.99,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 0.7455263157894736,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 4.3044799232867845
+   "harapan_g": 4.524513266204629
   },
   {
    "id": "G000035",
@@ -348,10 +370,10 @@
     "bobot_rata_rata_sampel_g": 5.104,
     "umur_hari": 15.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 155.68,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 1.3656140350877193,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 8.451093765525286
+   "harapan_g": 8.484847712657604
   },
   {
    "id": "G000036",
@@ -359,10 +381,10 @@
     "bobot_rata_rata_sampel_g": 8.351,
     "umur_hari": 22.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 275.49,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 2.416578947368421,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 13.756005490710027
+   "harapan_g": 13.815829019829092
   },
   {
    "id": "G000037",
@@ -370,10 +392,10 @@
     "bobot_rata_rata_sampel_g": 13.421,
     "umur_hari": 29.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 448.44,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 3.933684210526316,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 20.807838203632112
+   "harapan_g": 20.737491887068582
   },
   {
    "id": "G000038",
@@ -381,10 +403,10 @@
     "bobot_rata_rata_sampel_g": 20.526,
     "umur_hari": 36.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 685.91,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 6.016754385964912,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 29.89062540778392
+   "harapan_g": 29.570809586207208
   },
   {
    "id": "G000039",
@@ -392,10 +414,10 @@
     "bobot_rata_rata_sampel_g": 28.167,
     "umur_hari": 43.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 999.71,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 8.769385964912281,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 40.431215767154896
+   "harapan_g": 40.45931551794343
   },
   {
    "id": "G000040",
@@ -403,10 +425,10 @@
     "bobot_rata_rata_sampel_g": 43.128,
     "umur_hari": 50.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1402.29,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 12.30078947368421,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 56.048444709539375
+   "harapan_g": 54.47670731143267
   },
   {
    "id": "G000041",
@@ -414,10 +436,10 @@
     "bobot_rata_rata_sampel_g": 53.615,
     "umur_hari": 57.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1906.35,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 16.722368421052632,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 70.98512494352504
+   "harapan_g": 70.65448648770287
   },
   {
    "id": "G000042",
@@ -425,10 +447,10 @@
     "bobot_rata_rata_sampel_g": 67.606,
     "umur_hari": 64.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 2525.14,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 22.15035087719298,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 89.47537731672683
+   "harapan_g": 90.2189424310547
   },
   {
    "id": "G000044",
@@ -436,10 +458,10 @@
     "bobot_rata_rata_sampel_g": 2.612,
     "umur_hari": 8.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 84.51,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 0.7413157894736843,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 4.283887128592411
+   "harapan_g": 4.509093738803884
   },
   {
    "id": "G000045",
@@ -447,10 +469,10 @@
     "bobot_rata_rata_sampel_g": 4.924,
     "umur_hari": 15.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 153.59,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 1.347280701754386,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 8.327706628410063
+   "harapan_g": 8.410342908247614
   },
   {
    "id": "G000046",
@@ -458,10 +480,10 @@
     "bobot_rata_rata_sampel_g": 8.039,
     "umur_hari": 22.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 270.62,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 2.373859649122807,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 13.52273435478902
+   "harapan_g": 13.654068774474638
   },
   {
    "id": "G000047",
@@ -469,10 +491,10 @@
     "bobot_rata_rata_sampel_g": 13.298,
     "umur_hari": 29.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 439.21,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 3.852719298245614,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 20.60217972629209
+   "harapan_g": 20.482557214431267
   },
   {
    "id": "G000048",
@@ -480,10 +502,10 @@
     "bobot_rata_rata_sampel_g": 19.667,
     "umur_hari": 36.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 670.33,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 5.880087719298246,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 29.21460213670281
+   "harapan_g": 29.0686540750172
   },
   {
    "id": "G000049",
@@ -491,10 +513,10 @@
     "bobot_rata_rata_sampel_g": 28.948,
     "umur_hari": 43.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 975.47,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 8.556754385964913,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 40.44852657798098
+   "harapan_g": 39.91155028627293
   },
   {
    "id": "G000050",
@@ -502,10 +524,10 @@
     "bobot_rata_rata_sampel_g": 41.235,
     "umur_hari": 50.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1366.55,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 11.987280701754386,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 54.53680788301743
+   "harapan_g": 53.33332773934423
   },
   {
    "id": "G000051",
@@ -513,10 +535,10 @@
     "bobot_rata_rata_sampel_g": 53.828,
     "umur_hari": 57.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1855.94,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 16.28017543859649,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 70.3086274737246
+   "harapan_g": 69.35972102946684
   },
   {
    "id": "G000052",
@@ -524,10 +546,10 @@
     "bobot_rata_rata_sampel_g": 67.834,
     "umur_hari": 64.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 2456.34,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 21.54684210526316,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 88.52042881812162
+   "harapan_g": 88.44492057813268
   },
   {
    "id": "G000053",
@@ -535,10 +557,10 @@
     "bobot_rata_rata_sampel_g": 91.256,
     "umur_hari": 71.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 3180.89,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 27.90254385964912,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 113.41724424229515
+   "harapan_g": 111.81509613284605
   },
   {
    "id": "G000055",
@@ -546,10 +568,10 @@
     "bobot_rata_rata_sampel_g": 2.554,
     "umur_hari": 8.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 82.06,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 0.7392792792792793,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 4.216497822590696
+   "harapan_g": 4.496626456132404
   },
   {
    "id": "G000056",
@@ -557,10 +579,10 @@
     "bobot_rata_rata_sampel_g": 4.957,
     "umur_hari": 15.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 148.84,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 1.340900900900901,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 8.270490133459184
+   "harapan_g": 8.394962761748353
   },
   {
    "id": "G000057",
@@ -568,10 +590,10 @@
     "bobot_rata_rata_sampel_g": 8.008,
     "umur_hari": 22.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 261.76,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 2.358198198198198,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 13.369280783212282
+   "harapan_g": 13.603960652878737
   },
   {
    "id": "G000058",
@@ -579,10 +601,10 @@
     "bobot_rata_rata_sampel_g": 13.199,
     "umur_hari": 29.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 424.25,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 3.8220720720720722,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 20.31951851898783
+   "harapan_g": 20.380275014224935
   },
   {
    "id": "G000059",
@@ -590,10 +612,10 @@
     "bobot_rata_rata_sampel_g": 18.908,
     "umur_hari": 36.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 646.83,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 5.827297297297298,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 28.465886403016412
+   "harapan_g": 28.827576046524108
   },
   {
    "id": "G000060",
@@ -601,10 +623,10 @@
     "bobot_rata_rata_sampel_g": 29.03,
     "umur_hari": 43.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 940.55,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 8.473423423423423,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 39.94680804276053
+   "harapan_g": 39.67216887396842
   },
   {
    "id": "G000061",
@@ -612,10 +634,10 @@
     "bobot_rata_rata_sampel_g": 44.362,
     "umur_hari": 53.0,
     "hari_ke_sampling_sebelumnya": 10.0,
-    "pakan_interval_g": 2019.25,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 18.19144144144144,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 60.64744167655206
+   "harapan_g": 61.37700136822555
   },
   {
    "id": "G000062",
@@ -623,10 +645,10 @@
     "bobot_rata_rata_sampel_g": 61.726,
     "umur_hari": 60.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 2020.99,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 18.207117117117118,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 77.63566439449279
+   "harapan_g": 76.76372781225659
   },
   {
    "id": "G000063",
@@ -634,10 +656,10 @@
     "bobot_rata_rata_sampel_g": 81.759,
     "umur_hari": 67.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 2647.76,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 23.853693693693696,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 99.30059816759189
+   "harapan_g": 97.64614715175995
   },
   {
    "id": "G000064",
@@ -645,10 +667,10 @@
     "bobot_rata_rata_sampel_g": 94.427,
     "umur_hari": 74.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 3399.1,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 30.622522522522523,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 119.18446093520367
+   "harapan_g": 121.0620034074667
   },
   {
    "id": "G000066",
@@ -656,10 +678,10 @@
     "bobot_rata_rata_sampel_g": 2.625,
     "umur_hari": 8.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 82.38,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 0.7421621621621621,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 4.257322302371925
+   "harapan_g": 4.5130505300431665
   },
   {
    "id": "G000067",
@@ -667,10 +689,10 @@
     "bobot_rata_rata_sampel_g": 4.873,
     "umur_hari": 15.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 149.86,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 1.3500900900900903,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 8.243943405375894
+   "harapan_g": 8.413094037729152
   },
   {
    "id": "G000068",
@@ -678,10 +700,10 @@
     "bobot_rata_rata_sampel_g": 8.481,
     "umur_hari": 22.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 264.16,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 2.37981981981982,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 13.645423219631603
+   "harapan_g": 13.72057970115737
   },
   {
    "id": "G000069",
@@ -689,10 +711,10 @@
     "bobot_rata_rata_sampel_g": 13.421,
     "umur_hari": 29.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 428.81,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 3.8631531531531533,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 20.50252773163486
+   "harapan_g": 20.527226480821074
   },
   {
    "id": "G000070",
@@ -700,10 +722,10 @@
     "bobot_rata_rata_sampel_g": 19.61,
     "umur_hari": 36.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 654.45,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 5.895945945945947,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 28.938837457295577
+   "harapan_g": 29.109644407114875
   },
   {
    "id": "G000071",
@@ -711,10 +733,10 @@
     "bobot_rata_rata_sampel_g": 28.115,
     "umur_hari": 43.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 952.36,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 8.57981981981982,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 39.668514497890826
+   "harapan_g": 39.8884512901956
   },
   {
    "id": "G000072",
@@ -722,10 +744,10 @@
     "bobot_rata_rata_sampel_g": 41.286,
     "umur_hari": 50.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1334.05,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 12.018468468468468,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 54.05707653649172
+   "harapan_g": 53.43192806954636
   },
   {
    "id": "G000073",
@@ -733,10 +755,10 @@
     "bobot_rata_rata_sampel_g": 53.892,
     "umur_hari": 57.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1811.65,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 16.321171171171173,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 69.65208682010761
+   "harapan_g": 69.48899422605501
   },
   {
    "id": "G000074",
@@ -744,10 +766,10 @@
     "bobot_rata_rata_sampel_g": 73.177,
     "umur_hari": 64.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 2397.59,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 21.59990990990991,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 90.30432071122625
+   "harapan_g": 89.19233719230138
   },
   {
    "id": "G000075",
@@ -755,10 +777,10 @@
     "bobot_rata_rata_sampel_g": 85.513,
     "umur_hari": 71.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 3104.6,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 27.969369369369367,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 109.33108287758506
+   "harapan_g": 111.38099147326328
   },
   {
    "id": "G000076",
@@ -766,10 +788,10 @@
     "bobot_rata_rata_sampel_g": 115.038,
     "umur_hari": 78.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 3945.82,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 35.54792792792793,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 139.12386191249237
+   "harapan_g": 139.0697398859843
   },
   {
    "id": "G000078",
@@ -777,10 +799,10 @@
     "bobot_rata_rata_sampel_g": 2.592,
     "umur_hari": 8.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 83.23,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 0.743125,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 4.25388108765447
+   "harapan_g": 4.512281763261761
   },
   {
    "id": "G000079",
@@ -788,10 +810,10 @@
     "bobot_rata_rata_sampel_g": 4.995,
     "umur_hari": 15.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 151.75,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 1.3549107142857142,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 8.334936068990366
+   "harapan_g": 8.440919005128322
   },
   {
    "id": "G000080",
@@ -799,10 +821,10 @@
     "bobot_rata_rata_sampel_g": 7.968,
     "umur_hari": 22.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 267.92,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 2.3921428571428573,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 13.44489311885123
+   "harapan_g": 13.700744515994554
   },
   {
    "id": "G000081",
@@ -810,10 +832,10 @@
     "bobot_rata_rata_sampel_g": 13.281,
     "umur_hari": 29.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 435.33,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 3.886875,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 20.533249892675872
+   "harapan_g": 20.582506613530075
   },
   {
    "id": "G000082",
@@ -821,10 +843,10 @@
     "bobot_rata_rata_sampel_g": 19.099,
     "umur_hari": 36.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 664.92,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 5.936785714285714,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 28.84367951061847
+   "harapan_g": 29.175043134798614
   },
   {
    "id": "G000083",
@@ -832,10 +854,10 @@
     "bobot_rata_rata_sampel_g": 27.126,
     "umur_hari": 43.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 968.16,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 8.644285714285713,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 39.4149163386189
+   "harapan_g": 39.97157102492194
   },
   {
    "id": "G000084",
@@ -843,10 +865,10 @@
     "bobot_rata_rata_sampel_g": 42.778,
     "umur_hari": 50.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1356.96,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 12.115714285714287,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 55.166702766793414
+   "harapan_g": 53.88636874262624
   },
   {
    "id": "G000085",
@@ -854,10 +876,10 @@
     "bobot_rata_rata_sampel_g": 50.882,
     "umur_hari": 57.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1843.59,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 16.460625,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 68.62912854030985
+   "harapan_g": 69.5727954451614
   },
   {
    "id": "G000086",
@@ -865,10 +887,10 @@
     "bobot_rata_rata_sampel_g": 71.29,
     "umur_hari": 64.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 2440.7,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 21.791964285714283,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 90.02208770899469
+   "harapan_g": 89.55679136747321
   },
   {
    "id": "G000087",
@@ -876,10 +898,10 @@
     "bobot_rata_rata_sampel_g": 91.558,
     "umur_hari": 71.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 3161.44,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 28.22714285714286,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 113.26721118724821
+   "harapan_g": 112.8160862416773
   },
   {
    "id": "G000089",
@@ -887,10 +909,10 @@
     "bobot_rata_rata_sampel_g": 2.642,
     "umur_hari": 8.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 81.76,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 0.7432727272727273,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 4.256262470986222
+   "harapan_g": 4.518236034706817
   },
   {
    "id": "G000090",
@@ -898,10 +920,10 @@
     "bobot_rata_rata_sampel_g": 4.975,
     "umur_hari": 15.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 149.0,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 1.3545454545454545,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 8.282066737485131
+   "harapan_g": 8.437624553766284
   },
   {
    "id": "G000091",
@@ -909,10 +931,10 @@
     "bobot_rata_rata_sampel_g": 8.577,
     "umur_hari": 22.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 263.03,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 2.391181818181818,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 13.67631781097284
+   "harapan_g": 13.765038435222454
   },
   {
    "id": "G000092",
@@ -920,10 +942,10 @@
     "bobot_rata_rata_sampel_g": 13.616,
     "umur_hari": 29.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 427.37,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 3.885181818181818,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 20.578585267040523
+   "harapan_g": 20.61440187590686
   },
   {
    "id": "G000093",
@@ -931,10 +953,10 @@
     "bobot_rata_rata_sampel_g": 20.523,
     "umur_hari": 36.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 652.76,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 5.934181818181818,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 29.373520195169185
+   "harapan_g": 29.324315501120928
   },
   {
    "id": "G000094",
@@ -942,10 +964,10 @@
     "bobot_rata_rata_sampel_g": 42.076,
     "umur_hari": 51.0,
     "hari_ke_sampling_sebelumnya": 15.0,
-    "pakan_interval_g": 2509.69,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 22.815363636363635,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 55.95280850563226
+   "harapan_g": 55.07507490850982
   },
   {
    "id": "G000095",
@@ -953,10 +975,10 @@
     "bobot_rata_rata_sampel_g": 61.918,
     "umur_hari": 62.0,
     "hari_ke_sampling_sebelumnya": 11.0,
-    "pakan_interval_g": 3228.08,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 29.34618181818182,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 88.49886506141588
+   "harapan_g": 95.07094059302466
   },
   {
    "id": "G000096",
@@ -964,10 +986,10 @@
     "bobot_rata_rata_sampel_g": 80.351,
     "umur_hari": 69.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 2888.58,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 26.259818181818183,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 102.85012585764875
+   "harapan_g": 105.18961137423335
   },
   {
    "id": "G000098",
@@ -975,10 +997,10 @@
     "bobot_rata_rata_sampel_g": 2.66,
     "umur_hari": 8.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 81.09,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 0.7439449541284404,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 4.254929870134035
+   "harapan_g": 4.522225053852523
   },
   {
    "id": "G000099",
@@ -986,10 +1008,10 @@
     "bobot_rata_rata_sampel_g": 4.79,
     "umur_hari": 15.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 147.94,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 1.3572477064220183,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 8.172174989635991
+   "harapan_g": 8.425279117448973
   },
   {
    "id": "G000100",
@@ -997,10 +1019,10 @@
     "bobot_rata_rata_sampel_g": 8.722,
     "umur_hari": 22.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 261.36,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 2.397798165137615,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 13.723553422934913
+   "harapan_g": 13.800753146435358
   },
   {
    "id": "G000101",
@@ -1008,10 +1030,10 @@
     "bobot_rata_rata_sampel_g": 13.636,
     "umur_hari": 29.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 424.97,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 3.8988073394495415,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 20.551355315265784
+   "harapan_g": 20.657227483909132
   },
   {
    "id": "G000102",
@@ -1019,10 +1041,10 @@
     "bobot_rata_rata_sampel_g": 20.786,
     "umur_hari": 36.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 649.51,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 5.9588073394495416,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 29.455759088487888
+   "harapan_g": 29.42673144247555
   },
   {
    "id": "G000103",
@@ -1030,10 +1052,10 @@
     "bobot_rata_rata_sampel_g": 29.398,
     "umur_hari": 43.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 946.2,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 8.68073394495413,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 40.22048475538213
+   "harapan_g": 40.3307798508298
   },
   {
    "id": "G000104",
@@ -1041,10 +1063,10 @@
     "bobot_rata_rata_sampel_g": 41.974,
     "umur_hari": 50.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1326.68,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 12.171376146788992,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 54.28981573132832
+   "harapan_g": 53.96364343678228
   },
   {
    "id": "G000105",
@@ -1052,10 +1074,10 @@
     "bobot_rata_rata_sampel_g": 51.888,
     "umur_hari": 57.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1803.12,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 16.542385321100916,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 68.50761099190805
+   "harapan_g": 69.92747632583803
   },
   {
    "id": "G000106",
@@ -1063,10 +1085,10 @@
     "bobot_rata_rata_sampel_g": 68.564,
     "umur_hari": 64.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 2387.85,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 21.906880733944952,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 87.82375835571847
+   "harapan_g": 89.59876115267608
   },
   {
    "id": "G000107",
@@ -1074,10 +1096,10 @@
     "bobot_rata_rata_sampel_g": 100.417,
     "umur_hari": 71.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 3093.79,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 28.383394495412844,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 116.68788454481874
+   "harapan_g": 114.25884727650666
   },
   {
    "id": "G000109",
@@ -1085,10 +1107,10 @@
     "bobot_rata_rata_sampel_g": 2.554,
     "umur_hari": 8.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 81.39,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 0.739909090909091,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 4.206077139134862
+   "harapan_g": 4.498504034650779
   },
   {
    "id": "G000110",
@@ -1096,10 +1118,10 @@
     "bobot_rata_rata_sampel_g": 4.865,
     "umur_hari": 15.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 147.5,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 1.3409090909090908,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 8.203198566573263
+   "harapan_g": 8.384841655631
   },
   {
    "id": "G000111",
@@ -1107,10 +1129,10 @@
     "bobot_rata_rata_sampel_g": 8.388,
     "umur_hari": 22.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 259.32,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 2.3574545454545452,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 13.523190353155094
+   "harapan_g": 13.643649110911092
   },
   {
    "id": "G000112",
@@ -1118,10 +1140,10 @@
     "bobot_rata_rata_sampel_g": 13.027,
     "umur_hari": 29.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 420.18,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 3.819818181818182,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 20.169375077095605
+   "harapan_g": 20.35458805857139
   },
   {
    "id": "G000113",
@@ -1129,10 +1151,10 @@
     "bobot_rata_rata_sampel_g": 19.224,
     "umur_hari": 36.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 640.41,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 5.821909090909091,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 28.52558081998897
+   "harapan_g": 28.846360524168745
   },
   {
    "id": "G000114",
@@ -1140,10 +1162,10 @@
     "bobot_rata_rata_sampel_g": 25.975,
     "umur_hari": 43.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 930.84,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 8.462181818181818,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 38.25333632371366
+   "harapan_g": 39.30175818883137
   },
   {
    "id": "G000115",
@@ -1151,10 +1173,10 @@
     "bobot_rata_rata_sampel_g": 38.726,
     "umur_hari": 50.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1302.72,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 11.84290909090909,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 52.277265631858405
+   "harapan_g": 52.62624471238176
   },
   {
    "id": "G000116",
@@ -1162,10 +1184,10 @@
     "bobot_rata_rata_sampel_g": 51.638,
     "umur_hari": 57.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1767.78,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 16.07072727272727,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 67.83173545326443
+   "harapan_g": 68.49381191548244
   },
   {
    "id": "G000117",
@@ -1173,10 +1195,10 @@
     "bobot_rata_rata_sampel_g": 68.116,
     "umur_hari": 64.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 2338.04,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 21.25490909090909,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 86.82285825230626
+   "harapan_g": 87.60571548190077
   },
   {
    "id": "G000118",
@@ -1184,10 +1206,10 @@
     "bobot_rata_rata_sampel_g": 95.876,
     "umur_hari": 71.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 3025.83,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 27.507545454545454,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 113.33816378718969
+   "harapan_g": 111.1470185137276
   },
   {
    "id": "G000120",
@@ -1195,10 +1217,10 @@
     "bobot_rata_rata_sampel_g": 2.628,
     "umur_hari": 8.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 78.99,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 0.745188679245283,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 4.206111435171088
+   "harapan_g": 4.522403938543206
   },
   {
    "id": "G000121",
@@ -1206,10 +1228,10 @@
     "bobot_rata_rata_sampel_g": 5.014,
     "umur_hari": 15.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 144.37,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 1.3619811320754718,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 8.229745994468857
+   "harapan_g": 8.464092426846577
   },
   {
    "id": "G000122",
@@ -1217,10 +1239,10 @@
     "bobot_rata_rata_sampel_g": 8.591,
     "umur_hari": 22.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 255.23,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 2.4078301886792453,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 13.562070900327917
+   "harapan_g": 13.816214020499071
   },
   {
    "id": "G000123",
@@ -1228,10 +1250,10 @@
     "bobot_rata_rata_sampel_g": 16.431,
     "umur_hari": 32.0,
     "hari_ke_sampling_sebelumnya": 10.0,
-    "pakan_interval_g": 656.61,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 6.194433962264151,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 19.945509286175792
+   "harapan_g": 17.01226585314045
   },
   {
    "id": "G000124",
@@ -1239,10 +1261,10 @@
     "bobot_rata_rata_sampel_g": 22.867,
     "umur_hari": 39.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 750.05,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 7.075943396226415,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 32.84248991689154
+   "harapan_g": 33.775082456437914
   },
   {
    "id": "G000125",
@@ -1250,10 +1272,10 @@
     "bobot_rata_rata_sampel_g": 31.366,
     "umur_hari": 46.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1074.1,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 10.133018867924527,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 43.9756997839856
+   "harapan_g": 45.6658068493994
   },
   {
    "id": "G000126",
@@ -1261,10 +1283,10 @@
     "bobot_rata_rata_sampel_g": 45.668,
     "umur_hari": 53.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1485.24,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 14.011698113207547,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 59.39333982047321
+   "harapan_g": 60.6458154795955
   },
   {
    "id": "G000127",
@@ -1272,10 +1294,10 @@
     "bobot_rata_rata_sampel_g": 63.75,
     "umur_hari": 60.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1995.49,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 18.825377358490567,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 78.26096069224859
+   "harapan_g": 78.83007110644706
   },
   {
    "id": "G000128",
@@ -1283,10 +1305,10 @@
     "bobot_rata_rata_sampel_g": 83.758,
     "umur_hari": 67.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 2617.1,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 24.689622641509434,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 99.83301731252928
+   "harapan_g": 100.35864195879945
   },
   {
    "id": "G000129",
@@ -1294,10 +1316,10 @@
     "bobot_rata_rata_sampel_g": 96.032,
     "umur_hari": 74.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 3362.89,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 31.725377358490565,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 119.4316314629809
+   "harapan_g": 124.52680162770412
   },
   {
    "id": "G000131",
@@ -1305,10 +1327,10 @@
     "bobot_rata_rata_sampel_g": 2.65,
     "umur_hari": 8.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 78.77,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 0.7431132075471698,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 4.213797374731016
+   "harapan_g": 4.518642697832426
   },
   {
    "id": "G000132",
@@ -1316,10 +1338,10 @@
     "bobot_rata_rata_sampel_g": 5.026,
     "umur_hari": 15.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 143.59,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 1.354622641509434,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 8.223673174270957
+   "harapan_g": 8.443478809637774
   },
   {
    "id": "G000133",
@@ -1327,10 +1349,10 @@
     "bobot_rata_rata_sampel_g": 8.497,
     "umur_hari": 22.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 253.37,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 2.3902830188679247,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 13.485681851863585
+   "harapan_g": 13.753536764405197
   },
   {
    "id": "G000134",
@@ -1338,10 +1360,10 @@
     "bobot_rata_rata_sampel_g": 13.138,
     "umur_hari": 29.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 411.52,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 3.882264150943396,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 20.090727031170015
+   "harapan_g": 20.552991196809874
   },
   {
    "id": "G000135",
@@ -1349,10 +1371,10 @@
     "bobot_rata_rata_sampel_g": 23.613,
     "umur_hari": 40.0,
     "hari_ke_sampling_sebelumnya": 11.0,
-    "pakan_interval_g": 1110.98,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 10.480943396226415,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 30.56741507816871
+   "harapan_g": 28.823961997460984
   },
   {
    "id": "G000136",
@@ -1360,10 +1382,10 @@
     "bobot_rata_rata_sampel_g": 35.128,
     "umur_hari": 47.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1113.63,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 10.505943396226415,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 46.747370322708896
+   "harapan_g": 47.455252300997756
   },
   {
    "id": "G000137",
@@ -1371,10 +1393,10 @@
     "bobot_rata_rata_sampel_g": 48.99,
     "umur_hari": 54.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1531.67,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 14.449716981132076,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 62.05017471522119
+   "harapan_g": 62.58079647028274
   },
   {
    "id": "G000138",
@@ -1382,10 +1404,10 @@
     "bobot_rata_rata_sampel_g": 58.7,
     "umur_hari": 61.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 2048.72,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 19.327547169811318,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 76.79658954978788
+   "harapan_g": 80.03305477017065
   },
   {
    "id": "G000139",
@@ -1393,10 +1415,10 @@
     "bobot_rata_rata_sampel_g": 78.99,
     "umur_hari": 68.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 2676.84,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 25.25320754716981,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 98.61227784622864
+   "harapan_g": 101.77581298045754
   },
   {
    "id": "G000140",
@@ -1404,10 +1426,10 @@
     "bobot_rata_rata_sampel_g": 99.294,
     "umur_hari": 75.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 3428.56,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 32.34490566037736,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 122.35741745008045
+   "harapan_g": 126.996277312258
   },
   {
    "id": "G000142",
@@ -1415,10 +1437,10 @@
     "bobot_rata_rata_sampel_g": 2.659,
     "umur_hari": 8.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 79.47,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 0.7427102803738318,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 4.229228697255365
+   "harapan_g": 4.5184339982371355
   },
   {
    "id": "G000143",
@@ -1426,10 +1448,10 @@
     "bobot_rata_rata_sampel_g": 5.074,
     "umur_hari": 15.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 144.81,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 1.3533644859813085,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 8.26688303705901
+   "harapan_g": 8.445021343971788
   },
   {
    "id": "G000144",
@@ -1437,10 +1459,10 @@
     "bobot_rata_rata_sampel_g": 8.496,
     "umur_hari": 22.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 255.58,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 2.3885981308411215,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 13.519549660530995
+   "harapan_g": 13.748403541376376
   },
   {
    "id": "G000145",
@@ -1448,10 +1470,10 @@
     "bobot_rata_rata_sampel_g": 14.253,
     "umur_hari": 29.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 415.18,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 3.8801869158878506,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 20.710608186653598
+   "harapan_g": 20.669757911237596
   },
   {
    "id": "G000146",
@@ -1459,10 +1481,10 @@
     "bobot_rata_rata_sampel_g": 21.047,
     "umur_hari": 36.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 634.09,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 5.92607476635514,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 29.34770503416766
+   "harapan_g": 29.357932327266084
   },
   {
    "id": "G000147",
@@ -1470,10 +1492,10 @@
     "bobot_rata_rata_sampel_g": 26.429,
     "umur_hari": 43.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 923.15,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 8.627570093457944,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 38.36295340185815
+   "harapan_g": 39.84487548182674
   },
   {
    "id": "G000148",
@@ -1481,10 +1503,10 @@
     "bobot_rata_rata_sampel_g": 38.515,
     "umur_hari": 50.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1293.78,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 12.091401869158878,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 52.03168697353396
+   "harapan_g": 53.343776570570704
   },
   {
    "id": "G000149",
@@ -1492,10 +1514,10 @@
     "bobot_rata_rata_sampel_g": 52.86,
     "umur_hari": 57.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1757.59,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 16.42607476635514,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 68.29022757527497
+   "harapan_g": 69.68792388374504
   },
   {
    "id": "G000150",
@@ -1503,10 +1525,10 @@
     "bobot_rata_rata_sampel_g": 72.634,
     "umur_hari": 64.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 2326.68,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 21.74467289719626,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 88.9272819648413
+   "harapan_g": 89.56402031744545
   },
   {
    "id": "G000151",
@@ -1514,10 +1536,10 @@
     "bobot_rata_rata_sampel_g": 86.861,
     "umur_hari": 71.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 3013.58,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 28.16429906542056,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 108.59602166179785
+   "harapan_g": 112.11076491039815
   },
   {
    "id": "G000153",
@@ -1525,10 +1547,10 @@
     "bobot_rata_rata_sampel_g": 2.569,
     "umur_hari": 8.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 74.82,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 0.7407920792079207,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 4.111465630401774
+   "harapan_g": 4.502790538247815
   },
   {
    "id": "G000154",
@@ -1536,10 +1558,10 @@
     "bobot_rata_rata_sampel_g": 4.842,
     "umur_hari": 15.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 135.91,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 1.3456435643564355,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 8.01132374605254
+   "harapan_g": 8.396419567763282
   },
   {
    "id": "G000155",
@@ -1547,10 +1569,10 @@
     "bobot_rata_rata_sampel_g": 8.224,
     "umur_hari": 22.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 239.45,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 2.370792079207921,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 13.131344568635537
+   "harapan_g": 13.665325133886011
   },
   {
    "id": "G000156",
@@ -1558,10 +1580,10 @@
     "bobot_rata_rata_sampel_g": 13.71,
     "umur_hari": 29.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 388.56,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 3.847128712871287,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 20.022423276476413
+   "harapan_g": 20.511324996569073
   },
   {
    "id": "G000157",
@@ -1569,10 +1591,10 @@
     "bobot_rata_rata_sampel_g": 20.313,
     "umur_hari": 36.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 593.01,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 5.871386138613861,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 28.338185346156628
+   "harapan_g": 29.113952351094785
   },
   {
    "id": "G000158",
@@ -1580,10 +1602,10 @@
     "bobot_rata_rata_sampel_g": 27.501,
     "umur_hari": 43.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 862.92,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 8.543762376237623,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 37.967426427350226
+   "harapan_g": 39.71324741903233
   },
   {
    "id": "G000159",
@@ -1591,10 +1613,10 @@
     "bobot_rata_rata_sampel_g": 40.31,
     "umur_hari": 50.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1208.78,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 11.968118811881189,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 51.61594376091789
+   "harapan_g": 53.17419619069486
   },
   {
    "id": "G000160",
@@ -1602,10 +1624,10 @@
     "bobot_rata_rata_sampel_g": 52.695,
     "umur_hari": 57.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1641.62,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 16.25366336633663,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 66.40320871801426
+   "harapan_g": 69.15573960096239
   },
   {
    "id": "G000161",
@@ -1613,10 +1635,10 @@
     "bobot_rata_rata_sampel_g": 67.484,
     "umur_hari": 64.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 2172.68,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 21.51168316831683,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 83.93187868428521
+   "harapan_g": 88.30150854918801
   },
   {
    "id": "G000162",
@@ -1624,10 +1646,10 @@
     "bobot_rata_rata_sampel_g": 83.918,
     "umur_hari": 71.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 2813.59,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 27.85732673267327,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 103.99962391082599
+   "harapan_g": 110.87108032238349
   },
   {
    "id": "G000164",
@@ -1635,10 +1657,10 @@
     "bobot_rata_rata_sampel_g": 2.647,
     "umur_hari": 8.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 75.16,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 0.7441584158415842,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 4.156135429706644
+   "harapan_g": 4.521427814154244
   },
   {
    "id": "G000165",
@@ -1646,10 +1668,10 @@
     "bobot_rata_rata_sampel_g": 4.956,
     "umur_hari": 15.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 137.24,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 1.358811881188119,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 8.089567436865153
+   "harapan_g": 8.448248246240396
   },
   {
    "id": "G000166",
@@ -1657,10 +1679,10 @@
     "bobot_rata_rata_sampel_g": 8.372,
     "umur_hari": 22.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 242.56,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 2.4015841584158415,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 13.254439438522478
+   "harapan_g": 13.773442759518009
   },
   {
    "id": "G000167",
@@ -1668,10 +1690,10 @@
     "bobot_rata_rata_sampel_g": 14.338,
     "umur_hari": 29.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 394.46,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 3.9055445544554455,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 20.43126060809537
+   "harapan_g": 20.75472704273952
   },
   {
    "id": "G000168",
@@ -1679,10 +1701,10 @@
     "bobot_rata_rata_sampel_g": 21.206,
     "umur_hari": 36.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 602.91,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 5.969405940594059,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 28.94303248499778
+   "harapan_g": 29.50464423773864
   },
   {
    "id": "G000169",
@@ -1690,10 +1712,10 @@
     "bobot_rata_rata_sampel_g": 28.314,
     "umur_hari": 43.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 878.24,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 8.695445544554456,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 38.616180751133
+   "harapan_g": 40.2550969845629
   },
   {
    "id": "G000170",
@@ -1701,10 +1723,10 @@
     "bobot_rata_rata_sampel_g": 37.788,
     "umur_hari": 50.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1216.48,
-    "jumlah_ikan_mati_interval_ekor": 2.0
+    "pakan_per_ekor_g": 12.287676767676768,
+    "kematian_interval_persen": 1.9801980198019802
    },
-   "harapan_g": 58.43637962295102
+   "harapan_g": 56.06739337883327
   },
   {
    "id": "G000171",
@@ -1712,10 +1734,10 @@
     "bobot_rata_rata_sampel_g": 56.475,
     "umur_hari": 57.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1639.01,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 16.555656565656566,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 68.2711120590809
+   "harapan_g": 70.47288271658245
   },
   {
    "id": "G000172",
@@ -1723,10 +1745,10 @@
     "bobot_rata_rata_sampel_g": 70.278,
     "umur_hari": 64.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 2170.46,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 21.923838383838383,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 85.30802282702955
+   "harapan_g": 89.83833035536139
   },
   {
    "id": "G000173",
@@ -1734,10 +1756,10 @@
     "bobot_rata_rata_sampel_g": 87.795,
     "umur_hari": 71.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 2792.96,
-    "jumlah_ikan_mati_interval_ekor": 1.0
+    "pakan_per_ekor_g": 28.499591836734695,
+    "kematian_interval_persen": 1.0101010101010102
    },
-   "harapan_g": 109.62324075409794
+   "harapan_g": 114.34507040585174
   },
   {
    "id": "G000175",
@@ -1745,10 +1767,10 @@
     "bobot_rata_rata_sampel_g": 2.608,
     "umur_hari": 8.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 88.47,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 0.7434453781512605,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 4.3434584598821715
+   "harapan_g": 4.515001305114069
   },
   {
    "id": "G000176",
@@ -1756,10 +1778,10 @@
     "bobot_rata_rata_sampel_g": 5.258,
     "umur_hari": 15.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 161.38,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 1.3561344537815125,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 8.617500936803438
+   "harapan_g": 8.47357014591919
   },
   {
    "id": "G000177",
@@ -1767,10 +1789,10 @@
     "bobot_rata_rata_sampel_g": 8.339,
     "umur_hari": 22.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 284.97,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 2.3947058823529415,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 13.89739166324496
+   "harapan_g": 13.749298262084377
   },
   {
    "id": "G000178",
@@ -1778,10 +1800,10 @@
     "bobot_rata_rata_sampel_g": 12.868,
     "umur_hari": 29.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 463.1,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 3.8915966386554626,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 20.756642885626047
+   "harapan_g": 20.551038071975615
   },
   {
    "id": "G000179",
@@ -1789,10 +1811,10 @@
     "bobot_rata_rata_sampel_g": 19.187,
     "umur_hari": 36.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 707.57,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 5.945966386554622,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 29.55145662831007
+   "harapan_g": 29.21211673532588
   },
   {
    "id": "G000180",
@@ -1800,10 +1822,10 @@
     "bobot_rata_rata_sampel_g": 30.925,
     "umur_hari": 43.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1030.47,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 8.659411764705883,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 42.30213022286152
+   "harapan_g": 40.43560831488726
   },
   {
    "id": "G000181",
@@ -1811,10 +1833,10 @@
     "bobot_rata_rata_sampel_g": 37.322,
     "umur_hari": 50.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1444.45,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 12.138235294117647,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 53.77275857115585
+   "harapan_g": 53.35183424051482
   },
   {
    "id": "G000182",
@@ -1822,10 +1844,10 @@
     "bobot_rata_rata_sampel_g": 56.038,
     "umur_hari": 57.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1962.69,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 16.493193277310926,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 73.08475244649674
+   "harapan_g": 70.23847751020108
   },
   {
    "id": "G000183",
@@ -1833,10 +1855,10 @@
     "bobot_rata_rata_sampel_g": 88.176,
     "umur_hari": 67.0,
     "hari_ke_sampling_sebelumnya": 10.0,
-    "pakan_interval_g": 3939.18,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 33.10235294117647,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 116.2341861694732
+   "harapan_g": 114.3403295686269
   },
   {
    "id": "G000184",
@@ -1844,10 +1866,10 @@
     "bobot_rata_rata_sampel_g": 101.11,
     "umur_hari": 74.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 3739.13,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 31.421260504201683,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 127.84723866868374
+   "harapan_g": 124.18016484670748
   },
   {
    "id": "G000186",
@@ -1855,10 +1877,10 @@
     "bobot_rata_rata_sampel_g": 2.651,
     "umur_hari": 8.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 88.47,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 0.7497457627118644,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 4.365168879435359
+   "harapan_g": 4.538525781128087
   },
   {
    "id": "G000187",
@@ -1866,10 +1888,10 @@
     "bobot_rata_rata_sampel_g": 5.19,
     "umur_hari": 15.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 163.1,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 1.3822033898305084,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 8.609919785590364
+   "harapan_g": 8.543787335367604
   },
   {
    "id": "G000188",
@@ -1877,10 +1899,10 @@
     "bobot_rata_rata_sampel_g": 8.866,
     "umur_hari": 22.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 289.86,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 2.4564406779661017,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 14.239525962109639
+   "harapan_g": 13.991456671474875
   },
   {
    "id": "G000189",
@@ -1888,10 +1910,10 @@
     "bobot_rata_rata_sampel_g": 14.176,
     "umur_hari": 29.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 473.28,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 4.0108474576271185,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 21.575375730318274
+   "harapan_g": 21.050788456310322
   },
   {
    "id": "G000190",
@@ -1899,10 +1921,10 @@
     "bobot_rata_rata_sampel_g": 21.388,
     "umur_hari": 36.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 725.53,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 6.148559322033898,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 30.942063702998105
+   "harapan_g": 30.05880226121076
   },
   {
    "id": "G000191",
@@ -1910,10 +1932,10 @@
     "bobot_rata_rata_sampel_g": 27.574,
     "umur_hari": 43.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1059.4,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 8.977966101694916,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 41.060187957815444
+   "harapan_g": 41.01573484616987
   },
   {
    "id": "G000192",
@@ -1921,10 +1943,10 @@
     "bobot_rata_rata_sampel_g": 42.177,
     "umur_hari": 50.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1488.14,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 12.611355932203391,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 56.90353828762724
+   "harapan_g": 55.2976863715728
   },
   {
    "id": "G000193",
@@ -1932,10 +1954,10 @@
     "bobot_rata_rata_sampel_g": 62.474,
     "umur_hari": 57.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 2025.48,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 17.165084745762712,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 77.31083599644184
+   "harapan_g": 72.95124880811072
   },
   {
    "id": "G000194",
@@ -1943,10 +1965,10 @@
     "bobot_rata_rata_sampel_g": 72.986,
     "umur_hari": 64.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 2685.61,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 22.759406779661017,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 94.68753568223241
+   "harapan_g": 92.62793697947004
   },
   {
    "id": "G000195",
@@ -1954,10 +1976,10 @@
     "bobot_rata_rata_sampel_g": 104.772,
     "umur_hari": 71.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 3483.07,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 29.51754237288136,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 124.94126826185807
+   "harapan_g": 118.12019840619396
   },
   {
    "id": "G000197",
@@ -1965,10 +1987,10 @@
     "bobot_rata_rata_sampel_g": 2.637,
     "umur_hari": 8.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 89.26,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 0.7438333333333333,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 4.370387445266182
+   "harapan_g": 4.519355912267578
   },
   {
    "id": "G000198",
@@ -1976,10 +1998,10 @@
     "bobot_rata_rata_sampel_g": 4.897,
     "umur_hari": 15.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 163.01,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 1.3584166666666666,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 8.460586203241924
+   "harapan_g": 8.440563675348542
   },
   {
    "id": "G000199",
@@ -1987,10 +2009,10 @@
     "bobot_rata_rata_sampel_g": 8.219,
     "umur_hari": 22.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 287.97,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 2.39975,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 13.883464222555201
+   "harapan_g": 13.751102368655527
   },
   {
    "id": "G000200",
@@ -1998,10 +2020,10 @@
     "bobot_rata_rata_sampel_g": 12.73,
     "umur_hari": 29.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 468.07,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 3.900583333333333,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 20.764267282344573
+   "harapan_g": 20.562610696152834
   },
   {
    "id": "G000201",
@@ -2009,10 +2031,10 @@
     "bobot_rata_rata_sampel_g": 20.9,
     "umur_hari": 36.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 715.25,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 5.960416666666666,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 30.535788184361273
+   "harapan_g": 29.444100753155908
   },
   {
    "id": "G000202",
@@ -2020,10 +2042,10 @@
     "bobot_rata_rata_sampel_g": 29.343,
     "umur_hari": 43.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1041.71,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 8.680916666666667,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 41.67820737061165
+   "harapan_g": 40.325259318487504
   },
   {
    "id": "G000203",
@@ -2031,10 +2053,10 @@
     "bobot_rata_rata_sampel_g": 37.371,
     "umur_hari": 50.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1460.31,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 12.16925,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 54.04417303756145
+   "harapan_g": 53.44969809131256
   },
   {
    "id": "G000204",
@@ -2042,10 +2064,10 @@
     "bobot_rata_rata_sampel_g": 55.503,
     "umur_hari": 57.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1984.23,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 16.53525,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 73.14965163225281
+   "harapan_g": 70.30485753354083
   },
   {
    "id": "G000205",
@@ -2053,10 +2075,10 @@
     "bobot_rata_rata_sampel_g": 62.772,
     "umur_hari": 64.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 2627.22,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 21.8935,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 88.62239891158849
+   "harapan_g": 88.9201440726998
   },
   {
    "id": "G000206",
@@ -2064,10 +2086,10 @@
     "bobot_rata_rata_sampel_g": 89.213,
     "umur_hari": 71.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 3403.33,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 28.361083333333333,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 115.84541377411942
+   "harapan_g": 112.95678567260049
   },
   {
    "id": "G000208",
@@ -2075,10 +2097,10 @@
     "bobot_rata_rata_sampel_g": 2.653,
     "umur_hari": 8.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 89.26,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 0.7500840336134454,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 4.378465740913867
+   "harapan_g": 4.539754780618615
   },
   {
    "id": "G000209",
@@ -2086,10 +2108,10 @@
     "bobot_rata_rata_sampel_g": 5.092,
     "umur_hari": 15.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 164.87,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 1.3854621848739497,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 8.587969492982324
+   "harapan_g": 8.542695186377763
   },
   {
    "id": "G000210",
@@ -2097,10 +2119,10 @@
     "bobot_rata_rata_sampel_g": 8.176,
     "umur_hari": 22.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 293.36,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 2.4652100840336137,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 13.945585868415431
+   "harapan_g": 13.941508388559694
   },
   {
    "id": "G000211",
@@ -2108,10 +2130,10 @@
     "bobot_rata_rata_sampel_g": 13.897,
     "umur_hari": 29.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 479.41,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 4.028655462184874,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 21.529851926953103
+   "harapan_g": 21.073109831445592
   },
   {
    "id": "G000212",
@@ -2119,10 +2141,10 @@
     "bobot_rata_rata_sampel_g": 20.735,
     "umur_hari": 36.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 735.58,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 6.181344537815127,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 30.7686785137142
+   "harapan_g": 30.084529567713417
   },
   {
    "id": "G000213",
@@ -2130,10 +2152,10 @@
     "bobot_rata_rata_sampel_g": 30.982,
     "umur_hari": 43.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1074.78,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 9.031764705882352,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 43.02007405249198
+   "harapan_g": 41.55194330800762
   },
   {
    "id": "G000214",
@@ -2141,10 +2163,10 @@
     "bobot_rata_rata_sampel_g": 42.022,
     "umur_hari": 50.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1510.54,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 12.693613445378151,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 57.173672797660856
+   "harapan_g": 55.52581739262362
   },
   {
    "id": "G000215",
@@ -2152,10 +2174,10 @@
     "bobot_rata_rata_sampel_g": 52.096,
     "umur_hari": 57.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 2056.95,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 17.28529411764706,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 72.5605125392029
+   "harapan_g": 72.16515496206371
   },
   {
    "id": "G000216",
@@ -2163,10 +2185,10 @@
     "bobot_rata_rata_sampel_g": 72.305,
     "umur_hari": 64.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 2728.41,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 22.92781512605042,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 95.0093827041901
+   "harapan_g": 93.05489276881909
   },
   {
    "id": "G000217",
@@ -2174,10 +2196,10 @@
     "bobot_rata_rata_sampel_g": 93.509,
     "umur_hari": 71.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 3539.8,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 29.74621848739496,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 120.13698939615014
+   "harapan_g": 117.55986736263468
   },
   {
    "id": "G000219",
@@ -2185,10 +2207,10 @@
     "bobot_rata_rata_sampel_g": 2.596,
     "umur_hari": 8.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 88.23,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 0.7414285714285714,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 4.333666956012969
+   "harapan_g": 4.507665522916078
   },
   {
    "id": "G000220",
@@ -2196,10 +2218,10 @@
     "bobot_rata_rata_sampel_g": 4.983,
     "umur_hari": 15.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 160.27,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 1.3468067226890756,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 8.461391112991556
+   "harapan_g": 8.41543626117911
   },
   {
    "id": "G000221",
@@ -2207,10 +2229,10 @@
     "bobot_rata_rata_sampel_g": 8.359,
     "umur_hari": 22.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 282.32,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 2.372436974789916,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 13.866273396747893
+   "harapan_g": 13.6851163057425
   },
   {
    "id": "G000222",
@@ -2218,10 +2240,10 @@
     "bobot_rata_rata_sampel_g": 13.938,
     "umur_hari": 29.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 458.0,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 3.8487394957983194,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 21.217557286730088
+   "harapan_g": 20.54127027201595
   },
   {
    "id": "G000223",
@@ -2229,10 +2251,10 @@
     "bobot_rata_rata_sampel_g": 19.679,
     "umur_hari": 36.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 698.77,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 5.872016806722689,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 29.662995541250694
+   "harapan_g": 29.045916603313227
   },
   {
    "id": "G000224",
@@ -2240,10 +2262,10 @@
     "bobot_rata_rata_sampel_g": 26.145,
     "umur_hari": 43.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1016.57,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 8.542605042016808,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 39.67254909955139
+   "harapan_g": 39.560261031954354
   },
   {
    "id": "G000225",
@@ -2251,10 +2273,10 @@
     "bobot_rata_rata_sampel_g": 41.577,
     "umur_hari": 50.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1423.71,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 11.963949579831933,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 55.59850573060014
+   "harapan_g": 53.30148846326124
   },
   {
    "id": "G000226",
@@ -2262,10 +2284,10 @@
     "bobot_rata_rata_sampel_g": 51.189,
     "umur_hari": 57.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1933.19,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 16.24529411764706,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 70.17770283453261
+   "harapan_g": 68.96471162478592
   },
   {
    "id": "G000227",
@@ -2273,10 +2295,10 @@
     "bobot_rata_rata_sampel_g": 72.641,
     "umur_hari": 64.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 2558.04,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 21.49613445378151,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 92.52921819581908
+   "harapan_g": 88.82385573124199
   },
   {
    "id": "G000228",
@@ -2284,10 +2306,10 @@
     "bobot_rata_rata_sampel_g": 80.009,
     "umur_hari": 71.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 3312.03,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 27.832184873949583,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 109.77836166618884
+   "harapan_g": 110.36505364236649
   },
   {
    "id": "G000230",
@@ -2295,10 +2317,10 @@
     "bobot_rata_rata_sampel_g": 2.627,
     "umur_hari": 8.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 89.08,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 0.7423333333333333,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 4.362538923886298
+   "harapan_g": 4.513781376039233
   },
   {
    "id": "G000231",
@@ -2306,10 +2328,10 @@
     "bobot_rata_rata_sampel_g": 4.991,
     "umur_hari": 15.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 162.02,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 1.3501666666666667,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 8.492648463871703
+   "harapan_g": 8.426335060575987
   },
   {
    "id": "G000232",
@@ -2317,10 +2339,10 @@
     "bobot_rata_rata_sampel_g": 8.294,
     "umur_hari": 22.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 285.63,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 2.3802499999999998,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 13.884936607602768
+   "harapan_g": 13.701240267278244
   },
   {
    "id": "G000233",
@@ -2328,10 +2350,10 @@
     "bobot_rata_rata_sampel_g": 13.497,
     "umur_hari": 29.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 463.62,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 3.8635,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 21.082308577898466
+   "harapan_g": 20.5366415752383
   },
   {
    "id": "G000234",
@@ -2339,10 +2361,10 @@
     "bobot_rata_rata_sampel_g": 20.222,
     "umur_hari": 36.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 707.56,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 5.896333333333333,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 30.0738658454314
+   "harapan_g": 29.178289053142123
   },
   {
    "id": "G000235",
@@ -2350,10 +2372,10 @@
     "bobot_rata_rata_sampel_g": 28.316,
     "umur_hari": 43.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1029.55,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 8.579583333333334,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 40.97055414063121
+   "harapan_g": 39.909912042597576
   },
   {
    "id": "G000236",
@@ -2361,10 +2383,10 @@
     "bobot_rata_rata_sampel_g": 39.068,
     "umur_hari": 50.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1442.18,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 12.018166666666668,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 54.618996686031736
+   "harapan_g": 53.18643304440525
   },
   {
    "id": "G000237",
@@ -2372,10 +2394,10 @@
     "bobot_rata_rata_sampel_g": 49.979,
     "umur_hari": 57.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1958.39,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 16.319916666666668,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 69.95872385018647
+   "harapan_g": 69.05373881326278
   },
   {
    "id": "G000238",
@@ -2383,10 +2405,10 @@
     "bobot_rata_rata_sampel_g": 64.846,
     "umur_hari": 64.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 2591.62,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 21.596833333333333,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 89.11585196846124
+   "harapan_g": 88.26444425524129
   },
   {
    "id": "G000239",
@@ -2394,10 +2416,10 @@
     "bobot_rata_rata_sampel_g": 83.855,
     "umur_hari": 71.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 3355.76,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 27.96466666666667,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 112.4003259937331
+   "harapan_g": 111.18413194462501
   },
   {
    "id": "G000241",
@@ -2405,10 +2427,10 @@
     "bobot_rata_rata_sampel_g": 2.603,
     "umur_hari": 8.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 87.13,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 0.7447008547008547,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 4.3200926255805925
+   "harapan_g": 4.518192713020433
   },
   {
    "id": "G000242",
@@ -2416,10 +2438,10 @@
     "bobot_rata_rata_sampel_g": 4.802,
     "umur_hari": 15.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 159.28,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 1.3613675213675214,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 8.354607667176595
+   "harapan_g": 8.438884334627524
   },
   {
    "id": "G000243",
@@ -2427,10 +2449,10 @@
     "bobot_rata_rata_sampel_g": 8.59,
     "umur_hari": 22.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 281.61,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 2.406923076923077,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 13.971860976350062
+   "harapan_g": 13.813399484437458
   },
   {
    "id": "G000244",
@@ -2438,10 +2460,10 @@
     "bobot_rata_rata_sampel_g": 13.2,
     "umur_hari": 29.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 458.03,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 3.9147863247863244,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 20.845412497746867
+   "harapan_g": 20.656782679369265
   },
   {
    "id": "G000245",
@@ -2449,10 +2471,10 @@
     "bobot_rata_rata_sampel_g": 20.447,
     "umur_hari": 36.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 700.17,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 5.984358974358974,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 30.07252829478506
+   "harapan_g": 29.46552128801116
   },
   {
    "id": "G000246",
@@ -2460,10 +2482,10 @@
     "bobot_rata_rata_sampel_g": 29.897,
     "umur_hari": 43.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1019.96,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 8.717606837606837,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 41.61963497657047
+   "harapan_g": 40.4957328157059
   },
   {
    "id": "G000247",
@@ -2471,10 +2493,10 @@
     "bobot_rata_rata_sampel_g": 41.358,
     "umur_hari": 50.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1430.11,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 12.223162393162392,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 55.58747491581394
+   "harapan_g": 54.05009639988589
   },
   {
    "id": "G000248",
@@ -2482,10 +2504,10 @@
     "bobot_rata_rata_sampel_g": 54.418,
     "umur_hari": 57.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1943.53,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 16.61136752136752,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 71.96882457184842
+   "harapan_g": 70.4121261723902
   },
   {
    "id": "G000249",
@@ -2493,10 +2515,10 @@
     "bobot_rata_rata_sampel_g": 71.199,
     "umur_hari": 64.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 2573.69,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 21.997350427350426,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 92.04457030218842
+   "harapan_g": 90.1590480992115
   },
   {
    "id": "G000250",
@@ -2504,10 +2526,10 @@
     "bobot_rata_rata_sampel_g": 85.244,
     "umur_hari": 71.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 3334.38,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 28.49897435897436,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 112.769094359595
+   "harapan_g": 112.9301718636068
   },
   {
    "id": "G000252",
@@ -2515,10 +2537,10 @@
     "bobot_rata_rata_sampel_g": 2.622,
     "umur_hari": 8.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 86.28,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 0.7437931034482759,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 4.3164653316063095
+   "harapan_g": 4.517581818761073
   },
   {
    "id": "G000253",
@@ -2526,10 +2548,10 @@
     "bobot_rata_rata_sampel_g": 4.907,
     "umur_hari": 15.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 157.43,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 1.3571551724137931,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 8.37884795341936
+   "harapan_g": 8.437905714680397
   },
   {
    "id": "G000254",
@@ -2537,10 +2559,10 @@
     "bobot_rata_rata_sampel_g": 8.278,
     "umur_hari": 22.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 277.97,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 2.396293103448276,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 13.757720348862922
+   "harapan_g": 13.747303123341041
   },
   {
    "id": "G000255",
@@ -2548,10 +2570,10 @@
     "bobot_rata_rata_sampel_g": 14.256,
     "umur_hari": 29.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 451.76,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 3.8944827586206894,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 21.281061077258684
+   "harapan_g": 20.712707148640877
   },
   {
    "id": "G000256",
@@ -2559,10 +2581,10 @@
     "bobot_rata_rata_sampel_g": 20.445,
     "umur_hari": 36.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 690.12,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 5.949310344827587,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 29.915208255991484
+   "harapan_g": 29.360814644343556
   },
   {
    "id": "G000257",
@@ -2570,10 +2592,10 @@
     "bobot_rata_rata_sampel_g": 29.523,
     "umur_hari": 43.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1004.97,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 8.663534482758621,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 41.19766146505478
+   "harapan_g": 40.29328992526331
   },
   {
    "id": "G000258",
@@ -2581,10 +2603,10 @@
     "bobot_rata_rata_sampel_g": 38.925,
     "umur_hari": 50.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1408.56,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 12.142758620689655,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 54.023896354821694
+   "harapan_g": 53.542093759869104
   },
   {
    "id": "G000259",
@@ -2592,10 +2614,10 @@
     "bobot_rata_rata_sampel_g": 61.203,
     "umur_hari": 57.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1913.7,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 16.497413793103448,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 74.9305731072805
+   "harapan_g": 70.82064244153258
   },
   {
    "id": "G000260",
@@ -2603,10 +2625,10 @@
     "bobot_rata_rata_sampel_g": 69.946,
     "umur_hari": 64.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 2533.53,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 21.840775862068966,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 90.78731989728348
+   "harapan_g": 89.55409436307151
   },
   {
    "id": "G000261",
@@ -2614,10 +2636,10 @@
     "bobot_rata_rata_sampel_g": 86.695,
     "umur_hari": 71.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 3281.61,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 28.289741379310346,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 112.68094932455611
+   "harapan_g": 112.46642431672153
   },
   {
    "id": "G000263",
@@ -2625,10 +2647,10 @@
     "bobot_rata_rata_sampel_g": 2.64,
     "umur_hari": 8.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 85.86,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 0.7466086956521739,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 4.319021045476454
+   "harapan_g": 4.527960584529865
   },
   {
    "id": "G000264",
@@ -2636,10 +2658,10 @@
     "bobot_rata_rata_sampel_g": 4.846,
     "umur_hari": 15.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 157.5,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 1.3695652173913044,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 8.349138179384774
+   "harapan_g": 8.468175305051936
   },
   {
    "id": "G000265",
@@ -2647,10 +2669,10 @@
     "bobot_rata_rata_sampel_g": 8.904,
     "umur_hari": 22.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 279.1,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 2.4269565217391307,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 14.091358848623884
+   "harapan_g": 13.907749791539498
   },
   {
    "id": "G000266",
@@ -2658,10 +2680,10 @@
     "bobot_rata_rata_sampel_g": 13.036,
     "umur_hari": 29.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 454.81,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 3.9548695652173915,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 20.712528473734405
+   "harapan_g": 20.7581923273515
   },
   {
    "id": "G000267",
@@ -2669,10 +2691,10 @@
     "bobot_rata_rata_sampel_g": 20.058,
     "umur_hari": 36.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 696.25,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 6.054347826086956,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 29.81515595700438
+   "harapan_g": 29.631272370971462
   },
   {
    "id": "G000268",
@@ -2680,10 +2702,10 @@
     "bobot_rata_rata_sampel_g": 28.194,
     "umur_hari": 43.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1015.53,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 8.830695652173914,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 40.69090044668934
+   "harapan_g": 40.64506789873705
   },
   {
    "id": "G000269",
@@ -2691,10 +2713,10 @@
     "bobot_rata_rata_sampel_g": 38.498,
     "umur_hari": 50.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1425.34,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 12.394260869565217,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 54.069290523886565
+   "harapan_g": 54.244777454722055
   },
   {
    "id": "G000270",
@@ -2702,10 +2724,10 @@
     "bobot_rata_rata_sampel_g": 52.45,
     "umur_hari": 57.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1938.71,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 16.858347826086955,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 70.90022749933553
+   "harapan_g": 70.93139166869582
   },
   {
    "id": "G000271",
@@ -2713,10 +2735,10 @@
     "bobot_rata_rata_sampel_g": 74.141,
     "umur_hari": 64.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 2569.16,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 22.340521739130434,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 93.4595106516396
+   "harapan_g": 91.5065378915252
   },
   {
    "id": "G000272",
@@ -2724,10 +2746,10 @@
     "bobot_rata_rata_sampel_g": 90.476,
     "umur_hari": 71.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 3330.54,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 28.96121739130435,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 115.35097252225604
+   "harapan_g": 114.88517053577765
   },
   {
    "id": "G000274",
@@ -2735,10 +2757,10 @@
     "bobot_rata_rata_sampel_g": 2.531,
     "umur_hari": 8.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 85.2,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 0.7408695652173913,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 4.253722505509586
+   "harapan_g": 4.49883099590123
   },
   {
    "id": "G000275",
@@ -2746,10 +2768,10 @@
     "bobot_rata_rata_sampel_g": 4.931,
     "umur_hari": 15.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 154.77,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 1.3458260869565217,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 8.349593728245317
+   "harapan_g": 8.40677838925209
   },
   {
    "id": "G000276",
@@ -2757,10 +2779,10 @@
     "bobot_rata_rata_sampel_g": 9.062,
     "umur_hari": 22.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 272.48,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 2.3693913043478263,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 14.068169444297599
+   "harapan_g": 13.753561651056213
   },
   {
    "id": "G000277",
@@ -2768,10 +2790,10 @@
     "bobot_rata_rata_sampel_g": 13.122,
     "umur_hari": 29.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 441.93,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 3.8428695652173914,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 20.55562333834639
+   "harapan_g": 20.433784614560118
   },
   {
    "id": "G000278",
@@ -2779,10 +2801,10 @@
     "bobot_rata_rata_sampel_g": 20.315,
     "umur_hari": 36.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 674.05,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 5.861304347826087,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 29.599631233502677
+   "harapan_g": 29.08411732594374
   },
   {
    "id": "G000279",
@@ -2790,10 +2812,10 @@
     "bobot_rata_rata_sampel_g": 28.892,
     "umur_hari": 43.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 980.34,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 8.524695652173913,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 40.49599691400501
+   "harapan_g": 39.8098020639632
   },
   {
    "id": "G000280",
@@ -2801,10 +2823,10 @@
     "bobot_rata_rata_sampel_g": 40.38,
     "umur_hari": 50.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1372.78,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 11.937217391304348,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 54.2020207622242
+   "harapan_g": 53.08979307529182
   },
   {
    "id": "G000281",
@@ -2812,10 +2834,10 @@
     "bobot_rata_rata_sampel_g": 58.134,
     "umur_hari": 57.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1863.67,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 16.205826086956524,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 72.60292548112471
+   "harapan_g": 69.61292715964805
   },
   {
    "id": "G000282",
@@ -2823,10 +2845,10 @@
     "bobot_rata_rata_sampel_g": 70.998,
     "umur_hari": 64.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 2465.69,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 21.440782608695653,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 90.26333475306825
+   "harapan_g": 88.47765642019004
   },
   {
    "id": "G000283",
@@ -2834,10 +2856,10 @@
     "bobot_rata_rata_sampel_g": 90.114,
     "umur_hari": 71.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 3192.09,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 27.75730434782609,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 113.01485239000131
+   "harapan_g": 111.256174964495
   },
   {
    "id": "G000285",
@@ -2845,10 +2867,10 @@
     "bobot_rata_rata_sampel_g": 2.634,
     "umur_hari": 8.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 85.84,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 0.7464347826086957,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 4.315680619430779
+   "harapan_g": 4.52678045488279
   },
   {
    "id": "G000286",
@@ -2856,10 +2878,10 @@
     "bobot_rata_rata_sampel_g": 4.925,
     "umur_hari": 15.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 157.31,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 1.367913043478261,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 8.386069644956294
+   "harapan_g": 8.471961801523697
   },
   {
    "id": "G000287",
@@ -2867,10 +2889,10 @@
     "bobot_rata_rata_sampel_g": 8.284,
     "umur_hari": 22.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 278.67,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 2.4232173913043478,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 13.771636990953326
+   "harapan_g": 13.828230794521268
   },
   {
    "id": "G000288",
@@ -2878,10 +2900,10 @@
     "bobot_rata_rata_sampel_g": 13.445,
     "umur_hari": 29.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 454.01,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 3.9479130434782608,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 20.906587299117138
+   "harapan_g": 20.78255718227152
   },
   {
    "id": "G000289",
@@ -2889,10 +2911,10 @@
     "bobot_rata_rata_sampel_g": 20.033,
     "umur_hari": 36.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 694.9,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 6.042608695652174,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 29.781536720554286
+   "harapan_g": 29.59351903659679
   },
   {
    "id": "G000290",
@@ -2900,10 +2922,10 @@
     "bobot_rata_rata_sampel_g": 30.112,
     "umur_hari": 43.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1013.45,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 8.812608695652175,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 41.62693535896692
+   "harapan_g": 40.80265959837095
   },
   {
    "id": "G000291",
@@ -2911,10 +2933,10 @@
     "bobot_rata_rata_sampel_g": 39.785,
     "umur_hari": 50.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1422.27,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 12.367565217391304,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 54.67133992525777
+   "harapan_g": 54.307120081003966
   },
   {
    "id": "G000292",
@@ -2922,10 +2944,10 @@
     "bobot_rata_rata_sampel_g": 56.896,
     "umur_hari": 57.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1934.39,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 16.82078260869565,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 73.07779382403673
+   "harapan_g": 71.30969656830388
   },
   {
    "id": "G000293",
@@ -2933,10 +2955,10 @@
     "bobot_rata_rata_sampel_g": 72.027,
     "umur_hari": 64.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 2563.22,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 22.28886956521739,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 92.29977948138547
+   "harapan_g": 91.1194272853468
   },
   {
    "id": "G000294",
@@ -2944,10 +2966,10 @@
     "bobot_rata_rata_sampel_g": 88.676,
     "umur_hari": 71.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 3322.69,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 28.89295652173913,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 114.32007117960931
+   "harapan_g": 114.48317361331468
   },
   {
    "id": "G000296",
@@ -2955,10 +2977,10 @@
     "bobot_rata_rata_sampel_g": 2.591,
     "umur_hari": 8.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 82.88,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 0.74,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 4.247932553565228
+   "harapan_g": 4.502855314803412
   },
   {
    "id": "G000297",
@@ -2966,10 +2988,10 @@
     "bobot_rata_rata_sampel_g": 4.831,
     "umur_hari": 15.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 150.34,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 1.3423214285714287,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 8.23020344356756
+   "harapan_g": 8.38530264895698
   },
   {
    "id": "G000298",
@@ -2977,10 +2999,10 @@
     "bobot_rata_rata_sampel_g": 8.442,
     "umur_hari": 22.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 264.54,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 2.361964285714286,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 13.631642612368285
+   "harapan_g": 13.663048414915707
   },
   {
    "id": "G000299",
@@ -2988,10 +3010,10 @@
     "bobot_rata_rata_sampel_g": 12.804,
     "umur_hari": 29.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 428.94,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 3.8298214285714285,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 20.193030379376264
+   "harapan_g": 20.359817622037788
   },
   {
    "id": "G000300",
@@ -2999,10 +3021,10 @@
     "bobot_rata_rata_sampel_g": 18.866,
     "umur_hari": 36.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 654.13,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 5.840446428571428,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 28.558219666833214
+   "harapan_g": 28.86214425312999
   },
   {
    "id": "G000301",
@@ -3010,10 +3032,10 @@
     "bobot_rata_rata_sampel_g": 26.483,
     "umur_hari": 43.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 951.34,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 8.494107142857143,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 38.82866401775891
+   "harapan_g": 39.4529540857692
   },
   {
    "id": "G000302",
@@ -3021,10 +3043,10 @@
     "bobot_rata_rata_sampel_g": 41.261,
     "umur_hari": 50.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1332.07,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 11.893482142857142,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 54.01365874694135
+   "harapan_g": 53.05656505814383
   },
   {
    "id": "G000303",
@@ -3032,10 +3054,10 @@
     "bobot_rata_rata_sampel_g": 49.743,
     "umur_hari": 57.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1808.32,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 16.145714285714284,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 67.50549142786348
+   "harapan_g": 68.50838560707246
   },
   {
    "id": "G000304",
@@ -3043,10 +3065,10 @@
     "bobot_rata_rata_sampel_g": 64.212,
     "umur_hari": 64.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 2392.53,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 21.361875,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 85.69925119114764
+   "harapan_g": 87.49407652860401
   },
   {
    "id": "G000305",
@@ -3054,10 +3076,10 @@
     "bobot_rata_rata_sampel_g": 78.589,
     "umur_hari": 71.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 3097.34,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 27.65482142857143,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 105.72228377650895
+   "harapan_g": 109.67970829421019
   },
   {
    "id": "G000307",
@@ -3065,10 +3087,10 @@
     "bobot_rata_rata_sampel_g": 2.672,
     "umur_hari": 8.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 82.96,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 0.7473873873873873,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 4.290073185992824
+   "harapan_g": 4.533810877861413
   },
   {
    "id": "G000308",
@@ -3076,10 +3098,10 @@
     "bobot_rata_rata_sampel_g": 4.913,
     "umur_hari": 15.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 152.41,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 1.3730630630630631,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 8.303799954662878
+   "harapan_g": 8.485991580841073
   },
   {
    "id": "G000309",
@@ -3087,10 +3109,10 @@
     "bobot_rata_rata_sampel_g": 8.619,
     "umur_hari": 22.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 270.39,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 2.435945945945946,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 13.811995322473397
+   "harapan_g": 13.903119773261416
   },
   {
    "id": "G000310",
@@ -3098,10 +3120,10 @@
     "bobot_rata_rata_sampel_g": 13.908,
     "umur_hari": 29.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 440.94,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 3.9724324324324325,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 20.93707188573895
+   "harapan_g": 20.90671220718238
   },
   {
    "id": "G000311",
@@ -3109,10 +3131,10 @@
     "bobot_rata_rata_sampel_g": 20.608,
     "umur_hari": 36.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 675.44,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 6.085045045045046,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 29.769184052407226
+   "harapan_g": 29.78343872150448
   },
   {
    "id": "G000312",
@@ -3120,10 +3142,10 @@
     "bobot_rata_rata_sampel_g": 28.998,
     "umur_hari": 43.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 985.69,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 8.880090090090091,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 40.63272555772882
+   "harapan_g": 40.88098438884621
   },
   {
    "id": "G000313",
@@ -3131,10 +3153,10 @@
     "bobot_rata_rata_sampel_g": 41.732,
     "umur_hari": 50.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1383.98,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 12.468288288288289,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 55.05883324401469
+   "harapan_g": 54.82210327756563
   },
   {
    "id": "G000314",
@@ -3142,10 +3164,10 @@
     "bobot_rata_rata_sampel_g": 54.301,
     "umur_hari": 57.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1883.09,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 16.964774774774774,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 70.96971306765445
+   "harapan_g": 71.45279249000353
   },
   {
    "id": "G000315",
@@ -3153,10 +3175,10 @@
     "bobot_rata_rata_sampel_g": 69.437,
     "umur_hari": 64.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 2496.09,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 22.4872972972973,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 89.94801510417525
+   "harapan_g": 91.4253565281364
   },
   {
    "id": "G000316",
@@ -3164,10 +3186,10 @@
     "bobot_rata_rata_sampel_g": 81.827,
     "umur_hari": 71.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 3236.55,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 29.15810810810811,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 109.52229802819261
+   "harapan_g": 114.51834682427565
   },
   {
    "id": "G000318",
@@ -3175,10 +3197,10 @@
     "bobot_rata_rata_sampel_g": 2.638,
     "umur_hari": 8.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 80.1,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 0.7416666666666666,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 4.228424487318037
+   "harapan_g": 4.5130069777551896
   },
   {
    "id": "G000319",
@@ -3186,10 +3208,10 @@
     "bobot_rata_rata_sampel_g": 4.72,
     "umur_hari": 15.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 145.64,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 1.3485185185185184,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 8.101059950731909
+   "harapan_g": 8.391536464132464
   },
   {
    "id": "G000320",
@@ -3197,10 +3219,10 @@
     "bobot_rata_rata_sampel_g": 8.301,
     "umur_hari": 22.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 256.58,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 2.3757407407407407,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 13.436648691214035
+   "harapan_g": 13.688569319391128
   },
   {
    "id": "G000321",
@@ -3208,10 +3230,10 @@
     "bobot_rata_rata_sampel_g": 12.71,
     "umur_hari": 29.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 416.46,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 3.856111111111111,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 19.951465721507407
+   "harapan_g": 20.427825682618366
   },
   {
    "id": "G000322",
@@ -3219,10 +3241,10 @@
     "bobot_rata_rata_sampel_g": 20.562,
     "umur_hari": 36.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 635.58,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 5.885000000000001,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 29.126006053092013
+   "harapan_g": 29.181996726447146
   },
   {
    "id": "G000323",
@@ -3230,10 +3252,10 @@
     "bobot_rata_rata_sampel_g": 29.059,
     "umur_hari": 43.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 924.84,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 8.563333333333334,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 39.71710825647084
+   "harapan_g": 39.943404070751114
   },
   {
    "id": "G000324",
@@ -3241,10 +3263,10 @@
     "bobot_rata_rata_sampel_g": 39.709,
     "umur_hari": 50.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1295.51,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 11.995462962962963,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 52.66143692412166
+   "harapan_g": 53.189437158043276
   },
   {
    "id": "G000325",
@@ -3252,10 +3274,10 @@
     "bobot_rata_rata_sampel_g": 53.825,
     "umur_hari": 57.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1759.32,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 16.29,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 68.80435691940504
+   "harapan_g": 69.38867893146386
   },
   {
    "id": "G000326",
@@ -3263,10 +3285,10 @@
     "bobot_rata_rata_sampel_g": 70.055,
     "umur_hari": 64.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 2328.31,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 21.558425925925924,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 87.65051349711817
+   "harapan_g": 88.72438010509563
   },
   {
    "id": "G000327",
@@ -3274,10 +3296,10 @@
     "bobot_rata_rata_sampel_g": 93.988,
     "umur_hari": 71.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 3014.94,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 27.91611111111111,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 112.21554991145713
+   "harapan_g": 112.1568203714544
   },
   {
    "id": "G000329",
@@ -3285,10 +3307,10 @@
     "bobot_rata_rata_sampel_g": 2.645,
     "umur_hari": 8.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 74.31,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 0.7431,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 4.141905372694772
+   "harapan_g": 4.518051936763307
   },
   {
    "id": "G000330",
@@ -3296,10 +3318,10 @@
     "bobot_rata_rata_sampel_g": 5.004,
     "umur_hari": 15.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 135.5,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 1.355,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 8.086739653340828
+   "harapan_g": 8.442177678157677
   },
   {
    "id": "G000331",
@@ -3307,10 +3329,10 @@
     "bobot_rata_rata_sampel_g": 8.141,
     "umur_hari": 22.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 239.24,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 2.3924000000000003,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 13.086172225596368
+   "harapan_g": 13.72058909617012
   },
   {
    "id": "G000332",
@@ -3318,10 +3340,10 @@
     "bobot_rata_rata_sampel_g": 13.573,
     "umur_hari": 29.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 388.86,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 3.8886000000000003,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 19.957918847659823
+   "harapan_g": 20.619850144438086
   },
   {
    "id": "G000333",
@@ -3329,10 +3351,10 @@
     "bobot_rata_rata_sampel_g": 21.223,
     "umur_hari": 36.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 593.99,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 5.9399,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 28.812880604830767
+   "harapan_g": 29.41855658913305
   },
   {
    "id": "G000334",
@@ -3340,10 +3362,10 @@
     "bobot_rata_rata_sampel_g": 27.932,
     "umur_hari": 43.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 865.06,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 8.650599999999999,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 38.218319490383124
+   "harapan_g": 40.07927860854815
   },
   {
    "id": "G000335",
@@ -3351,10 +3373,10 @@
     "bobot_rata_rata_sampel_g": 42.971,
     "umur_hari": 50.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1212.55,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 12.125499999999999,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 53.01810109183775
+   "harapan_g": 53.93682520745455
   },
   {
    "id": "G000336",
@@ -3362,10 +3384,10 @@
     "bobot_rata_rata_sampel_g": 50.99,
     "umur_hari": 57.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1647.56,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 16.4756,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 65.63475169585938
+   "harapan_g": 69.62934849737753
   },
   {
    "id": "G000337",
@@ -3373,10 +3395,10 @@
     "bobot_rata_rata_sampel_g": 72.144,
     "umur_hari": 64.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 2181.39,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 21.8139,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 86.42015117660209
+   "harapan_g": 89.71636247508208
   },
   {
    "id": "G000338",
@@ -3384,10 +3406,10 @@
     "bobot_rata_rata_sampel_g": 90.309,
     "umur_hari": 71.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 2825.76,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 28.257600000000004,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 107.41568128928482
+   "harapan_g": 112.76914781806508
   },
   {
    "id": "G000340",
@@ -3395,10 +3417,10 @@
     "bobot_rata_rata_sampel_g": 2.654,
     "umur_hari": 8.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 78.0,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 0.7428571428571429,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 4.203840939298168
+   "harapan_g": 4.518320433898644
   },
   {
    "id": "G000341",
@@ -3406,10 +3428,10 @@
     "bobot_rata_rata_sampel_g": 4.899,
     "umur_hari": 15.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 142.14,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 1.3537142857142856,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 8.13699947717788
+   "harapan_g": 8.426765610885994
   },
   {
    "id": "G000342",
@@ -3417,10 +3439,10 @@
     "bobot_rata_rata_sampel_g": 8.494,
     "umur_hari": 22.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 250.79,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 2.38847619047619,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 13.444039763495208
+   "harapan_g": 13.747819461016032
   },
   {
    "id": "G000343",
@@ -3428,10 +3450,10 @@
     "bobot_rata_rata_sampel_g": 12.244,
     "umur_hari": 29.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 407.44,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 3.8803809523809525,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 19.575894965586695
+   "harapan_g": 20.448789045935392
   },
   {
    "id": "G000344",
@@ -3439,10 +3461,10 @@
     "bobot_rata_rata_sampel_g": 19.639,
     "umur_hari": 36.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 622.28,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 5.9264761904761905,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 28.45313102968776
+   "harapan_g": 29.203858445717017
   },
   {
    "id": "G000345",
@@ -3450,10 +3472,10 @@
     "bobot_rata_rata_sampel_g": 27.669,
     "umur_hari": 43.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 905.94,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 8.628,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 38.721349729069345
+   "harapan_g": 39.98290110002132
   },
   {
    "id": "G000346",
@@ -3461,10 +3483,10 @@
     "bobot_rata_rata_sampel_g": 40.085,
     "umur_hari": 50.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1269.62,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 12.091619047619046,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 52.4486029991981
+   "harapan_g": 53.5175595553533
   },
   {
    "id": "G000347",
@@ -3472,10 +3494,10 @@
     "bobot_rata_rata_sampel_g": 50.545,
     "umur_hari": 57.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 1724.76,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 16.426285714285715,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 66.610785684413
+   "harapan_g": 69.43326054612521
   },
   {
    "id": "G000348",
@@ -3483,10 +3505,10 @@
     "bobot_rata_rata_sampel_g": 71.15,
     "umur_hari": 64.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 2283.27,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 21.745428571428572,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 87.50285307513249
+   "harapan_g": 89.40262143401722
   },
   {
    "id": "G000349",
@@ -3494,10 +3516,10 @@
     "bobot_rata_rata_sampel_g": 85.381,
     "umur_hari": 71.0,
     "hari_ke_sampling_sebelumnya": 7.0,
-    "pakan_interval_g": 2957.32,
-    "jumlah_ikan_mati_interval_ekor": 0.0
+    "pakan_per_ekor_g": 28.164952380952382,
+    "kematian_interval_persen": 0.0
    },
-   "harapan_g": 106.97375296927328
+   "harapan_g": 111.9495019874487
   }
  ]
 }

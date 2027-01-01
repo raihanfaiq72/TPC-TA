@@ -9,14 +9,14 @@ use App\Models\LogPakan;
 use App\Models\RekomendasiPanen;
 use App\Models\SamplingPertumbuhan;
 use App\Models\SiklusKolam;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class KolamCycleService
 {
     /**
      * Menyimpan rencana siklus dari form Tambah kolam tanpa mereset ikan.
      *
-     * @param  array<int, array{jumlah_tebar: int, target_bobot_g: float|int}>  $cycles
+     * @param  array<int, array{jumlah_tebar: int, target_bobot_g: float|int, target_biomassa_kg?: float|int|null}>  $cycles
      */
     public function createConfigured(Kolam $kolam, array $cycles): void
     {
@@ -27,7 +27,7 @@ class KolamCycleService
             ]];
         }
 
-        $mulai = Carbon::parse($kolam->waktu_sandbox_sekarang);
+        $mulai = $kolam->waktuVirtual();
         $first = null;
 
         foreach (array_values($cycles) as $index => $cycle) {
@@ -36,6 +36,7 @@ class KolamCycleService
                 'urutan' => $index + 1,
                 'jumlah_tebar' => max(1, (int) $cycle['jumlah_tebar']),
                 'target_bobot_g' => max(0.01, (float) $cycle['target_bobot_g']),
+                'target_biomassa_kg' => $cycle['target_biomassa_kg'] ?? null,
                 'status' => $index === 0 ? 'aktif' : 'pending',
                 'tanggal_mulai' => $index === 0 ? $mulai : null,
             ]);
@@ -54,7 +55,7 @@ class KolamCycleService
     /**
      * Menyelaraskan rencana siklus dari form Edit kolam.
      *
-     * @param  array<int, array{jumlah_tebar: int, target_bobot_g: float|int}>  $cycles
+     * @param  array<int, array{jumlah_tebar: int, target_bobot_g: float|int, target_biomassa_kg?: float|int|null}>  $cycles
      */
     public function syncConfigured(Kolam $kolam, array $cycles): void
     {
@@ -64,7 +65,7 @@ class KolamCycleService
             ->orderBy('urutan')
             ->get();
 
-        $mulai = Carbon::parse($kolam->waktu_sandbox_sekarang);
+        $mulai = $kolam->waktuVirtual();
         $active = $existing->firstWhere('status', 'aktif');
 
         foreach (array_values($cycles) as $index => $cycle) {
@@ -74,7 +75,7 @@ class KolamCycleService
                 $row->update([
                     'jumlah_tebar' => max(1, (int) $cycle['jumlah_tebar']),
                     'target_bobot_g' => max(0.01, (float) $cycle['target_bobot_g']),
-                ]);
+                ] + array_intersect_key($cycle, ['target_biomassa_kg' => true]));
 
                 if ($row->status === 'aktif') {
                     $active = $row;
@@ -85,6 +86,7 @@ class KolamCycleService
                     'urutan' => ((int) SiklusKolam::query()->where('kolam_id', $kolam->id)->max('urutan')) + 1,
                     'jumlah_tebar' => max(1, (int) $cycle['jumlah_tebar']),
                     'target_bobot_g' => max(0.01, (float) $cycle['target_bobot_g']),
+                    'target_biomassa_kg' => $cycle['target_biomassa_kg'] ?? null,
                     'status' => 'pending',
                 ]);
             }
@@ -139,7 +141,7 @@ class KolamCycleService
         if ($pending instanceof SiklusKolam) {
             $pending->update([
                 'status' => 'aktif',
-                'tanggal_mulai' => Carbon::parse($kolam->waktu_sandbox_sekarang),
+                'tanggal_mulai' => $kolam->waktuVirtual(),
             ]);
             $this->resetForCycle($kolam, $pending);
 
@@ -152,14 +154,15 @@ class KolamCycleService
             'jumlah_tebar' => max(1, (int) $kolam->jumlah_ikan_awal),
             'target_bobot_g' => max(0.01, (float) $kolam->bobot_target_panen_g),
             'status' => 'aktif',
-            'tanggal_mulai' => Carbon::parse($kolam->waktu_sandbox_sekarang),
+            // Ikan yang sedang berjalan ditebar saat kolam dimulai, bukan sekarang.
+            'tanggal_mulai' => $kolam->waktu_mulai_sandbox ?? $kolam->waktuVirtual(),
         ]);
     }
 
     /**
      * Membuat rencana siklus dan langsung memulai siklus pertama.
      *
-     * @param  array<int, array{jumlah_tebar: int, target_bobot_g: float|int}>  $cycles
+     * @param  array<int, array{jumlah_tebar: int, target_bobot_g: float|int, target_biomassa_kg?: float|int|null}>  $cycles
      */
     public function startPlan(Kolam $kolam, array $cycles): ?SiklusKolam
     {
@@ -167,16 +170,16 @@ class KolamCycleService
             return null;
         }
 
-        // Rencana yang belum selesai diganti; riwayat selesai tetap disimpan.
-        SiklusKolam::query()
-            ->where('kolam_id', $kolam->id)
-            ->whereIn('status', ['pending', 'aktif'])
-            ->delete();
+        // Rencana pending diganti. Siklus aktif yang sudah punya catatan ditutup
+        // sebagai riwayat, bukan dihapus.
+        foreach (SiklusKolam::query()->where('kolam_id', $kolam->id)->whereIn('status', ['pending', 'aktif'])->get() as $lama) {
+            $this->punyaCatatan($lama) ? $this->tutup($kolam, $lama) : $lama->delete();
+        }
 
         $urutanAwal = (int) SiklusKolam::query()
             ->where('kolam_id', $kolam->id)
             ->max('urutan') + 1;
-        $mulai = Carbon::parse($kolam->waktu_sandbox_sekarang);
+        $mulai = $kolam->waktuVirtual();
 
         $first = null;
 
@@ -186,6 +189,7 @@ class KolamCycleService
                 'urutan' => $urutanAwal + $index,
                 'jumlah_tebar' => max(1, (int) $cycle['jumlah_tebar']),
                 'target_bobot_g' => max(0.01, (float) $cycle['target_bobot_g']),
+                'target_biomassa_kg' => $cycle['target_biomassa_kg'] ?? null,
                 'status' => $index === 0 ? 'aktif' : 'pending',
                 'tanggal_mulai' => $index === 0 ? $mulai : null,
             ]);
@@ -216,21 +220,7 @@ class KolamCycleService
             ->first();
 
         if ($aktif instanceof SiklusKolam) {
-            $hidup = Ikan::query()
-                ->where('kolam_id', $kolam->id)
-                ->where('status', 'hidup');
-            $mati = Ikan::query()
-                ->where('kolam_id', $kolam->id)
-                ->where('status', 'mati')
-                ->count();
-
-            $aktif->update([
-                'status' => 'selesai',
-                'tanggal_selesai' => Carbon::parse($kolam->waktu_sandbox_sekarang),
-                'bobot_akhir_g' => round((float) ($hidup->avg('bobot_g') ?? 0), 2),
-                'biomassa_akhir_g' => round((float) $hidup->sum('bobot_g'), 2),
-                'jumlah_mati' => $mati,
-            ]);
+            $this->tutup($kolam, $aktif);
         }
 
         $berikutnya = SiklusKolam::query()
@@ -250,7 +240,7 @@ class KolamCycleService
 
         $berikutnya->update([
             'status' => 'aktif',
-            'tanggal_mulai' => Carbon::parse($kolam->waktu_sandbox_sekarang),
+            'tanggal_mulai' => $kolam->waktuVirtual(),
         ]);
 
         $this->resetForCycle($kolam, $berikutnya);
@@ -258,33 +248,83 @@ class KolamCycleService
         return ['selesai' => false, 'siklus' => $berikutnya->fresh()];
     }
 
+    /**
+     * Memulai ulang atas permintaan pengguna.
+     *
+     * Siklus yang sudah selesai tidak diulang: hasilnya disimpan dan siklus baru
+     * dimulai dengan rencana yang sama. Siklus yang masih berjalan kembali ke
+     * hari tebar, sehingga catatannya sendiri ikut dikosongkan.
+     */
+    public function mulaiUlang(Kolam $kolam): void
+    {
+        $siklus = $kolam->siklusBerjalan();
+
+        if ($siklus !== null && ($kolam->status === 'selesai' || $siklus->status === 'selesai')) {
+            $this->startPlan($kolam, [[
+                'jumlah_tebar' => $siklus->jumlah_tebar,
+                'target_bobot_g' => $siklus->target_bobot_g,
+                'target_biomassa_kg' => $siklus->target_biomassa_kg,
+            ]]);
+            $kolam->update(['auto_pilot_aktif' => false]);
+
+            return;
+        }
+
+        DB::transaction(function () use ($kolam, $siklus): void {
+            app(KolamController::class)->tebarUlang($kolam);
+
+            foreach ([SamplingPertumbuhan::class, LogPakan::class, RekomendasiPanen::class] as $model) {
+                $model::query()->where('kolam_id', $kolam->id)->where('siklus_id', $siklus?->id)->delete();
+            }
+            // Peringatan dari putaran yang dibatalkan akan menahan peringatan baru.
+            $kolam->alerts()->where('waktu', '>=', $kolam->waktu_mulai_sandbox)->delete();
+        });
+    }
+
+    private function punyaCatatan(SiklusKolam $siklus): bool
+    {
+        return SamplingPertumbuhan::query()->where('siklus_id', $siklus->id)->exists()
+            || LogPakan::query()->where('siklus_id', $siklus->id)->exists();
+    }
+
+    private function tutup(Kolam $kolam, SiklusKolam $siklus): void
+    {
+        if ($siklus->status === 'pending') {
+            $siklus->delete();
+
+            return;
+        }
+
+        $ikan = Ikan::query()
+            ->where('kolam_id', $kolam->id)
+            ->selectRaw("AVG(CASE WHEN status = 'hidup' THEN bobot_g END) AS rata, SUM(CASE WHEN status = 'hidup' THEN bobot_g END) AS biomassa, SUM(CASE WHEN status = 'mati' THEN 1 ELSE 0 END) AS mati")
+            ->toBase()
+            ->first();
+
+        $siklus->update([
+            'status' => 'selesai',
+            'tanggal_selesai' => $kolam->waktuVirtual(),
+            'bobot_akhir_g' => round((float) ($ikan->rata ?? 0), 2),
+            'biomassa_akhir_g' => round((float) ($ikan->biomassa ?? 0), 2),
+            'jumlah_mati' => (int) ($ikan->mati ?? 0),
+        ]);
+    }
+
+    /**
+     * Menebar ikan untuk siklus baru. Sampling, log pakan, dan rekomendasi
+     * siklus lama tetap tersimpan dan dibedakan lewat siklus_id.
+     */
     private function resetForCycle(Kolam $kolam, SiklusKolam $siklus): void
     {
-        $mulai = Carbon::parse($kolam->waktu_sandbox_sekarang);
+        $mulai = $siklus->tanggal_mulai ?? $kolam->waktuVirtual();
 
         $kolam->update([
             'jumlah_ikan_awal' => $siklus->jumlah_tebar,
             'bobot_target_panen_g' => $siklus->target_bobot_g,
             'waktu_mulai_sandbox' => $mulai,
-            'waktu_sandbox_sekarang' => $mulai,
-            'status' => 'aktif',
-            'auto_pilot_aktif' => true,
         ]);
 
-        // Reset yang sudah ada menangani ikan, lingkungan, sensor, dan perangkat.
-        app(KolamController::class)->reset($kolam->id);
-
-        // Ambil state terbaru karena reset mengubah auto_pilot_aktif menjadi false.
-        $kolam->refresh();
-
-        // Data milik siklus lama tidak boleh tercampur ke siklus baru.
-        SamplingPertumbuhan::query()->where('kolam_id', $kolam->id)->delete();
-        LogPakan::query()->where('kolam_id', $kolam->id)->delete();
-        RekomendasiPanen::query()->where('kolam_id', $kolam->id)->delete();
-
-        $kolam->update([
-            'status' => 'aktif',
-            'auto_pilot_aktif' => true,
-        ]);
+        app(KolamController::class)->tebarUlang($kolam);
+        $kolam->update(['auto_pilot_aktif' => true]);
     }
 }

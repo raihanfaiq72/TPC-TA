@@ -21,6 +21,8 @@ import joblib
 import numpy as np
 import pandas as pd
 
+from fitur_pertumbuhan import data_latih
+
 warnings.filterwarnings("ignore")
 
 HERE = Path(__file__).resolve().parent
@@ -63,17 +65,9 @@ level_acuan = float(harga[harga.index.year == 2026].mean())
 
 # Rentang fitur saat pelatihan. Dipakai untuk menahan ekstrapolasi liar:
 # model linear hanya sahih di dalam rentang ini.
-growth_latih = pd.read_csv(MODEL_DIR / "01_Data" / "bersih"
-                           / "growth_management_lele_sandbox_v5_cleaned.csv",
-                           parse_dates=["tanggal_waktu"])
-growth_latih = growth_latih.sort_values(["kolam_id", "siklus_id", "tanggal_waktu"]).copy()
-growth_latih["target_bobot_berikutnya_g"] = (
-    growth_latih.groupby(["kolam_id", "siklus_id"]).bobot_rata_rata_sampel_g.shift(-1))
-growth_latih["hari_ke_sampling_sebelumnya"] = (
-    growth_latih.groupby(["kolam_id", "siklus_id"]).tanggal_waktu.diff().dt.total_seconds() / 86400)
-growth_latih = growth_latih.dropna(subset=["target_bobot_berikutnya_g"]).copy()
-growth_latih["hari_ke_sampling_sebelumnya"] = (
-    growth_latih["hari_ke_sampling_sebelumnya"].fillna(growth_latih.umur_hari - 1))
+growth_latih = data_latih()
+metadata = json.loads((MODEL_DIR / "03_Hasil" / "Pertumbuhan"
+                       / "model_pertumbuhan_growth_saja_metadata.json").read_text(encoding="utf-8"))
 
 rentang_latih = {
     kolom: {"min": float(growth_latih[kolom].min()), "max": float(growth_latih[kolom].max())}
@@ -98,16 +92,18 @@ params = {
         "koefisien_langsung": koef_langsung,
         "intersep_langsung": intersep_langsung,
         "formula": "W = intersep_langsung + sum(koefisien_langsung[i] * x[i])",
-        "catatan_fitur": "hari_ke_sampling_sebelumnya diisi interval_sampling_hari bila kosong",
+        "catatan_fitur": "hari_ke_sampling_sebelumnya diisi interval_sampling_hari bila kosong; "
+                         "pakan dan kematian relatif terhadap ikan hidup",
         "rentang_latih": rentang_latih,
         "interval_sampling_hari": 7.0,
         "interval_min_hari": 7.0,
         "interval_maks_hari": 15.0,
-        "mae_g": 2.3112761408945333,
-        "rmse_g": 3.693096595967977,
-        "r2": 0.98934541000188,
-        "jumlah_data_latih": 318,
-        "jumlah_siklus_latih": 32,
+        "validasi": metadata["validation"],
+        "mae_g": metadata["cv_mae_g"],
+        "rmse_g": metadata["cv_rmse_g"],
+        "r2": metadata["cv_r2"],
+        "jumlah_data_latih": metadata["training_rows"],
+        "jumlah_siklus_latih": metadata["training_cycles"],
     },
     "harga": {
         "jendela_ma_hari": JENDELA_MA,
@@ -139,8 +135,8 @@ X = pd.DataFrame({
     "bobot_rata_rata_sampel_g": rng.uniform(2, 140, 500),
     "umur_hari": rng.uniform(8, 85, 500),
     "hari_ke_sampling_sebelumnya": rng.uniform(7, 15, 500),
-    "pakan_interval_g": rng.uniform(50, 3000, 500),
-    "jumlah_ikan_mati_interval_ekor": rng.integers(0, 2, 500).astype(float),
+    "pakan_per_ekor_g": rng.uniform(0.5, 36, 500),
+    "kematian_interval_persen": rng.uniform(0, 2, 500),
 })[fitur].to_numpy().copy()
 
 # Sebagian baris dikosongkan untuk menguji jalur imputasi.

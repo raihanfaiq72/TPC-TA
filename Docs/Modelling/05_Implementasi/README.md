@@ -26,15 +26,15 @@ Aturan praktisnya: kalau ragu, lihat `01_Aplikasi/`. Isi folder itu sengaja dija
 
 ```
 # 1. Bobot sampling berikutnya (regresi linear)
-W = 14,5061
-  + 0,504893 × bobot_sekarang_g
-  + 0,257441 × umur_hari
-  − 2,130701 × hari_sejak_sampling_sebelumnya
-  + 0,0155533 × pakan_interval_g
-  + 3,987009 × jumlah_ikan_mati_interval_ekor
+W = 26,940881
+  + 0,110277 × bobot_sekarang_g
+  + 0,262829 × umur_hari
+  − 3,861779 × hari_sejak_sampling_sebelumnya
+  + 2,981175 × pakan_per_ekor_g
+  + 1,120423 × kematian_interval_persen
 
 # 2. Hari menuju target
-SGR            = ln(W / W_sekarang) / hari_sejak_sampling
+SGR            = ln(W / W_sekarang) / 7   # jadwal sampling berikutnya
 hari_ke_target = ln(W_target / W_sekarang) / SGR
 
 # 3. Harga (rata-rata bergerak 30 hari + rentang 90%)
@@ -56,7 +56,7 @@ Pertumbuhan memakai **kalender sandbox** (dipercepat, 2026–2030). Harga memaka
 | Uji | Cakupan | Selisih |
 |---|---|---|
 | PHP vs referensi Python | 314 kasus | **0** |
-| PHP vs model sklearn asli | 318 baris latih | **8,5 × 10⁻¹⁴ g** |
+| PHP vs model sklearn asli | 318 baris latih | **2,8 × 10⁻¹⁴ g** |
 | Fitur dari basis data vs CSV latih | 350 baris × 5 fitur | **0** |
 | Pest: `ModelPanenTest` + `PanenRecommendationTest` | 18 tes | **semua lolos** |
 | `svelte-check` | seluruh komponen | **0 error, 0 warning** |

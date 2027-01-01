@@ -52,7 +52,7 @@ test('api sampling stores the sample and returns a harvest recommendation', func
     $this->postJson("/api/kolam/{$kolam->id}/sampling", [
         'tanggal' => '2026-11-15',
         'jumlah_sampel' => 5,
-        'bobot_total_sampel_g' => 440.5,
+        'bobot_total_sampel_g' => 470.5,
         'panjang_rata_cm' => 17.9,
     ])
         ->assertOk()

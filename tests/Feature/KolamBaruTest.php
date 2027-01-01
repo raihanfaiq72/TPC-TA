@@ -57,6 +57,7 @@ function catatPakan(int $kolamId, string $dari, string $sampai, float $gram): vo
     while ($tanggal->lessThanOrEqualTo($akhir)) {
         DB::table('log_pakans')->insert([
             'kolam_id' => $kolamId,
+            'siklus_id' => DB::table('siklus_kolams')->where('kolam_id', $kolamId)->value('id'),
             'jenis_pakan_id' => $jenis,
             'waktu' => $tanggal->toDateString().' 07:00:00',
             'jumlah_g' => $gram,
@@ -65,6 +66,10 @@ function catatPakan(int $kolamId, string $dari, string $sampai, float $gram): vo
         $tanggal->addDay();
     }
 }
+
+// Syarat minimal 4 kali timbang diuji di ModelPertumbuhanTest. Berkas ini menguji
+// data yang masih minim, jadi syarat itu dilonggarkan lewat config supaya datanya tetap ringkas.
+beforeEach(fn () => config(['sandbox.rekomendasi.minimal_sampling_estimasi' => 1]));
 
 test('kolam baru tanpa sampling tidak menampilkan angka apa pun', function () {
     $kolam = kolamBaru();
@@ -81,6 +86,7 @@ test('sampling pertama tanpa catatan pakan menahan rekomendasi ekonomi', functio
 
     DB::table('sampling_pertumbuhans')->insert([
         'kolam_id' => $kolam->id,
+        'siklus_id' => $kolam->siklusBerjalan()->id,
         'tanggal' => '2026-12-12',
         'jumlah_sampel' => 25,
         'bobot_total_sampel_g' => 62.5,
@@ -100,6 +106,7 @@ test('dengan pakan tercatat, rekomendasi berjalan dan fase awal ditandai', funct
 
     DB::table('sampling_pertumbuhans')->insert([
         'kolam_id' => $kolam->id,
+        'siklus_id' => $kolam->siklusBerjalan()->id,
         'tanggal' => '2026-12-12',
         'jumlah_sampel' => 25,
         'bobot_total_sampel_g' => 62.5,
@@ -145,6 +152,7 @@ test('kolam baru dengan data lengkap menghasilkan keputusan yang konsisten', fun
     foreach (['2026-12-12' => 62.5, '2026-12-19' => 190.0] as $tanggal => $total) {
         DB::table('sampling_pertumbuhans')->insert([
             'kolam_id' => $kolam->id,
+            'siklus_id' => $kolam->siklusBerjalan()->id,
             'tanggal' => $tanggal,
             'jumlah_sampel' => 25,
             'bobot_total_sampel_g' => $total,

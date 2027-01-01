@@ -13,6 +13,7 @@
         phone: string;
     };
 
+    const BATAS_PH = { min: 4, maks: 10 };
     const STORAGE_KEY = 'aqua-pengaturan';
 
     const defaults: Preferences = {
@@ -103,8 +104,8 @@
         if (
             !Number.isFinite(phMin) ||
             !Number.isFinite(phMax) ||
-            phMin < 4 ||
-            phMax > 10 ||
+            phMin < BATAS_PH.min ||
+            phMax > BATAS_PH.maks ||
             phMin >= phMax
         ) {
             return 'Rentang pH harus 4–10, dengan batas bawah lebih kecil dari batas atas.';

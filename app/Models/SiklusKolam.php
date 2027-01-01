@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 
 /**
  * @property int $id
@@ -13,6 +14,7 @@ use Illuminate\Support\Carbon;
  * @property int $urutan
  * @property int $jumlah_tebar
  * @property float $target_bobot_g
+ * @property float|null $target_biomassa_kg
  * @property string $status
  * @property Carbon|null $tanggal_mulai
  * @property Carbon|null $tanggal_selesai
@@ -25,6 +27,7 @@ use Illuminate\Support\Carbon;
     'urutan',
     'jumlah_tebar',
     'target_bobot_g',
+    'target_biomassa_kg',
     'status',
     'tanggal_mulai',
     'tanggal_selesai',
@@ -45,12 +48,31 @@ class SiklusKolam extends Model
             'urutan' => 'integer',
             'jumlah_tebar' => 'integer',
             'target_bobot_g' => 'float',
+            'target_biomassa_kg' => 'float',
             'tanggal_mulai' => 'datetime',
             'tanggal_selesai' => 'datetime',
             'bobot_akhir_g' => 'float',
             'biomassa_akhir_g' => 'float',
             'jumlah_mati' => 'integer',
         ];
+    }
+
+    /**
+     * Siklus berjalan tiap kolam dengan satu query, berkunci kolam_id.
+     *
+     * @param  array<int, int>  $kolamIds
+     * @return Collection<int, self>
+     */
+    public static function berjalanUntuk(array $kolamIds): Collection
+    {
+        return self::query()
+            ->whereIn('kolam_id', $kolamIds)
+            ->whereIn('status', ['aktif', 'selesai'])
+            ->orderByRaw("CASE WHEN status = 'aktif' THEN 1 ELSE 0 END")
+            ->orderBy('urutan')
+            ->get()
+            ->toBase()
+            ->keyBy('kolam_id');
     }
 
     /**

@@ -182,7 +182,8 @@ test('auto pilot creates and advances pond cycles with different stock and targe
     expect($kolam->jumlah_ikan_awal)->toBe(120)
         ->and($kolam->bobot_target_panen_g)->toBe(10.0)
         ->and(SiklusKolam::query()->where('kolam_id', $kolam->id)->where('status', 'aktif')->value('urutan'))
-        ->toBe(1);
+        // Siklus demo yang sudah punya timbangan ditutup sebagai riwayat, tidak dihapus.
+        ->toBe(2);
 
     $this->postJson("/api/kolam/{$kolam->id}/siklus/next")
         ->assertOk()
@@ -195,8 +196,8 @@ test('auto pilot creates and advances pond cycles with different stock and targe
     expect($kolam->jumlah_ikan_awal)->toBe(80)
         ->and($kolam->bobot_target_panen_g)->toBe(25.0)
         ->and($kolam->auto_pilot_aktif)->toBeTrue()
-        ->and(SiklusKolam::query()->where('kolam_id', $kolam->id)->where('status', 'selesai')->count())->toBe(1)
-        ->and(SiklusKolam::query()->where('kolam_id', $kolam->id)->where('status', 'aktif')->value('urutan'))->toBe(2);
+        ->and(SiklusKolam::query()->where('kolam_id', $kolam->id)->where('status', 'selesai')->count())->toBe(2)
+        ->and(SiklusKolam::query()->where('kolam_id', $kolam->id)->where('status', 'aktif')->value('urutan'))->toBe(3);
 });
 
 test('pond create and edit forms persist multiple cycle plans', function () {

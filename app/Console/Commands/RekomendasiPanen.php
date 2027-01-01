@@ -46,8 +46,12 @@ class RekomendasiPanen extends Command
                 continue;
             }
 
-            if (($hasil['status'] ?? null) !== 'ok') {
-                $this->line("Kolam {$k->id} ({$k->kode}): ".($hasil['alasan'] ?? 'tidak tersedia'));
+            if (! $this->option('ringkas')) {
+                $this->tampilkanStatus($k, $hasil['status_panen'], $tanggal !== null);
+            }
+
+            if ($hasil['status'] !== 'ok') {
+                $this->line("Kolam {$k->id} ({$k->kode}) — ".strtoupper($hasil['status_panen']['status']).': '.$hasil['alasan']);
                 foreach ($hasil['peringatan'] ?? [] as $p) {
                     $this->warn("  - {$p}");
                 }
@@ -87,12 +91,28 @@ class RekomendasiPanen extends Command
     }
 
     /**
+     * @param  array<string, mixed>  $s
+     */
+    private function tampilkanStatus(Kolam $kolam, array $s, bool $historis): void
+    {
+        $this->newLine();
+        $this->info("Kolam {$kolam->id} — {$kolam->kode} (siklus {$s['siklus_urutan']})");
+        $this->line('  Status              : '.strtoupper($s['status']));
+        $this->line("  Alasan              : {$s['alasan']}");
+        $this->line("  Tindakan            : {$s['tindakan']}");
+
+        if ($historis) {
+            $this->warn('  Status di atas adalah status sekarang; angka di bawah untuk tanggal yang diminta.');
+        }
+    }
+
+    /**
      * @param  array<string, mixed>  $h
      */
     private function tampilkanRingkas(array $h): void
     {
         $this->line(sprintf(
-            '%-3d %-16s %3d hari | %6.1f g -> target %6.1f g | %5.1f hari | BE %7s | margin %6.1f%% | %s',
+            '%-3d %-16s %3d hari | %6.1f g -> target %6.1f g | %5.1f hari | BE %7s | margin %6.1f%% | %s | %s',
             $h['kolam_id'],
             mb_substr((string) $h['kolam_kode'], 0, 16),
             (int) $h['umur_hari'] ?? 0,
@@ -101,6 +121,7 @@ class RekomendasiPanen extends Command
             (float) $h['hari_ke_target'],
             number_format((float) $h['harga_break_even_rp'], 0, ',', '.'),
             (float) $h['margin_break_even_persen'],
+            strtoupper((string) $h['status_panen']['status']),
             strtoupper((string) $h['keputusan']),
         ));
     }
@@ -112,8 +133,6 @@ class RekomendasiPanen extends Command
     {
         $rp = static fn ($n): string => 'Rp'.number_format((float) $n, 0, ',', '.');
 
-        $this->newLine();
-        $this->info("Kolam {$h['kolam_id']} — {$h['kolam_kode']} (siklus {$h['siklus_urutan']})");
         $this->line("  Sampling            : {$h['tanggal_sampling']} (umur {$h['umur_hari']} hari, kalender sandbox)");
         $this->line('  Bobot sekarang      : '.number_format((float) $h['bobot_sekarang_g'], 1, ',', '.').' g');
         $this->line('  Target              : '.number_format((float) $h['bobot_target_g'], 1, ',', '.').' g');
@@ -138,12 +157,9 @@ class RekomendasiPanen extends Command
         }
         $this->line('  Biaya pakan         : '.$rp($h['biaya_pakan_rp']));
         $this->line('  Nilai bersih        : '.$rp($h['nilai_target_bersih_rp']));
-        $this->line('  Harga break-even    : '.$rp($h['harga_break_even_rp']).'/kg');
-        $this->line('  Margin break-even   : '.number_format((float) $h['margin_break_even_persen'], 1, ',', '.').' %');
+        $this->line('  Harga impas         : '.$rp($h['harga_break_even_rp']).'/kg');
+        $this->line('  Margin harga impas  : '.number_format((float) $h['margin_break_even_persen'], 1, ',', '.').' %');
 
-        if (($h['fitur_di_luar_rentang'] ?? []) !== []) {
-            $this->warn('  Ekstrapolasi: fitur di luar rentang latih — '.implode(', ', $h['fitur_di_luar_rentang']));
-        }
         foreach ($h['peringatan'] ?? [] as $p) {
             $this->warn("  Catatan: {$p}");
         }
@@ -155,7 +171,7 @@ class RekomendasiPanen extends Command
         if (isset($h['penjelasan']['break_even'])) {
             $be = $h['penjelasan']['break_even'];
             $this->newLine();
-            $this->line('  Cara membaca break-even:');
+            $this->line('  Cara membaca harga impas:');
             $this->line('    '.$be['cara_baca']);
             $this->line('    '.$be['catatan']);
         }

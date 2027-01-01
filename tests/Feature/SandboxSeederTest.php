@@ -27,7 +27,7 @@ test('sandbox seeder fills every table with an example', function () {
         'sampling_pertumbuhans' => 4,
         'aturan_ambangs' => 16,
         'alerts' => 3,
-        'rekomendasi_panens' => 3,
+        'rekomendasi_panens' => 4,
     ];
 
     foreach ($harapan as $tabel => $jumlah) {

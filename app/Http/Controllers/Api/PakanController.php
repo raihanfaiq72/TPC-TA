@@ -170,6 +170,8 @@ class PakanController extends Controller
             return;
         }
 
+        $siklusId = $kolam->siklusBerjalan()?->id;
+
         foreach ($jadwal as $item) {
             $jumlah = $biomassa
                 * ((float) $kolam->dosis_harian_persen / 100)
@@ -187,6 +189,7 @@ class PakanController extends Controller
 
             $sudahDicatat = LogPakan::query()
                 ->where('kolam_id', $kolamId)
+                ->where('siklus_id', $siklusId)
                 ->where('jadwal_id', $item->id)
                 ->where('waktu', '>=', $jadwalWaktu)
                 ->where('waktu', '<=', $waktuTick)
@@ -229,6 +232,7 @@ class PakanController extends Controller
 
             LogPakan::query()->create([
                 'kolam_id' => $kolamId,
+                'siklus_id' => $siklusId,
                 'jadwal_id' => $item->id,
                 'jenis_pakan_id' => $item->jenis_pakan_id,
                 'waktu' => $waktuTick,

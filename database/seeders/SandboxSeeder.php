@@ -15,11 +15,11 @@ use App\Models\LogPakan;
 use App\Models\PembacaanSensor;
 use App\Models\Perangkat;
 use App\Models\ProfilLingkungan;
-use App\Models\RekomendasiPanen;
 use App\Models\SamplingPertumbuhan;
 use App\Models\SiklusKolam;
 use App\Models\SkenarioSimulasi;
 use App\Models\ZonaKolam;
+use App\Services\PanenRecommendationService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 
@@ -77,9 +77,8 @@ class SandboxSeeder extends Seeder
         $this->buatLogHarian($ikans);
 
         $this->buatSkenario($kolam);
-        $this->buatSampling($kolam);
         $this->buatAlert($kolam, $atas, $bawah);
-        $this->buatRekomendasi($kolam);
+        $this->buatSampling($kolam);
     }
 
     private function buatKolam(): Kolam
@@ -358,6 +357,8 @@ class SandboxSeeder extends Seeder
         $sekarang = Carbon::parse(self::SEKARANG);
         $baris = [];
 
+        $siklusId = $kolam->siklusBerjalan()?->id;
+
         for ($hari = $mulai->copy()->startOfDay(); $hari->lte($sekarang); $hari->addDay()) {
             $dosisHarian = $this->bobotDemo($hari) * self::JUMLAH_TEBAR * self::DOSIS_HARIAN_PERSEN / 100;
 
@@ -370,6 +371,7 @@ class SandboxSeeder extends Seeder
 
                 $baris[] = [
                     'kolam_id' => $kolam->id,
+                    'siklus_id' => $siklusId,
                     'perangkat_id' => $feeder->id,
                     'jadwal_id' => $item->id,
                     'jenis_pakan_id' => $pakan->id,
@@ -383,6 +385,7 @@ class SandboxSeeder extends Seeder
         // Contoh pemberian pakan manual di luar jadwal.
         $baris[] = [
             'kolam_id' => $kolam->id,
+            'siklus_id' => $siklusId,
             'perangkat_id' => $feeder->id,
             'jadwal_id' => null,
             'jenis_pakan_id' => $pakan->id,
@@ -559,14 +562,21 @@ class SandboxSeeder extends Seeder
 
     private function buatSampling(Kolam $kolam): void
     {
+        $siklusId = $kolam->siklusBerjalan()?->id;
+
         foreach (self::SAMPLING as $baris) {
             SamplingPertumbuhan::create([
                 'kolam_id' => $kolam->id,
+                'siklus_id' => $siklusId,
                 'tanggal' => $baris['tanggal'],
                 'jumlah_sampel' => $baris['jumlah'],
                 'bobot_total_sampel_g' => $baris['total'],
                 'panjang_rata_cm' => $baris['panjang'],
             ]);
+
+            // Dihitung oleh service yang sama dengan aplikasi, bukan ditulis tangan.
+            $waktu = Carbon::parse($baris['tanggal'].' 14:00:00');
+            app(PanenRecommendationService::class)->simpan($kolam, $waktu);
         }
     }
 
@@ -620,28 +630,5 @@ class SandboxSeeder extends Seeder
             'waktu' => '2026-11-08 10:00:00',
             'status' => 'ditangani',
         ]);
-    }
-
-    private function buatRekomendasi(Kolam $kolam): void
-    {
-        $contoh = [
-            ['2026-10-25 06:00:00', 53.0, 'belum siap'],
-            ['2026-11-01 06:00:00', 70.0, 'belum siap'],
-            [self::SEKARANG, 88.4, 'hampir siap'],
-        ];
-
-        foreach ($contoh as [$tanggal, $bobot, $status]) {
-            RekomendasiPanen::create([
-                'kolam_id' => $kolam->id,
-                'tanggal_evaluasi' => $tanggal,
-                'bobot_rata_g' => $bobot,
-                'skor_bobot' => $bobot,
-                'skor_air' => 70.0,
-                'skor_kesiapan' => round(0.7 * $bobot + 0.3 * 70.0, 2),
-                'estimasi_hari_ke_target' => null,
-                'status' => $status,
-                'alasan' => sprintf('Bobot rata-rata %.1f g dari target 100 g.', $bobot),
-            ]);
-        }
     }
 }

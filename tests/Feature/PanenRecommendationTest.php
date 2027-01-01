@@ -27,7 +27,7 @@ function buatKolamDenganRiwayat(array $sampling, array $pakanHarian, array $opsi
         'waktu_sandbox_sekarang' => '2026-11-01 06:00:00',
     ]);
 
-    DB::table('siklus_kolams')->insert([
+    $siklusId = DB::table('siklus_kolams')->insertGetId([
         'kolam_id' => $kolamId,
         'urutan' => 1,
         'jumlah_tebar' => 120,
@@ -40,6 +40,7 @@ function buatKolamDenganRiwayat(array $sampling, array $pakanHarian, array $opsi
     foreach ($sampling as [$tanggal, $rataG, $jumlahMati]) {
         DB::table('sampling_pertumbuhans')->insert([
             'kolam_id' => $kolamId,
+            'siklus_id' => $siklusId,
             'tanggal' => $tanggal,
             'jumlah_sampel' => 20,
             'bobot_total_sampel_g' => $rataG * 20,
@@ -52,6 +53,7 @@ function buatKolamDenganRiwayat(array $sampling, array $pakanHarian, array $opsi
     foreach ($pakanHarian as [$tanggal, $gram]) {
         DB::table('log_pakans')->insert([
             'kolam_id' => $kolamId,
+            'siklus_id' => $siklusId,
             'jenis_pakan_id' => $jenisPakanId,
             'waktu' => $tanggal.' 07:00:00',
             'jumlah_g' => $gram,
@@ -61,6 +63,10 @@ function buatKolamDenganRiwayat(array $sampling, array $pakanHarian, array $opsi
 
     return Kolam::query()->findOrFail($kolamId);
 }
+
+// Syarat minimal 4 kali timbang diuji di ModelPertumbuhanTest. Berkas ini menguji
+// penyusunan fitur, jadi syarat itu dilonggarkan lewat config supaya datanya tetap ringkas.
+beforeEach(fn () => config(['sandbox.rekomendasi.minimal_sampling_estimasi' => 1]));
 
 beforeEach(function () {
     $this->seed(JenisPakanSeeder::class);
@@ -145,7 +151,7 @@ test('siklus dipilih menurut tanggal sampling, bukan siklus terbaru', function (
         'jumlah_mati' => 0,
     ]);
 
-    $masukan = app(PanenRecommendationService::class)->masukan($kolam);
+    $masukan = app(PanenRecommendationService::class)->masukan($kolam, '2026-10-15');
 
     expect($masukan['meta']['siklus_urutan'])->toBe(1)
         ->and($masukan['nilai']['target_bobot_g'])->toBe(130.0)
@@ -258,13 +264,14 @@ test('tanggal sandbox setelah data harga ditandai historis dan skenario', functi
         ->and($penjelasan['harga_target']['arti'])->toContain('Bukan prakiraan');
 });
 
-test('endpoint panen menyimpan hasil ke rekomendasi_panens', function () {
+test('rekomendasi yang disimpan saat timbang memuat angka ekonomi', function () {
     $kolam = buatKolamDenganRiwayat(
         sampling: [['2026-10-15', 50.0, 0], ['2026-10-22', 75.0, 0]],
         pakanHarian: [['2026-10-17', 1800.0], ['2026-10-20', 1200.0]],
     );
 
-    $this->getJson("/api/kolam/{$kolam->id}/panen")->assertOk();
+    // GET tidak lagi menyimpan; penyimpanan terjadi saat sampling dicatat.
+    app(PanenRecommendationService::class)->simpan($kolam);
 
     $baris = DB::table('rekomendasi_panens')
         ->where('kolam_id', $kolam->id)
