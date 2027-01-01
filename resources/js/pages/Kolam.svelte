@@ -12,7 +12,6 @@
         id: number;
         kode: string;
         nama: string;
-        jumlah_ikan_hidup: number;
         volume_air_m3: number;
         bobot_target_panen_g: number;
         foto_url: string | null;
@@ -22,6 +21,7 @@
     let kolam = $state<Kolam[] | null>(null);
     let galat = $state('');
     let buat = $state(false);
+    let unggah = $state(new URLSearchParams(window.location.search).has('unggah'));
     let ubah = $state<Kolam | null>(null);
     let timbang = $state<Kolam | null>(null);
     let hapus = $state<Kolam | null>(null);
@@ -65,7 +65,10 @@
 <div class="tumpuk">
     <div class="kepala">
         <h1>Daftar kolam</h1>
-        {#if kolam && kolam.length > 0}<button type="button" class="btn pri" onclick={() => (buat = true)}>Buat kolam</button>{/if}
+        <div class="aksi-kepala">
+            <button type="button" class="btn" onclick={() => (unggah = true)}>Unggah CSV</button>
+            {#if kolam && kolam.length > 0}<button type="button" class="btn pri" onclick={() => (buat = true)}>Buat kolam</button>{/if}
+        </div>
     </div>
 
     {#if galat}
@@ -92,7 +95,7 @@
                     {#if k.foto_url}<img src={k.foto_url} alt={`Foto ${k.nama}`} loading="lazy" />{/if}
                     <div class="isi">
                         <h2><Link href={`/kolam/${k.id}`}>{k.nama}</Link></h2>
-                        <p class="kecil">{angka(k.jumlah_ikan_hidup, 0)} ikan hidup, air {angka(k.volume_air_m3)} m³</p>
+                        <p class="kecil">{angka(k.status_panen.ikan_hidup, 0)} ikan hidup, air {angka(k.volume_air_m3)} m³</p>
                         <LencanaStatus status={k.status_panen.status} />
                         <p>{k.status_panen.alasan}</p>
                     </div>
@@ -119,6 +122,12 @@
     {/await}
 {/if}
 
+{#if unggah}
+    {#await import('@/components/kolam/UnggahCsv.svelte') then { default: UnggahCsv }}
+        <UnggahCsv ontutup={() => (unggah = false)} ontersimpan={() => void muat()} />
+    {/await}
+{/if}
+
 {#if timbang}
     {#await import('@/components/kolam/FormTimbang.svelte') then { default: FormTimbang }}
         {#if timbang}<FormTimbang kolam={timbang} ontutup={() => (timbang = null)} ontersimpan={() => void muat()} />{/if}
@@ -141,6 +150,7 @@
 
 <style>
     .kepala { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .aksi-kepala { display: flex; flex-wrap: wrap; gap: 8px; }
     .kisi { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; }
     .kartu { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
     img { width: 100%; height: 130px; object-fit: cover; }

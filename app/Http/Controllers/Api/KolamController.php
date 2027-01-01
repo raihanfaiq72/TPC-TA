@@ -13,10 +13,12 @@ use App\Models\Kolam;
 use App\Models\PembacaanSensor;
 use App\Models\ProfilLingkungan;
 use App\Models\SiklusKolam;
+use App\Models\ZonaKolam;
 use App\Services\AmbangAirService;
 use App\Services\KolamCycleService;
 use App\Services\StatusPanenService;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -61,9 +63,11 @@ class KolamController extends Controller
         'waktu_mulai' => 'Waktu mulai',
         'dosis_harian_persen' => 'Dosis pakan harian',
         'bobot_target_panen_g' => 'Target bobot panen',
+        'target_biomassa_kg' => 'Target biomassa',
         'siklus' => 'Rencana siklus',
         'siklus.*.jumlah_tebar' => 'Jumlah ikan siklus',
         'siklus.*.target_bobot_g' => 'Target bobot siklus',
+        'siklus.*.target_biomassa_kg' => 'Target biomassa siklus',
         'foto' => 'Foto kolam',
     ];
 
@@ -142,9 +146,11 @@ class KolamController extends Controller
             'waktu_mulai' => 'nullable|date',
             'dosis_harian_persen' => 'nullable|numeric|gt:0',
             'bobot_target_panen_g' => 'nullable|numeric|gt:0',
+            'target_biomassa_kg' => 'nullable|numeric|gt:0|max:99999',
             'siklus' => 'nullable|array|min:1|max:200',
             'siklus.*.jumlah_tebar' => 'required|integer|min:1|max:20000',
             'siklus.*.target_bobot_g' => 'required|numeric|gt:0',
+            'siklus.*.target_biomassa_kg' => 'nullable|numeric|gt:0|max:99999',
         ], self::PESAN, self::LABEL);
 
         $mulai = isset($data['waktu_mulai']) ? Carbon::parse($data['waktu_mulai']) : Carbon::today()->setTime(6, 0);
@@ -173,110 +179,7 @@ class KolamController extends Controller
                 'kecepatan_waktu' => $data['kecepatan_waktu'] ?? 60,
             ]);
 
-            // Zona, atas 10 cm bawah 40 cm
-
-            $zona = $kolam->zonas()->createMany([
-                [
-                    'nama' => 'atas',
-                    'kedalaman_cm' => 10,
-                    'porsi_volume' => 0.40,
-                ],
-                [
-                    'nama' => 'bawah',
-                    'kedalaman_cm' => 40,
-                    'porsi_volume' => 0.60,
-                ],
-            ])->keyBy('nama');
-
-            // 3. perangkat: jenis zona dipasang 2x , jenis kolam 1x
-
-            foreach (JenisPerangkat::query()->orderBy('id')->get() as $jenis) {
-                if ($jenis->tingkat === 'zona') {
-                    foreach ($zona as $nama => $zon) {
-                        $kolam->perangkats()->create([
-                            'kode' => strtoupper("{$data['kode']}-{$nama}-{$jenis->kode}"),
-                            'zona_id' => $zon->id,
-                            'jenis_perangkat_id' => $jenis->id,
-                            'interval_menit' => $jenis->interval_default_menit,
-                            'tanggal_kalibrasi' => $mulai->toDateString(),
-                        ]);
-                    }
-
-                    continue;
-                }
-
-                $kolam->perangkats()->create([
-                    'kode' => strtoupper("{$data['kode']}-{$jenis->kode}"),
-                    'zona_id' => null,
-                    'jenis_perangkat_id' => $jenis->id,
-                    'interval_menit' => $jenis->interval_default_menit,
-                    'tanggal_kalibrasi' => $mulai->toDateString(),
-                ]);
-            }
-
-            // 4. profil lingkungan dan keadaan awal per zona; parameter : dasar, amplitudp, offset atas dan offset bawah
-
-            $profil = [
-                'suhu' => [29.0, 2.0, 0.0, -1.0],
-                'ph' => [7.2,  0.0, 0.0, -0.1],
-                'do' => [6.5,  0.0, 0.0, -0.3],
-                'amonia' => [0.05, 0.0, 0.0,  0.02],
-            ];
-
-            /** @var array<string, array<string, float>> $awal */
-            $awal = [];
-
-            foreach ($profil as $parameter => [$dasar,$amplitudo, $offsetAtas, $offsetBawah]) {
-                foreach (['atas' => $offsetAtas, 'bawah' => $offsetBawah] as $nama => $offset) {
-                    $kolam->profilLingkungans()->create([
-                        'zona_id' => $zona[$nama]->id,
-                        'parameter' => $parameter,
-                        'nilai_dasar' => $dasar,
-                        'amplitudo_harian' => $amplitudo,
-                        'offset_zona' => $offset,
-                    ]);
-
-                    $awal[$nama][$parameter] = $dasar + $offset;
-                }
-            }
-
-            foreach ($zona as $nama => $zon) {
-                KeadaanZona::create([
-                    'zona_id' => $zon->id,
-                    'kolam_id' => $kolam->id,
-                    'suhu_asli' => $awal[$nama]['suhu'],
-                    'ph_asli' => $awal[$nama]['ph'],
-                    'do_asli' => $awal[$nama]['do'],
-                    'amonia_asli' => $awal[$nama]['amonia'],
-                    'sisa_pakan_g' => 0,
-                    'diperbarui_pada' => $mulai,
-                ]);
-            }
-
-            // 5. pakan 3 kali sehari
-
-            $pakan = JenisPakan::query()->orderBy('id')->firstOrFail();
-
-            $kolam->jadwalPakans()->createMany([
-                [
-                    'jenis_pakan_id' => $pakan->id,
-                    'jam' => '07:00:00',
-                    'porsi_dosis_persen' => 33.33,
-                    'aktif' => true,
-                ],
-                [
-                    'jenis_pakan_id' => $pakan->id,
-                    'jam' => '12:00:00',
-                    'porsi_dosis_persen' => 33.33,
-                    'aktif' => true,
-                ],
-                [
-                    'jenis_pakan_id' => $pakan->id,
-                    'jam' => '19:00:00',
-                    'porsi_dosis_persen' => 33.34,
-                    'aktif' => true,
-                ],
-            ]);
+            $zona = $this->pasangPerlengkapan($kolam, $mulai);
 
             // 6. Populasi ikan - bulk insert per 500 baris
 
@@ -327,6 +230,7 @@ class KolamController extends Controller
         $siklus = $data['siklus'] ?? [[
             'jumlah_tebar' => (int) $data['jumlah_ikan_awal'],
             'target_bobot_g' => (float) $kolam->bobot_target_panen_g,
+            'target_biomassa_kg' => $data['target_biomassa_kg'] ?? null,
         ]];
         // Siklus pertama selalu memakai populasi awal yang benar-benar ditebar.
         $siklus[0]['jumlah_tebar'] = (int) $data['jumlah_ikan_awal'];
@@ -360,12 +264,127 @@ class KolamController extends Controller
         $jadwalPakan = $kolam->jadwalPakans()->leftJoin('jenis_pakans', 'jenis_pakans.id', '=', 'jadwal_pakans.jenis_pakan_id')->select(['jadwal_pakans.*', 'jenis_pakans.merek as nama_pakan'])->orderBy('jadwal_pakans.jam')->get();
 
         return response()->json([
-            'kolam' => $kolam,
+            'kolam' => $kolam->toArray() + ['hasil_unggahan' => $kolam->hasilUnggahan()],
             'zona' => $zona,
             'perangkat' => $perangkat,
             'jadwal_pakan' => $jadwalPakan,
             'status_panen' => $this->status->evaluasi($kolam),
         ]);
+    }
+
+    /**
+     * Zona, perangkat, keadaan awal air, dan jadwal pakan sebuah kolam baru.
+     *
+     * @return EloquentCollection<string, ZonaKolam>
+     */
+    public function pasangPerlengkapan(Kolam $kolam, Carbon $mulai): EloquentCollection
+    {
+        // Zona, atas 10 cm bawah 40 cm
+
+        $zona = $kolam->zonas()->createMany([
+            [
+                'nama' => 'atas',
+                'kedalaman_cm' => 10,
+                'porsi_volume' => 0.40,
+            ],
+            [
+                'nama' => 'bawah',
+                'kedalaman_cm' => 40,
+                'porsi_volume' => 0.60,
+            ],
+        ])->keyBy('nama');
+
+        // 3. perangkat: jenis zona dipasang 2x , jenis kolam 1x
+
+        foreach (JenisPerangkat::query()->orderBy('id')->get() as $jenis) {
+            if ($jenis->tingkat === 'zona') {
+                foreach ($zona as $nama => $zon) {
+                    $kolam->perangkats()->create([
+                        'kode' => strtoupper("{$kolam->kode}-{$nama}-{$jenis->kode}"),
+                        'zona_id' => $zon->id,
+                        'jenis_perangkat_id' => $jenis->id,
+                        'interval_menit' => $jenis->interval_default_menit,
+                        'tanggal_kalibrasi' => $mulai->toDateString(),
+                    ]);
+                }
+
+                continue;
+            }
+
+            $kolam->perangkats()->create([
+                'kode' => strtoupper("{$kolam->kode}-{$jenis->kode}"),
+                'zona_id' => null,
+                'jenis_perangkat_id' => $jenis->id,
+                'interval_menit' => $jenis->interval_default_menit,
+                'tanggal_kalibrasi' => $mulai->toDateString(),
+            ]);
+        }
+
+        // 4. profil lingkungan dan keadaan awal per zona; parameter : dasar, amplitudp, offset atas dan offset bawah
+
+        $profil = [
+            'suhu' => [29.0, 2.0, 0.0, -1.0],
+            'ph' => [7.2,  0.0, 0.0, -0.1],
+            'do' => [6.5,  0.0, 0.0, -0.3],
+            'amonia' => [0.05, 0.0, 0.0,  0.02],
+        ];
+
+        /** @var array<string, array<string, float>> $awal */
+        $awal = [];
+
+        foreach ($profil as $parameter => [$dasar,$amplitudo, $offsetAtas, $offsetBawah]) {
+            foreach (['atas' => $offsetAtas, 'bawah' => $offsetBawah] as $nama => $offset) {
+                $kolam->profilLingkungans()->create([
+                    'zona_id' => $zona[$nama]->id,
+                    'parameter' => $parameter,
+                    'nilai_dasar' => $dasar,
+                    'amplitudo_harian' => $amplitudo,
+                    'offset_zona' => $offset,
+                ]);
+
+                $awal[$nama][$parameter] = $dasar + $offset;
+            }
+        }
+
+        foreach ($zona as $nama => $zon) {
+            KeadaanZona::create([
+                'zona_id' => $zon->id,
+                'kolam_id' => $kolam->id,
+                'suhu_asli' => $awal[$nama]['suhu'],
+                'ph_asli' => $awal[$nama]['ph'],
+                'do_asli' => $awal[$nama]['do'],
+                'amonia_asli' => $awal[$nama]['amonia'],
+                'sisa_pakan_g' => 0,
+                'diperbarui_pada' => $mulai,
+            ]);
+        }
+
+        // 5. pakan 3 kali sehari
+
+        $pakan = JenisPakan::query()->orderBy('id')->firstOrFail();
+
+        $kolam->jadwalPakans()->createMany([
+            [
+                'jenis_pakan_id' => $pakan->id,
+                'jam' => '07:00:00',
+                'porsi_dosis_persen' => 33.33,
+                'aktif' => true,
+            ],
+            [
+                'jenis_pakan_id' => $pakan->id,
+                'jam' => '12:00:00',
+                'porsi_dosis_persen' => 33.33,
+                'aktif' => true,
+            ],
+            [
+                'jenis_pakan_id' => $pakan->id,
+                'jam' => '19:00:00',
+                'porsi_dosis_persen' => 33.34,
+                'aktif' => true,
+            ],
+        ]);
+
+        return $zona;
     }
 
     public function update(Request $request, int $id): JsonResponse
@@ -383,13 +402,16 @@ class KolamController extends Controller
             'tinggi_air_m' => ['sometimes', 'required', 'numeric', 'gt:0'],
             'kecepatan_waktu' => ['sometimes', 'required', 'numeric', 'gt:0'],
             'bobot_target_panen_g' => ['sometimes', 'required', 'numeric', 'gt:0'],
+            'target_biomassa_kg' => ['nullable', 'numeric', 'gt:0', 'max:99999'],
             'siklus' => ['sometimes', 'array', 'min:1', 'max:200'],
             'siklus.*.jumlah_tebar' => ['required', 'integer', 'min:1', 'max:20000'],
             'siklus.*.target_bobot_g' => ['required', 'numeric', 'gt:0'],
+            'siklus.*.target_biomassa_kg' => ['nullable', 'numeric', 'gt:0', 'max:99999'],
         ], self::PESAN, self::LABEL);
 
         $siklus = $data['siklus'] ?? null;
-        unset($data['siklus']);
+        $biomassa = array_intersect_key($data, ['target_biomassa_kg' => true]);
+        unset($data['siklus'], $data['target_biomassa_kg']);
 
         $kolam->update($data);
         $kolam->refresh();
@@ -397,12 +419,15 @@ class KolamController extends Controller
         if (is_array($siklus)) {
             app(KolamCycleService::class)->syncConfigured($kolam, $siklus);
             $kolam->refresh();
-        } elseif (isset($data['bobot_target_panen_g'])) {
-            // Target kolam dan target siklus aktif harus selalu sama.
-            SiklusKolam::query()
-                ->where('kolam_id', $kolam->id)
-                ->where('status', 'aktif')
-                ->update(['target_bobot_g' => $data['bobot_target_panen_g']]);
+        }
+
+        // Target kolam dan target siklus aktif harus selalu sama.
+        $target = $biomassa + (is_array($siklus) || ! isset($data['bobot_target_panen_g'])
+            ? []
+            : ['target_bobot_g' => $data['bobot_target_panen_g']]);
+
+        if ($target !== []) {
+            SiklusKolam::query()->where('kolam_id', $kolam->id)->where('status', 'aktif')->update($target);
         }
 
         if ($kolam->volume_air_m3 > 0) {

@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -17,6 +18,31 @@ use Tests\TestCase;
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
     ->in('Feature');
+
+// API mewajibkan login. Tes akses dan autentikasi mengatur penggunanya sendiri.
+pest()->beforeEach(fn () => $this->actingAs(User::factory()->create()))
+    ->in(
+        'Feature/AmbangDanTeksTest.php',
+        'Feature/HargaPasarTest.php',
+        'Feature/ImporCsvTest.php',
+        'Feature/KolamBaruTest.php',
+        'Feature/ModelPertumbuhanTest.php',
+        'Feature/PanenRecommendationTest.php',
+        'Feature/PengaturanTest.php',
+        'Feature/PerformaTest.php',
+        'Feature/RiwayatSiklusTest.php',
+        'Feature/StatusPanenTest.php',
+        'Feature/TargetBiomassaTest.php',
+        'Feature/ValidasiSamplingTest.php',
+        'Feature/Api/AnalisisApiTest.php',
+        'Feature/Api/ExportApiTest.php',
+        'Feature/Api/IkanApiTest.php',
+        'Feature/Api/LingkunganApiTest.php',
+        'Feature/Api/SamplingApiTest.php',
+        'Feature/Api/SandboxApiTest.php',
+        'Feature/Api/SensorApiTest.php',
+        'Feature/Api/SimulasiApiTest.php',
+    );
 
 /*
 |--------------------------------------------------------------------------

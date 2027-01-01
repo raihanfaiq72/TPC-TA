@@ -4,7 +4,7 @@
     import { say } from '@/lib/aqua-ui.svelte';
     import { angka } from '@/lib/panen';
 
-    type Rencana = { jumlah_tebar: number | null; target_bobot_g: number | null };
+    type Rencana = { jumlah_tebar: number | null; target_bobot_g: number | null; target_biomassa_kg: number | null };
     type KolamLama = { id: number; nama: string; bobot_target_panen_g: number; foto_url?: string | null };
     let { kolam = null, ontutup, ontersimpan }: {
         /** Kosong berarti membuat kolam baru. */
@@ -24,6 +24,7 @@
     let isian = $state({
         nama: kolam?.nama ?? '',
         target: (kolam?.bobot_target_panen_g ?? null) as number | null,
+        biomassa: null as number | null,
         ikan: 100 as number | null,
         panjang: 3 as number | null,
         lebar: 2 as number | null,
@@ -47,7 +48,8 @@
         }
         try {
             const semua = await ambil<Array<Rencana & { status: string }>>(`/api/kolam/${kolam.id}/siklus`);
-            rencana = semua.filter((s) => s.status !== 'selesai').map((s) => ({ jumlah_tebar: s.jumlah_tebar, target_bobot_g: s.target_bobot_g }));
+            rencana = semua.filter((s) => s.status !== 'selesai').map((s) => ({ jumlah_tebar: s.jumlah_tebar, target_bobot_g: s.target_bobot_g, target_biomassa_kg: s.target_biomassa_kg }));
+            isian.biomassa = rencana[0]?.target_biomassa_kg ?? null;
             rencanaSiap = rencana.length > 0;
         } catch {
             // Nama dan target tetap bisa diubah tanpa rencana siklus.
@@ -59,6 +61,7 @@
         const positif = (nilai: number | null): boolean => nilai !== null && nilai > 0;
         if (!isian.nama.trim()) g.nama = 'Isi nama kolam.';
         if (!positif(isian.target)) g.bobot_target_panen_g = 'Isi target lebih dari 0 gram.';
+        if (isian.biomassa !== null && !positif(isian.biomassa)) g.target_biomassa_kg = 'Isi lebih dari 0 kg, atau kosongkan.';
         if (!kolam) {
             if (!positif(isian.ikan)) g.jumlah_ikan_awal = 'Isi minimal 1 ekor.';
             else if ((isian.ikan ?? 0) > 20000) g.jumlah_ikan_awal = 'Paling banyak 20.000 ekor.';
@@ -86,7 +89,7 @@
                     body: {
                         nama: isian.nama,
                         bobot_target_panen_g: isian.target,
-                        ...(rencanaSiap ? { siklus: rencana.map((r, i) => (i === 0 ? { ...r, target_bobot_g: isian.target } : r)) } : {}),
+                        ...(rencanaSiap ? { target_biomassa_kg: isian.biomassa, siklus: rencana.map((r, i) => (i === 0 ? { ...r, target_bobot_g: isian.target, target_biomassa_kg: isian.biomassa } : r)) } : {}),
                     },
                 });
             } else if (!idBaru) {
@@ -104,7 +107,7 @@
                         panjang_awal_rata_cm: isian.panjangAwal,
                         dosis_harian_persen: 5,
                         bobot_target_panen_g: isian.target,
-                        siklus: [{ jumlah_tebar: isian.ikan, target_bobot_g: isian.target }, ...rencana],
+                        siklus: [{ jumlah_tebar: isian.ikan, target_bobot_g: isian.target, target_biomassa_kg: isian.biomassa }, ...rencana],
                     },
                 });
                 id = idBaru = baru.id;
@@ -129,7 +132,7 @@
 
     function tambahSiklus(): void {
         const acuan = rencana.at(-1);
-        rencana.push({ jumlah_tebar: acuan?.jumlah_tebar ?? isian.ikan, target_bobot_g: acuan?.target_bobot_g ?? isian.target });
+        rencana.push({ jumlah_tebar: acuan?.jumlah_tebar ?? isian.ikan, target_bobot_g: acuan?.target_bobot_g ?? isian.target, target_biomassa_kg: null });
     }
 </script>
 
@@ -137,7 +140,7 @@
     {#if galat[kolom]}<span class="galat" id={`salah-${kolom}`} role="alert">{galat[kolom]}</span>{/if}
 {/snippet}
 
-{#snippet bilangan(label: string, kunci: 'target' | 'ikan' | 'panjang' | 'lebar' | 'tinggi' | 'bobotAwal' | 'panjangAwal', kolom: string, bulat = false)}
+{#snippet bilangan(label: string, kunci: 'target' | 'biomassa' | 'ikan' | 'panjang' | 'lebar' | 'tinggi' | 'bobotAwal' | 'panjangAwal', kolom: string, bulat = false)}
     <label>
         {label}
         <input type="number" min="0" step={bulat ? 1 : 'any'} inputmode={bulat ? 'numeric' : 'decimal'} bind:value={isian[kunci]} aria-invalid={Boolean(galat[kolom])} aria-describedby={`salah-${kolom}`} />
@@ -160,6 +163,10 @@
             {#if !kolam}{@render bilangan('Jumlah ikan ditebar (ekor)', 'ikan', 'jumlah_ikan_awal', true)}{/if}
             {@render bilangan('Target bobot panen (gram per ekor)', 'target', 'bobot_target_panen_g')}
         </div>
+        {#if !kolam || rencanaSiap}
+            {@render bilangan('Target total panen (kg), boleh dikosongkan', 'biomassa', 'target_biomassa_kg')}
+            <p class="petunjuk">Bila diisi, kolam baru "Siap panen" setelah bobot per ekor dan total kilogram tercapai.</p>
+        {/if}
         {#if !kolam}
             <div class="tiga">
                 {@render bilangan('Panjang (m)', 'panjang', 'panjang_m')}

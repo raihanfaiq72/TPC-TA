@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { Link } from '@inertiajs/svelte';
+    import { Link, router } from '@inertiajs/svelte';
     import { onMount } from 'svelte';
     import AppHead from '@/components/AppHead.svelte';
     import GrafikBobot from '@/components/kolam/GrafikBobot.svelte';
@@ -61,6 +61,7 @@
         galat = '';
         try {
             await Promise.all([muatDetail(), muatBerubah()]);
+            if (detail?.kolam.hasil_unggahan) tab = 'kolam';
             if (tab === 'simulasi' || detail?.kolam.auto_pilot_aktif) simulasiDipasang = true;
         } catch (alasan) {
             galat = alasan instanceof Error ? alasan.message : 'Kolam gagal dimuat.';
@@ -85,7 +86,8 @@
 
     function kerjakan(): void {
         const jenis = status?.jenis_tindakan;
-        if (jenis === 'timbang') timbang = true;
+        if (jenis === 'timbang' && detail?.kolam.hasil_unggahan) router.visit('/kolam?unggah=1');
+        else if (jenis === 'timbang') timbang = true;
         else if (jenis === 'ubah_target') ubah = true;
         else keBagian(jenis === 'periksa_air' ? 'kualitas-air' : 'rencana-panen');
     }
@@ -123,10 +125,13 @@
             </div>
             <div class="aksi">
                 <button type="button" class="btn" onclick={() => (ubah = true)}>Ubah kolam</button>
-                {#if status.jenis_tindakan !== 'timbang'}<button type="button" class="btn" onclick={() => (timbang = true)}>Timbang ikan</button>{/if}
+                {#if status.jenis_tindakan !== 'timbang' && !detail.kolam.hasil_unggahan}<button type="button" class="btn" onclick={() => (timbang = true)}>Timbang ikan</button>{/if}
             </div>
         </div>
 
+        {#if detail.kolam.hasil_unggahan}
+            <p class="unggahan">Data kolam ini berasal dari unggahan CSV. Untuk menambah timbangan, unggah berkas terbaru di Daftar kolam.</p>
+        {:else}
         <div class="tab" role="tablist" aria-label="Tampilan kolam">
             {#each [['kolam', 'Kolam saya'], ['simulasi', 'Simulasi']] as const as [kunci, nama] (kunci)}
                 <button
@@ -145,9 +150,10 @@
                     }}>{nama}</button>
             {/each}
         </div>
+        {/if}
 
         <div class="tumpuk" role="tabpanel" id="isi-kolam" aria-labelledby="tab-kolam" hidden={tab !== 'kolam'}>
-            <KartuKeputusan {status} {rayakan} onaksi={kerjakan} />
+            <KartuKeputusan {status} {rayakan} unggahan={detail.kolam.hasil_unggahan} onaksi={kerjakan} />
             <section class="card" aria-labelledby="judul-bobot">
                 <h2 id="judul-bobot">Bobot menuju target</h2>
                 <GrafikBobot riwayat={panen.riwayat_sampling ?? []} prakiraan={panen.prakiraan_bobot} target={status.target_g} />
@@ -193,6 +199,7 @@
     .tab { display: flex; gap: 4px; border-bottom: 1px solid var(--line2); }
     .tab button { min-height: 46px; padding: 0 18px; font-weight: 700; color: var(--muted); border-bottom: 3px solid transparent; }
     .tab button[aria-selected='true'] { color: var(--green); border-bottom-color: var(--green); }
+    .unggahan { padding: 12px 14px; border-radius: var(--r3); background: var(--soft); color: var(--text2); }
     [hidden] { display: none; }
     section h2 { font-size: 18px; margin-bottom: 10px; }
 </style>

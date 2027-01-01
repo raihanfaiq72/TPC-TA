@@ -2,7 +2,7 @@
     import { angka, tampilanStatus, type StatusPanen } from '@/lib/panen';
     import LencanaStatus from './LencanaStatus.svelte';
 
-    let { status, onaksi, rayakan = false }: { status: StatusPanen; onaksi: () => void; rayakan?: boolean } = $props();
+    let { status, onaksi, rayakan = false, unggahan = false }: { status: StatusPanen; onaksi: () => void; rayakan?: boolean; unggahan?: boolean } = $props();
 
     const TOMBOL = { timbang: 'Timbang ikan', periksa_air: 'Lihat kualitas air', lihat_rencana: 'Lihat rencana panen', ubah_target: 'Ubah target' };
     const persen = $derived(Math.min(100, Math.max(0, status.persen_target)));
@@ -19,7 +19,7 @@
         <p class="ket"><span>{angka(status.bobot_g)} g</span><span>Target {angka(status.target_g)} g</span></p>
     {/if}
     {#if rayakan}<p class="selamat" role="status">🎉 Selamat! Ikan di kolam ini sudah mencapai target.</p>{/if}
-    <button type="button" class="btn pri" onclick={onaksi}>{TOMBOL[status.jenis_tindakan]}</button>
+    <button type="button" class="btn pri" onclick={onaksi}>{unggahan && status.jenis_tindakan === 'timbang' ? 'Unggah data timbang' : TOMBOL[status.jenis_tindakan]}</button>
 </section>
 
 <style>

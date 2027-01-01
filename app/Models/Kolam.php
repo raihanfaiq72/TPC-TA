@@ -101,6 +101,12 @@ class Kolam extends Model
             : Storage::disk('public')->url($this->foto_path);
     }
 
+    /** Kolam dari CSV tidak punya baris ikan per ekor, jadi tidak bisa disimulasikan. */
+    public function hasilUnggahan(): bool
+    {
+        return ! $this->ikans()->exists();
+    }
+
     /**
      * Waktu virtual saat ini: berjalan realtime sejak sinkronisasi terakhir,
      * berhenti bila kolam selesai. Tidak menyimpan apa pun.

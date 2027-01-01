@@ -18,6 +18,7 @@ export type Kolam = {
     waktu_sandbox_sekarang: string;
     foto_url: string | null;
     auto_pilot_aktif: boolean;
+    hasil_unggahan: boolean;
 };
 export type Zona = { id: number; nama: string };
 export type Perangkat = {

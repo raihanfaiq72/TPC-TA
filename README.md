@@ -299,7 +299,27 @@ Kolam demo C07 terisi otomatis oleh seeder: 120 ekor, target 100 g, empat kali t
 
 Bobot rata-rata dihitung aplikasi: 2.500 g / 25 ekor = 100 g. Jarak antartimbang minimal 7 hari, dan tanggal timbang tidak boleh melewati waktu virtual kolam.
 
+### Unggah CSV
+
+Buka **Daftar kolam → Unggah CSV**. Format yang diterima sama dengan dua berkas di `Docs/Modelling/01_Data/bersih/`. Unggah berurutan:
+
+1. `growth_management_lele_sandbox_v5_cleaned.csv` membuat kolam, siklus, timbangan, dan catatan pakan.
+2. `environment_lele_sandbox_v5_cleaned.csv` menambah pembacaan suhu, oksigen, pH, dan amonia.
+
+Berkas diperiksa dulu dan baru disimpan setelah Anda menekan **Simpan**. Baris yang sama tidak disimpan dua kali. Baris dengan nilai berbeda pada kunci yang sama ditandai konflik, dan data lama dipertahankan. Ukuran berkas paling besar 2 MB, sama dengan batas unggah bawaan PHP.
+
+Empat baris pada berkas lingkungan (baris 4106 sampai 4109, K04-S15 tanggal 2029-11-28) ditandai konflik karena `umur_hari` tidak cocok dengan tanggal tebar siklusnya.
+
+CSV tidak memuat panjang, lebar, dan tinggi kolam. Aplikasi mengasumsikan lebar 2 m dan tinggi air 1 m, lalu menghitung panjang dari volume (`config/impor.php`). Kolom `record_id`, `sd_bobot_sampel_g`, dan bobot awal per siklus tidak disimpan. Amonia dalam mg N/L disimpan sebagai ppm dengan angka yang sama.
+
+### Akses API
+
+Semua rute `/api` kecuali `/api/ping` memerlukan login lewat sesi dan token CSRF, jadi dipakai dari halaman aplikasi. Untuk memeriksa dari terminal, pakai perintah Artisan, misalnya `php artisan panen:rekomendasi --semua --ringkas`.
+
 ### Batasan
+
+- Kolam hasil unggahan CSV tidak bisa disimulasikan, supaya datanya tidak tertimpa.
+- Semua pengguna yang login melihat dan mengubah kolam serta pengaturan yang sama.
 
 - Model pertumbuhan dilatih dan diuji hanya pada data simulasi, jadi akurasinya di kolam nyata belum diketahui.
 - Prakiraan harga memakai harga eceran Jakarta. Harga di tingkat pembudidaya biasanya berbeda.

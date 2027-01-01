@@ -115,13 +115,7 @@ php artisan harga:perbarui                              # ambil harga terbaru + 
 php artisan harga:status                                # kesegaran data + akurasi prakiraan
 ```
 
-Atau langsung lewat HTTP:
-
-```bash
-curl -H "Accept: application/json" http://127.0.0.1:8000/api/kolam/46/panen
-curl -H "Accept: application/json" http://127.0.0.1:8000/api/harga/status
-curl -X POST -H "Accept: application/json" http://127.0.0.1:8000/api/harga/perbarui
-```
+Endpoint HTTP memerlukan login (sesi dan CSRF), jadi dibuka dari halaman aplikasi.
 
 ### Harga harian
 
