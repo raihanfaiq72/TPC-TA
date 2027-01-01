@@ -1,0 +1,2022 @@
+
+===== PAGE 1 =====
+LAPORAN TUGAS AKHIR MATA KULIAH PERTANIAN CERDAS 
+SISTEM PENDUKUNG KEPUTUSAN KESIAPAN PANEN IKAN LELE 
+BERDASARKAN ANALISIS PERTUMBUHAN DAN ESTIMASI 
+WAKTU PENCAPAIAN TARGET BOBOT 
+ 
+ 
+ 
+ 
+ANGGOTA KELOMPOK 
+Muh. Faiq Raihan Dhiya’ulhak​
+(M0503261035) 
+Ihsan Muhammad Akbar​
+​
+(M0503261058) 
+Manuel Nauw​​
+​
+​
+(M0503261019) 
+ 
+ 
+ 
+PROGRAM MAGISTER ILMU KOMPUTER 
+SEKOLAH SAINS DATA, MATEMATIKA, DAN INFORMATIKA 
+INSTITUT PERTANIAN BOGOR 
+BOGOR 
+2026 
+
+===== PAGE 2 =====
+Ringkasan 
+Pengelola budidaya ikan lele memerlukan gambaran perkembangan bobot, estimasi biomassa, 
+dan perkiraan waktu pencapaian target untuk mempersiapkan panen. SmartAqua dirancang 
+sebagai aplikasi web yang mengolah hasil sampling berkala dan catatan populasi. Sistem 
+memberi rekomendasi kesiapan panen beserta alasan yang dapat diperiksa oleh pengelola. 
+Pengembangan awal menggunakan SmartAqua, dataset sintetis dengan 12.151 rekaman dari 30 
+siklus pada dua kolam. Dataset terdiri atas 11.732 rekaman lingkungan dan 419 sesi pertumbuhan 
+serta pengelolaan. Riwayat umur dan bobot digunakan untuk prediksi. Catatan pakan dan kualitas 
+air melengkapi penilaian kondisi pemeliharaan. 
+Pada 100 prediksi bobot dalam kelompok uji, ekstrapolasi linear tiga sesi menghasilkan MAE 
+2,83 g dan RMSE 3,65 g. Galat absolut rata-rata estimasi waktu adalah 9,42 hari, dengan 
+kecenderungan 8,51 hari lebih dini dari sesi pertama yang mencatat target tercapai. Sebanyak 18 
+skenario fungsi referensi menghasilkan status sesuai aturan. Pengujian ini menilai data sintetis 
+dan fungsi referensi. Integrasi aplikasi dan validasi lapangan merupakan tahap berikutnya. 
+Prototipe direncanakan dibangun dalam tiga minggu. Alur wajib mencakup unggahan CSV, 
+pemilihan siklus, penetapan target, validasi, analitik, dan dashboard rekomendasi. Pengelola 
+meninjau hasil bersama kondisi aktual budidaya sebelum menentukan tindakan. 
+2 
+
+===== PAGE 3 =====
+Daftar Isi 
+Ringkasan​
+2 
+BAB I Pendahuluan​
+4 
+1.1 Latar Belakang​
+4 
+1.2 Tujuan Terukur​
+5 
+1.3 Manfaat​
+5 
+1.4 Batasan​
+5 
+BAB II Analisis Use Case​
+7 
+2.1 Pengguna dan Kebutuhan Sistem​
+7 
+2.2 Use Case Utama dan Fungsi Pendukung​
+7 
+2.3 Alur Penggunaan Sistem​
+8 
+2.4 Masukan dan Keluaran Sistem​
+10 
+2.5 Aturan Keputusan Kesiapan Panen​
+11 
+2.6 Kriteria Keberhasilan​
+11 
+BAB III Data dan Analitik​
+12 
+3.1 Sumber dan Cakupan Data​
+12 
+3.2 Struktur Dataset​
+12 
+3.3 Validasi dan Penyiapan Data​
+12 
+3.4 Perhitungan Indikator Budidaya​
+13 
+3.5 Metode Prediksi Bobot dan Waktu Pencapaian Target​
+14 
+3.6 Rancangan Pengujian​
+15 
+3.7 Batas Interpretasi​
+15 
+BAB IV Rancangan Smart Sistem​
+16 
+4.1 Arsitektur dan Aliran Data​
+16 
+4.2 Fungsi Inti Sistem​
+17 
+4.3 Rancangan Antarmuka​
+18 
+4.4 Pemetaan Analitik ke Keputusan​
+19 
+4.5 Spesifikasi dan Kriteria Penerimaan MVP​
+19 
+BAB V Kelayakan dan Implementasi​
+20 
+5.1 Kelayakan Data, Teknologi, dan Sumber Daya​
+20 
+5.2 Jadwal Implementasi​
+21 
+5.3 Pembagian Tugas​
+21 
+5.4 Risiko, Mitigasi, dan Alternatif​
+22 
+5.5 Rencana Pengujian Prototipe​
+22 
+Daftar Pustaka​
+24 
+Lampiran​
+25 
+Lampiran A Kamus Data SmartAqua v3​
+25 
+Lampiran B Hasil Pengujian Data Sintetis​
+26 
+3 
+
+===== PAGE 4 =====
+BAB I Pendahuluan 
+1.1 Latar Belakang 
+Budidaya pembesaran ikan lele (Clarias sp.) bertujuan menghasilkan ikan dengan ukuran yang 
+sesuai dengan kebutuhan produksi dan pasar. Selama pemeliharaan, pengelola perlu memantau 
+perkembangan bobot untuk mengetahui seberapa dekat ikan dengan ukuran yang ditargetkan. 
+Wulandari et al. (2026) mendokumentasikan praktik pembesaran lele di Kecamatan Kuwarasan, 
+Kabupaten Kebumen, dengan ukuran panen sekitar 125 gram per ekor. Ukuran tersebut 
+menggambarkan praktik pada lokasi penelitian, sedangkan dalam proyek SmartAqua target bobot 
+ditetapkan oleh pengelola sesuai kebutuhan produksinya. 
+Perkembangan bobot ikan dapat berbeda antarsiklus karena kondisi pemeliharaan dan 
+pengelolaan budidaya juga berbeda. Ekasari et al. (2023) melaporkan bahwa tingkat pemberian 
+pakan yang lebih rendah pada percobaan budidaya lele dalam sistem bioflok diikuti oleh bobot 
+akhir dan laju pertumbuhan spesifik yang lebih rendah. Kusuma et al. (2024) mengamati 
+perbedaan pertumbuhan lele Sangkuriang pada dua tingkat padat tebar serta menganalisis 
+hubungannya dengan kualitas air. Temuan tersebut mendukung pemantauan bobot secara berkala 
+dan penggunaan catatan pakan, kualitas air, serta kepadatan sebagai konteks untuk menafsirkan 
+pertumbuhan pada setiap siklus. 
+Persoalan utama yang diangkat dalam proyek ini adalah ketidakpastian waktu pencapaian target 
+bobot panen. Umur pemeliharaan menunjukkan lamanya ikan dibudidayakan, sedangkan 
+kedekatan bobot terhadap target perlu diperiksa melalui hasil sampling. Satu hasil sampling dapat 
+menunjukkan posisi bobot pada saat pengukuran, sedangkan riwayat beberapa sesi 
+memungkinkan pengelola menilai perubahan bobot dan memperkirakan sisa waktu untuk 
+mencapai target. Pengelola juga memerlukan estimasi biomassa untuk memperkirakan jumlah 
+hasil yang dapat dipersiapkan. Biomassa tersebut dapat diperkirakan dari bobot rata-rata sampel 
+dan jumlah ikan hidup berdasarkan catatan populasi. 
+Selain pencapaian bobot, keputusan panen juga perlu mempertimbangkan kebutuhan dan kondisi 
+pasar. Ukuran ikan yang diminati pembeli dapat berbeda berdasarkan wilayah pemasaran dan 
+preferensi konsumen. Hany et al. (2025), dalam penelitian mengenai kinerja produksi, 
+manajemen panen, analisis finansial, dan rantai pasok budidaya ikan lele di Kapetakan, 
+Kabupaten Cirebon, membahas hubungan ukuran ikan dengan preferensi pasar serta penerapan 
+strategi panen total dan parsial. Penelitian tersebut menunjukkan bahwa strategi panen parsial 
+dapat memberikan hasil finansial yang lebih baik pada kelompok budidaya tertentu. Temuan ini 
+menunjukkan bahwa keputusan panen tidak hanya berkaitan dengan pencapaian ukuran ikan, 
+tetapi juga perlu memperhatikan kesesuaian ukuran dengan kebutuhan pasar dan strategi 
+penjualan hasil budidaya. 
+Ketidakpastian waktu panen dan perubahan harga pasar dapat memengaruhi hasil ekonomi yang 
+diperoleh pengelola. Penjualan ketika harga pasar sedang rendah berpotensi mengurangi 
+pendapatan, sedangkan penundaan penjualan dapat menimbulkan tambahan biaya pakan dan 
+operasional selama pemeliharaan. Oleh karena itu, keputusan panen memerlukan pertimbangan 
+antara kondisi biologis ikan, harga jual, estimasi pendapatan, dan biaya tambahan apabila 
+pemeliharaan dilanjutkan. Penundaan panen tidak selalu menghasilkan keuntungan yang lebih 
+besar karena perubahan harga pasar dan pertumbuhan ikan memiliki ketidakpastian masing-
+masing. 
+4 
+
+===== PAGE 5 =====
+Proyek ini mengembangkan SmartAqua sebagai aplikasi web sistem pendukung keputusan panen 
+ikan lele dalam konteks budidaya kolam terpal dengan sistem bioflok. Sistem mengintegrasikan 
+pencatatan dan simulasi budidaya, pemantauan kualitas air melalui sensor virtual, analisis 
+pertumbuhan dan biomassa, serta prediksi bobot dan estimasi waktu pencapaian target. Selain 
+aspek biologis, SmartAqua menerapkan Analisis Ekonomi Panen dengan memanfaatkan data 
+harga ikan lele eceran dari Info Pangan Jakarta sebagai acuan harga pasar. Analisis ini mencakup 
+prakiraan harga, estimasi nilai penjualan, perhitungan harga impas, dan biaya tambahan pakan 
+untuk membandingkan alternatif panen saat ini dengan penundaan panen. Hasil analisis disajikan 
+sebagai informasi dan rekomendasi beserta alasan yang dapat diperiksa oleh pengelola sebelum 
+menentukan tindakan. 
+Dengan demikian, pengembangan SmartAqua diarahkan untuk mengintegrasikan analisis 
+biologis dan ekonomi dalam mendukung keputusan panen ikan lele. Sistem dikembangkan dan 
+dievaluasi menggunakan data simulasi pertumbuhan dan pengelolaan, data lingkungan, serta data 
+historis harga pasar. Pengujian dilakukan untuk menilai fungsi aplikasi, hasil analisis 
+pertumbuhan dan prediksi, serta perhitungan ekonomi panen. Hasil pengujian pada data simulasi 
+dan harga pasar acuan menggambarkan kemampuan sistem dalam skenario yang diuji, tetapi 
+belum menggantikan validasi menggunakan data budidaya nyata dan harga transaksi 
+pembudidaya. Oleh karena itu, rekomendasi SmartAqua digunakan sebagai bahan pertimbangan 
+pengelola, sedangkan keputusan akhir tetap berada pada pengelola budidaya. 
+ 
+1.2 Rumusan Masalah 
+Berdasarkan permasalahan yang telah diuraikan, rumusan masalah dalam pengembangan 
+SmartAqua adalah sebagai berikut. 
+1.​ Bagaimana mengembangkan sistem yang dapat mengintegrasikan pencatatan, 
+pemantauan, dan analisis data budidaya ikan lele untuk membantu pengelola mengetahui 
+kondisi perkembangan budidaya? 
+2.​ Bagaimana mengolah riwayat sampling pertumbuhan untuk memperkirakan 
+perkembangan bobot dan waktu pencapaian target panen ikan lele? 
+3.​ Bagaimana mengintegrasikan informasi harga pasar, estimasi nilai penjualan, harga 
+impas, dan biaya tambahan pemeliharaan untuk memberikan pertimbangan ekonomi 
+dalam menentukan waktu panen? 
+4.​ Bagaimana mengintegrasikan hasil analisis biologis dan ekonomi ke dalam sistem 
+rekomendasi yang menyajikan informasi serta alasan keputusan panen bagi pengelola? 
+ 
+1.3 Tujuan Pengembangan 
+Tujuan umum proyek ini adalah mengembangkan SmartAqua sebagai aplikasi web sistem 
+pendukung keputusan panen ikan lele yang mengintegrasikan analisis pertumbuhan, pemantauan 
+kondisi budidaya, prediksi pencapaian target bobot, dan analisis ekonomi panen untuk membantu 
+pengelola dalam mempertimbangkan waktu panen dan penjualan. 
+Tujuan khusus pengembangan SmartAqua adalah sebagai berikut. 
+5 
+
+===== PAGE 6 =====
+1.​ Mengembangkan sistem pencatatan dan pemantauan budidaya ikan lele yang 
+mengintegrasikan data kolam, sampling pertumbuhan, populasi ikan, pemberian pakan, 
+dan kualitas air melalui simulator serta sensor virtual. 
+2.​ Menerapkan analisis pertumbuhan untuk menyajikan perkembangan bobot, laju 
+pertumbuhan, estimasi jumlah ikan hidup, dan biomassa sebagai indikator kondisi 
+budidaya. 
+3.​ Mengimplementasikan model prediksi bobot dan estimasi waktu pencapaian target untuk 
+memberikan gambaran perkembangan ikan dan perkiraan kesiapan biologis panen 
+berdasarkan riwayat sampling. 
+4.​ Mengembangkan Analisis Ekonomi Panen dengan memanfaatkan data harga ikan lele 
+dari Info Pangan Jakarta untuk memperkirakan harga pasar, menghitung estimasi nilai 
+penjualan dan harga impas, serta membandingkan alternatif panen saat ini dengan 
+penundaan panen. 
+5.​ Mengintegrasikan hasil analisis biologis dan ekonomi ke dalam rekomendasi keputusan 
+panen yang dilengkapi informasi pendukung dan alasan agar dapat diperiksa oleh 
+pengelola sebelum menentukan tindakan. 
+ 
+1.4 Manfaat 
+Pengembangan SmartAqua diharapkan memberikan manfaat sebagai berikut. 
+1.​ Bagi pengelola budidaya: menyediakan informasi perkembangan bobot, estimasi jumlah 
+ikan hidup, biomassa, dan perkiraan waktu pencapaian target sebagai bahan pertimbangan 
+dalam mempersiapkan panen. 
+2.​ Bagi pencatatan dan pemantauan budidaya: membantu pengelola mengintegrasikan 
+informasi pertumbuhan, populasi, pemberian pakan, dan kualitas air melalui aplikasi 
+sehingga riwayat kondisi pemeliharaan dapat dipantau dan ditelusuri. 
+3.​ Bagi pengambilan keputusan panen: menyediakan analisis biologis dan ekonomi yang 
+mencakup prediksi pertumbuhan, informasi harga pasar, estimasi nilai penjualan, serta 
+perbandingan alternatif panen sekarang dan penundaan panen sebagai bahan 
+pertimbangan sebelum menentukan tindakan. 
+4.​ Bagi pengembangan teknologi Smart Aquaculture: menghasilkan prototipe aplikasi web 
+yang mengintegrasikan simulasi budidaya, monitoring sensor virtual, analisis 
+pertumbuhan, prediksi, dan Analisis Ekonomi Panen untuk mendukung pengembangan 
+sistem pendukung keputusan budidaya ikan lele lebih lanjut. 
+ 
+1.5 Ruang Lingkup dan Batasan 
+Ruang lingkup dan batasan pengembangan SmartAqua meliputi: 
+1.​ Proyek berfokus pada budidaya pembesaran ikan lele (Clarias sp.) dalam kolam terpal 
+dengan sistem bioflok. 
+2.​ Data yang digunakan meliputi data simulasi pertumbuhan, kualitas air, dan harga historis 
+ikan lele dari Info Pangan Jakarta. 
+3.​ Sistem mencakup pemantauan budidaya, analisis pertumbuhan, prediksi bobot, estimasi 
+waktu panen, dan Analisis Ekonomi Panen. 
+6 
+
+===== PAGE 7 =====
+4.​ Rekomendasi panen mempertimbangkan aspek biologis dan ekonomi, tetapi keputusan 
+akhir tetap berada pada pengelola. 
+5.​ Pengujian menggunakan data simulasi dan belum mencakup validasi langsung pada 
+kegiatan budidaya nyata. 
+ 
+7 
+
+===== PAGE 8 =====
+BAB II Analisis Use Case 
+Arsitektur SmartAqua dan Alur Kerja 
+SmartAqua terdiri atas aplikasi web, layanan backend, basis data relasional, simulator kolam dan 
+sensor virtual, serta modul analitik. Backend membaca data siklus, sampling, populasi, pakan, 
+dan lingkungan; modul analitik menghitung indikator pertumbuhan, prediksi bobot, estimasi 
+waktu, serta perbandingan ekonomi. Dashboard menyajikan hasil dan alasan rekomendasi kepada 
+pengelola. Arsitektur ini didukung oleh diagram sistem dan uraian teknologi dalam dokumen 
+sumber. 
+ 
+Gambar 1. Arsitektur sistem SmartAqua Lele. 
+Alur dimulai ketika pengelola memilih kolam dan siklus. Sistem memuat target dan catatan yang 
+tersedia, memeriksa kelayakan serta keterbaruan sampling, menghitung indikator, menjalankan 
+prediksi bila data memenuhi syarat, lalu menampilkan rekomendasi dan dasar ekonominya. 
+Pengelola meninjau hasil bersama kondisi kolam aktual sebelum menentukan tindakan. 
+2.1 Identifikasi Kebutuhan Sistem 
+Pengguna utama SmartAqua adalah pengelola budidaya ikan lele. Pengelola memilih satu siklus 
+budidaya untuk menilai apakah ikan sudah dapat dipersiapkan untuk panen atau masih perlu 
+dipelihara. Penilaian dilakukan dengan memeriksa bobot rata-rata sampel terbaru terhadap target 
+bobot yang ditetapkan. Apabila pengelola menetapkan target biomassa, sistem juga 
+membandingkan estimasi biomassa dengan target tersebut. 
+Pengelola memerlukan informasi perkembangan bobot, estimasi jumlah ikan hidup dan biomassa, 
+serta perkiraan waktu pencapaian target bobot. Catatan pakan dan kualitas air membantu 
+pengelola menafsirkan kondisi pemeliharaan. Sistem menampilkan hasil beserta alasan 
+rekomendasi agar pengelola dapat memeriksa dasar keputusan sebelum menentukan tindakan di 
+kolam. 
+2.2 Use Case Utama dan Fungsi Pendukung 
+Elemen 
+Uraian 
+Kode dan nama 
+UC-01 — Memperoleh Rekomendasi Kesiapan Panen 
+Aktor utama 
+Pengelola budidaya ikan lele 
+8 
+
+===== PAGE 9 =====
+Elemen 
+Uraian 
+Tujuan 
+Mengetahui pencapaian target dan memperoleh rekomendasi tindakan 
+untuk siklus yang dipilih 
+Pemicu 
+Pengelola membuka evaluasi kesiapan panen pada satu siklus 
+Prasyarat 
+Siklus sudah tercatat dan dapat dipilih. Pemberian status kesiapan 
+memerlukan target bobot positif dan setidaknya satu hasil sampling 
+yang valid. 
+Hasil 
+Status kesiapan beserta alasannya, perkembangan bobot, dan indikator 
+lain yang dapat dihitung dari data yang tersedia. Jika masukan pokok 
+belum tersedia, sistem menampilkan permintaan untuk melengkapinya. 
+Tabel 2.1 Use Case UC-01 — Memperoleh Rekomendasi Kesiapan Panen 
+ 
+Kode 
+Fungsi pendukung 
+Peran dalam UC-01 
+F-1 
+Input dan validasi data 
+Membaca catatan siklus, hasil sampling, populasi, pakan, 
+kualitas air, serta target. Memeriksa kelengkapan, 
+validitas, dan keterbaruan data yang diperlukan. 
+F-2 
+Analisis pertumbuhan dan biomassa 
+Menyajikan riwayat bobot, menghitung laju 
+pertumbuhan, serta memperkirakan populasi hidup dan 
+biomassa apabila catatan populasi memadai. 
+F-3 
+Prediksi bobot dan waktu 
+Memperkirakan bobot pada sesi sampling berikutnya dan 
+sisa waktu mencapai target bobot ketika syarat prediksi 
+terpenuhi. 
+F-4 
+Rekomendasi kesiapan panen 
+Memeriksa kelayakan data dan pencapaian target untuk 
+menetapkan status beserta alasannya. 
+Tabel 2.2 Fungsi pendukung dalam UC-01 
+ 
+Gambar 2.1 Diagram use case SmartAqua 
+9 
+
+===== PAGE 10 =====
+Relasi «include» menunjukkan fungsi yang diperiksa dalam use case utama. Relasi «extend» 
+pada F-3 menunjukkan prediksi dijalankan ketika syaratnya terpenuhi. 
+2.3 Alur Kerja Sistem 
+Gambar 2.2 memperlihatkan percabangan dari pemilihan siklus hingga hasil penilaian kesiapan panen. 
+ 
+Gambar 2.2 Diagram alur penggunaan SmartAqua 
+2.3.1 Alur Utama 
+1.​ Pengelola memilih kolam dan siklus budidaya yang akan dievaluasi. 
+2.​ Sistem memuat data siklus, riwayat sampling, catatan populasi, dan informasi pendukung 
+yang tersedia. 
+3.​ Pengelola memeriksa target bobot dan mengisi atau memperbaruinya bila diperlukan. 
+Pengelola dapat menambahkan target biomassa sesuai rencana produksi. 
+4.​ Sistem memeriksa target dan hasil sampling, lalu menentukan sampling valid terbaru 
+sebagai dasar penilaian. Sistem juga memeriksa keterbaruan sampling dan kecukupan 
+catatan lain yang diperlukan. 
+5.​ Sistem menampilkan perkembangan bobot. Jika catatan populasi memadai, sistem 
+menghitung estimasi jumlah ikan hidup dan biomassa untuk sesi yang dievaluasi. 
+6.​ Sistem memeriksa ketersediaan riwayat untuk prediksi. Prediksi menggunakan umur 
+pemeliharaan dan bobot rata-rata dari sedikitnya empat sesi sampling valid. Jika target 
+bobot masih belum tercapai dan tren memungkinkan estimasi, sistem menampilkan 
+perkiraan sisa waktu menuju target. 
+7.​ Sistem menerapkan aturan keputusan dan menampilkan status kesiapan, alasan, serta 
+indikator yang mendukungnya. 
+8.​ Pengelola meninjau hasil bersama kondisi aktual kolam dan menentukan tindakan. 
+10 
+
+===== PAGE 11 =====
+2.3.2 Alur Alternatif 
+Kondisi 
+Respons sistem 
+Target bobot kosong atau tidak valid, 
+atau belum ada sampling valid 
+Meminta pengelola melengkapi target atau catatan sampling. Status 
+kesiapan belum diterbitkan. 
+Sampling valid terakhir sudah 
+kedaluwarsa 
+Menampilkan perlu evaluasi lebih lanjut beserta tanggal sampling 
+terakhir dan alasan perlunya pengukuran ulang. 
+Riwayat kurang dari empat sesi valid 
+Menahan prediksi dan menjelaskan kebutuhan data tambahan. Evaluasi 
+kesiapan tetap berjalan apabila data untuk membandingkan target 
+memadai. 
+Tren pertumbuhan tidak 
+memungkinkan estimasi waktu yang 
+layak 
+Menahan estimasi waktu dan menampilkan alasannya. Status kesiapan 
+tetap dinilai dari sampling terbaru dan syarat keputusan yang berlaku. 
+Target biomassa aktif, tetapi catatan 
+populasi tidak memadai 
+Menampilkan perlu evaluasi lebih lanjut karena pencapaian target 
+biomassa belum dapat diperiksa. 
+Bobot sudah mencapai target, tetapi 
+biomassa masih di bawah target aktif 
+Menampilkan lanjutkan pemeliharaan dan menjelaskan bahwa target 
+biomassa belum terpenuhi. Estimasi waktu berbasis bobot sudah 
+selesai pada tahap ini. 
+Pakan atau kualitas air tidak tercatat 
+lengkap 
+Menandai keterbatasan informasi pendukung. Perhitungan dan evaluasi 
+lain tetap dapat ditampilkan jika syarat masing-masing terpenuhi. 
+Tabel 2.3 Alur alternatif penggunaan sistem 
+2.4 Masukan dan Keluaran Sistem 
+2.4.1 Masukan 
+Kelompok data 
+Elemen utama 
+Penggunaan 
+Siklus budidaya 
+Identitas kolam dan 
+siklus, tanggal tebar 
+atau umur 
+pemeliharaan, 
+volume kolam, 
+jumlah ikan tebar, 
+dan bobot awal 
+Menentukan konteks evaluasi dan dasar 
+penghitungan populasi serta pertumbuhan 
+Sampling pertumbuhan 
+Waktu sampling, 
+umur ikan, jumlah 
+ikan sampel, bobot 
+rata-rata, dan 
+panjang rata-rata 
+jika tersedia 
+Menampilkan perkembangan pertumbuhan, 
+membandingkan bobot dengan target, dan 
+membentuk riwayat prediksi 
+Populasi dan pakan 
+Jumlah kematian 
+dan jumlah pakan 
+per interval 
+Memperkirakan populasi hidup dan biomassa 
+serta menghitung estimasi rasio konversi pakan 
+jika datanya mencukupi 
+Kualitas air 
+Waktu dan posisi 
+pengukuran, suhu, 
+oksigen terlarut, pH, 
+serta TAN dan nitrit 
+jika tersedia 
+Memberikan informasi kondisi pemeliharaan 
+selama periode evaluasi 
+11 
+
+===== PAGE 12 =====
+Kelompok data 
+Elemen utama 
+Penggunaan 
+Target panen 
+Target bobot dalam 
+gram per ekor dan 
+target biomassa 
+opsional dalam 
+kilogram 
+Menilai pencapaian target sesuai rencana 
+pengelola 
+Tabel 2.4 Masukan sistem 
+SmartAqua memuat dua jenis rekaman. Rekaman ENVIRONMENT berisi pengamatan kualitas 
+air, sedangkan rekaman GROWTH_MANAGEMENT berisi hasil sampling, pakan interval, dan 
+mortalitas interval. Sistem menghubungkan informasi berdasarkan identitas siklus dan waktu 
+pengamatan. Kelengkapan diperiksa sesuai jenis rekaman karena kolom yang berlaku untuk 
+pengukuran air berbeda dari kolom yang berlaku untuk sampling pertumbuhan. 
+2.4.2 Keluaran 
+Keluaran 
+Isi yang ditampilkan 
+Ringkasan pertumbuhan 
+Bobot rata-rata terbaru, umur saat sampling, riwayat bobot, dan laju 
+pertumbuhan apabila dapat dihitung 
+Estimasi populasi dan biomassa 
+Jumlah ikan hidup dan estimasi biomassa pada sesi yang dinilai, 
+beserta informasi jika data populasi belum memadai 
+Prediksi 
+Bobot rata-rata sesi berikutnya dan perkiraan sisa hari menuju target 
+bobot, atau alasan estimasi ditahan 
+Ringkasan kondisi budidaya 
+Catatan pakan, estimasi rasio konversi pakan jika dapat dihitung, dan 
+ringkasan kualitas air yang tersedia 
+Rekomendasi kesiapan panen 
+Status, alasan, hasil perbandingan dengan target aktif, dan catatan yang 
+perlu ditindaklanjuti pengelola 
+Tabel 2.5 Keluaran sistem 
+2.5 Perancangan Aturan Keputusan 
+Sistem menerapkan aturan berikut secara berurutan. Pemeriksaan kelayakan data dilakukan 
+sebelum pencapaian target dinilai. 
+Urutan 
+Kondisi 
+Keluaran sistem 
+1 
+Target bobot belum valid atau belum tersedia 
+hasil sampling yang valid. 
+Permintaan kelengkapan input. Sistem 
+menunjukkan data yang perlu dilengkapi 
+sebelum menerbitkan status kesiapan. 
+2 
+Sampling kedaluwarsa, data yang diperlukan 
+untuk menilai target belum memadai, atau 
+terdapat peringatan kualitas air berdasarkan 
+ambang operasional yang sudah diverifikasi. 
+Perlu evaluasi lebih lanjut. Sistem 
+menunjukkan alasan pemeriksaan meskipun 
+bobot tercatat sudah mencapai target. 
+3 
+Data memadai, tetapi bobot masih di bawah 
+target atau biomassa masih di bawah target saat 
+target biomassa digunakan. 
+Lanjutkan pemeliharaan. Sistem 
+menunjukkan target yang masih belum 
+terpenuhi. 
+4 
+Data memadai, bobot mencapai atau melebihi 
+target, target biomassa terpenuhi apabila 
+digunakan, dan tidak ada kondisi yang 
+memerlukan pemeriksaan lebih lanjut. 
+Siap dipersiapkan untuk panen. Sistem 
+menunjukkan target yang telah terpenuhi 
+agar pengelola dapat meninjau kondisi aktual 
+dan mempersiapkan panen. 
+12 
+
+===== PAGE 13 =====
+Tabel 2.6 Aturan keputusan kesiapan panen 
+Nilai yang tepat sama dengan target dinilai telah mencapai target. Jika target biomassa tidak 
+diaktifkan, estimasi biomassa tetap dapat ditampilkan sebagai informasi pendukung. Perkiraan 
+waktu digunakan untuk merencanakan sampling atau persiapan panen. Status kesiapan mengikuti 
+hasil sampling valid terbaru dan aturan keputusan. Keputusan akhir panen berada pada pengelola 
+budidaya. 
+2.6 Kriteria Penerimaan Sistem 
+Use case UC-01 dinilai berjalan apabila pengelola dapat memilih siklus, meninjau target dan hasil 
+sampling, serta memperoleh status dan alasan yang sesuai dengan aturan keputusan. Pada 
+masukan yang belum memenuhi syarat, sistem menjelaskan data yang perlu diperbarui dan 
+mempertahankan akses ke hasil historis yang valid. Kriteria teknis dan skenario pengujian 
+dijabarkan pada Bab IV dan Bab V. 
+13 
+
+===== PAGE 14 =====
+BAB III Data dan Analitik 
+3.1 Tujuan dan rancangan analitik 
+Analisis awal memeriksa apakah data mendukung prediksi bobot pada penimbangan berikutnya 
+dan analisis harga pasar untuk keputusan panen. Data pertumbuhan dan lingkungan berasal dari 
+simulasi sandbox internal. Harga ikan lele eceran DKI Jakarta berasal dari Info Pangan Jakarta, 
+https://infopangan.jakarta.go.id/. Portal tersebut dapat diakses publik; izin distribusi ulang belum 
+diverifikasi. Harga tersebut digunakan sebagai acuan pasar dalam proyek dan bukan merupakan 
+harga yang diterima pembudidaya. 
+3.2 Kamus dan audit data 
+ 
+Variabel 
+Tipe dan satuan 
+Peran dan cakupan 
+Sumber 
+dan 
+pemeriksaan 
+Kolam, 
+siklus, 
+tanggal 
+Teks dan tanggal 
+Identitas, 
+urutan 
+sampling 
+Sandbox; 
+periksa 
+keunikan dan urutan 
+per siklus 
+Bobot sampel 
+Desimal, g/ekor 
+Masukan dan target 
+berikutnya; 
+2,53–
+143,23 
+Sampling 
+sandbox; 
+periksa rentang dan 
+pasangan berikutnya 
+Umur 
+dan 
+jeda 
+sampling 
+Numerik, hari 
+Masukan; umur 8–85, 
+jeda 7–15 
+Tanggal 
+sandbox; 
+hitung dalam siklus 
+yang sama 
+Pakan dan kematian 
+Desimal g, bilangan 
+bulat ekor 
+Masukan; pakan per 
+interval, kematian 0–
+2 
+Log 
+sandbox; 
+nol 
+kematian berarti tidak 
+tercatat 
+Target pengelola 
+Desimal, g/ekor 
+Patokan 
+keputusan; 
+120–140 
+Rencana 
+siklus 
+sandbox 
+Suhu, 
+DO, 
+pH, 
+amonia 
+Desimal; °C, mg/L, 
+tanpa satuan, mgN/L 
+Fitur kandidat dan 
+pemantauan 
+Sensor sandbox; cek 
+waktu, 
+posisi, 
+dan 
+empat sesi/posisi per 
+tanggal 
+Harga lele 
+Numerik, Rp/kg 
+Target 
+harga; 
+seri 
+bersih 
+Rp26.320–
+33.082/kg 
+Info Pangan Jakarta; 
+audit tanggal ganda, 
+celah, dan lonjakan 
+Tabel 3.1 Variabel utama 
+ 
+Berkas bersih memuat 350 sampling dari 32 siklus (16 per kolam di K04 dan K05) dan 8.520 
+pembacaan lingkungan. Ada 318 pasangan berurutan; 32 penimbangan terakhir tidak memiliki 
+label berikutnya. Sebanyak 312 interval berjarak tepat tujuh hari. Tiga kematian tercatat pada dua 
+interval. Lingkungan diringkas dari waktu yang tidak melewati sampling agar pembacaan 
+sesudah penimbangan tidak menjadi masukan. 
+14 
+
+===== PAGE 15 =====
+ 
+ 
+ 
+Kolom 
+Tipe, satuan, dan arti 
+Peran 
+serta 
+status 
+pemeriksaan 
+record_id 
+Teks; identitas rekaman 
+pada CSV growth atau 
+lingkungan 
+Penelusuran 
+catatan 
+sandbox; bukan fitur 
+jumlah_ikan_sampel_ekor 
+Integer, ekor; ikan yang 
+ditimbang 
+Konteks 
+keterwakilan; 
+periksa positif dan tidak 
+melebihi populasi 
+sd_bobot_sampel_g 
+Desimal, 
+g; 
+simpangan 
+baku bobot individu 
+Deskriptif; nilai diharapkan 
+nonnegatif, bukan fitur final 
+panjang_rata_rata_sampel_cm 
+Desimal, cm; panjang rata-
+rata sampel 
+Deskriptif; nilai diharapkan 
+positif, bukan fitur final 
+volume_kolam_liter 
+Desimal, L; volume kolam 
+Konteks budidaya; periksa 
+positif dan konsisten dalam 
+siklus 
+jumlah_ikan_ditebar_ekor 
+Integer, 
+ekor; 
+populasi 
+awal 
+Dasar estimasi biomassa; 
+periksa 
+positif 
+dan 
+konsisten dalam siklus 
+bobot_awal_rata_rata_g 
+Desimal, 
+g/ekor; 
+bobot 
+awal tebar 
+Konteks awal; berbeda dari 
+bobot 
+pada 
+sampling 
+pertama 
+posisi_pengamatan 
+Kategori; 
+ATAS 
+atau 
+BAWAH 
+Identitas sensor sandbox; 
+dipadankan 
+dengan 
+jam 
+ukur 
+komoditas, level_harga, wilayah 
+Teks; lele, eceran, DKI 
+Jakarta 
+Identitas seri pasar; tidak 
+digabung 
+dengan 
+harga 
+wilayah atau level lain 
+satuan, sumber 
+Teks; 
+Rp/kg 
+dan 
+Info 
+Pangan Jakarta 
+Metadata 
+seri; 
+sumber 
+publik, izin distribusi ulang 
+belum diverifikasi 
+Tabel 3.2 Rincian kolom identitas dan pendukung 
+  
+Untuk audit awal sandbox, sumber mentahnya adalah dump SQL. Hitungan sampling dan 
+pembacaan sensor yang disebut di bab ini berasal dari subset analitik yang sudah disiapkan dan 
+tidak dipakai untuk menyimpulkan bahwa dump mentah bebas nilai kosong atau duplikasi. Audit 
+awal harga, sebaliknya, mempunyai CSV mentah tersendiri sehingga masalah kualitasnya dapat 
+dilaporkan langsung. 
+15 
+
+===== PAGE 16 =====
+Audit harga mentah menemukan 1.065 baris, satu tanggal ganda, empat tanggal tanpa catatan, 
+dan dua kandidat lonjakan ekstrem. Temuan ini menjadi dasar rencana penanganan: ringkas 
+tanggal ganda dengan median, tinjau celah sebelum interpolasi, dan catat lonjakan sebelum 
+penggantian dengan median lokal. Hasil pembersihan dan jumlah hari analitik dipaparkan di Bab 
+4. 
+Basis data proposal berbeda: 450 baris, 30 siklus, dua kolam K01/K02 dan generator berbasis 
+Gompertz. Dataset final di bagian ini berasal dari ekspor sandbox K04/K05. Oleh karena itu 
+angka ketercapaian target, FCR, dan galat dari proposal tidak digunakan untuk mendeskripsikan 
+data final. 
+3.3 Visualisasi dan temuan awal 
+Gambar berikut merupakan EDA pendahuluan pada subset analitik yang tersedia. Grafik diberi 
+label menurut sumbernya dan tidak digunakan sebagai bukti mutu dump mentah. Grafik harga 
+memakai seri yang telah dirapikan; temuan mutu sebelum perapian merujuk audit CSV mentah di 
+atas. 
+ 
+Gambar 3.1. Bobot rata-rata sampel menurut umur. 
+Temuan 1. Pertumbuhan bobot ikan lele menunjukkan tren peningkatan yang linier seiring 
+pertambahan umur pemeliharaan, dengan lintasan pertumbuhan yang bervariasi pada setiap siklus 
+budidaya. Oleh karena itu, bobot rata-rata dari sampling terakhir digunakan sebagai pembanding 
+utama, dan evaluasi model dilakukan dengan mempertahankan keutuhan data per siklus. 
+Berdasarkan data sampling terakhir, sebanyak satu dari 32 siklus telah mencapai atau melampaui 
+target bobot yang ditetapkan, dengan rata-rata pencapaian sebesar 86,9% dari target. Pada 31 
+siklus lainnya, pencatatan sampling berakhir sebelum ikan mencapai target bobot panen pada 
+penimbangan akhir tersebut. Kondisi ini mencerminkan batas periode pengamatan dan bukan 
+merupakan kegagalan pertumbuhan di luar siklus sampling. Dengan demikian, evaluasi analitis 
+difokuskan pada estimasi bobot sesi berikutnya, sementara estimasi waktu pencapaian target 
+dianalisis secara terpisah. 
+16 
+
+===== PAGE 17 =====
+ 
+Gambar 3.2. Sebaran parameter air pada pembacaan sandbox. 
+Temuan 2. Parameter air yang terrekam menunjukkan variasi sebagai berikut: suhu berkisar 
+antara 26,639–31,315 °C, DO 6,634–8,336 mg/L, pH 6,884–7,382, serta amonia 0–0,283 mgN/L. 
+Mengingat rentang ini belum memadai untuk mengevaluasi kondisi ekstrem, pengujian 
+penggabungan fitur kualitas air sebaiknya dievaluasi dengan membandingkannya terhadap model 
+yang hanya memanfaatkan indikator pertumbuhan. 
+ 
+17 
+
+===== PAGE 18 =====
+Gambar 3.3. Harga harian dan ringkasan bulanan dalam data pemodelan. 
+Temuan 3. Harga harian berfluktuasi dan level antartahun berbeda, sedangkan simpangan rata-
+rata bulanan relatif kecil. Uji harga terakhir dan rata-rata bergerak sebelum memilih metode yang 
+lebih kompleks. Tanggal harga nyata dan tanggal sandbox perlu disimpan serta diberi label 
+terpisah. 
+3.4 Keterbatasan 
+Keterbatasan data simulasi mencakup representasi kolam yang belum mencerminkan variasi 
+lapangan, penggunaan bobot rata-rata sampel, serta ketidakpastian waktu pencapaian target akibat 
+sampling berkala. Selain itu, estimasi populasi hanya memperhitungkan pengurangan tercatat, 
+pembacaan kualitas air belum mencakup nilai minimum harian secara utuh, dan acuan harga 
+eceran Jakarta serta kalender sandbox tidak sepenuhnya identik dengan kondisi pasar maupun 
+tanggal transaksi lokal. 
+3.5 Prapemrosesan 
+Data mentah disimpan sebagai jejak audit. Format data diatur dengan identitas sebagai teks, 
+tanggal sebagai timestamp, dan ukuran sebagai variabel numerik, kemudian diurutkan 
+berdasarkan kolam, siklus, serta waktu. Pemeriksaan duplikasi dilakukan pada kombinasi siklus 
+dan waktu, serta posisi pada data sensor. Ketentuan validasi mencakup nilai positif pada bobot 
+dan volume, nilai logis pada jumlah tebar dan sampel, nilai non-negatif pada pakan dan kematian, 
+serta total kematian yang tidak melebihi jumlah tebar. 
+Pasangan sampling dibentuk dalam siklus yang sama dengan masukan dari penimbangan berjalan 
+atau sebelumnya, sementara awal siklus digunakan sebagai acuan interval bagi sampling pertama. 
+Fitur jeda diisi dengan umur dikurangi satu pada sampling pertama atau menggunakan tujuh hari 
+apabila jeda tidak tersedia, dengan statistik imputasi dan standardisasi yang ditetapkan dari data 
+latih. 
+3.6 Metode analitik 
+Analisis deskriptif membandingkan lintasan bobot per umur dan siklus, distribusi kualitas air, dan 
+perubahan level harga. Untuk interpretasi panen, jumlah hidup diperkirakan dari tebar dikurangi 
+kematian kumulatif; total biomassa diperoleh dengan mengalikan jumlah hidup dan bobot rata-
+rata sampel. Perhitungan berikut menjelaskan indikator; hasil eksperimen dipaparkan di Bab 4. 
+Ikan hidup = jumlah tebar − kematian kumulatif; biomassa (kg) = bobot (g/ekor) × ikan hidup ÷ 
+1.000 
+Contoh: 120 ekor ditebar, 2 kematian tercatat, dan bobot rata-rata sampel 100 g/ekor. Estimasi 
+populasi hidup 118 ekor dan biomassa 11,8 kg. Selisih bobot dua sesi dapat diringkas dengan 
+SGR (%/hari) = 100 × ln(bobot akhir ÷ bobot awal) ÷ jeda. FCR eksploratif pada proposal 
+berbeda cakupannya dan tidak digunakan sebagai metrik pemilihan model akhir; total pakan 
+interval digunakan sebagai fitur prediksi dan acuan biaya tambahan. 
+Regresi linear dan Ridge diuji untuk memperkirakan bobot sesi berikutnya. Ridge menambahkan 
+penalti agar koefisien tidak berubah terlalu tajam. Harga diuji dengan baseline dan rata-rata 
+bergerak serta pembanding kalender. Kedua keluaran dipertemukan melalui nilai jual dan biaya 
+menunggu, dengan harga impas sebagai batas perbandingan. 
+18 
+
+===== PAGE 19 =====
+ 
+3.7 Evaluasi 
+Model pertumbuhan dievaluasi menggunakan target bobot rata-rata pada sampling berikutnya 
+melalui pemisahan siklus secara independen, dengan metrik MAE dan RMSE dalam satuan gram. 
+Model harga dievaluasi menggunakan pemisahan deret waktu berbasis urutan kronologis, dengan 
+metrik MAE (Rp/kg), MAPE, dan cakupan rentang empiris. 
+ 
+Kebutuhan 
+Data dan metode 
+Keluaran 
+Cara uji 
+Menilai pertumbuhan 
+Sampling dan regresi 
+Bobot berikutnya 
+Galat pada siklus 
+tertahan vs bobot 
+terakhir 
+Menilai harga tunggu 
+Seri pasar berurutan 
+Prakiraan 
+dan 
+rentang 
+atau 
+skenario 
+Galat per horizon 
+dan cakupan; cek 
+batas kalender 
+Membandingkan 
+panen 
+Biomassa, harga dan 
+biaya pakan 
+Nilai dua pilihan dan 
+harga impas 
+Hitung manual dan 
+uji sensitivitas 
+Menangani 
+input 
+belum cukup 
+Ketersediaan 
+sampling, harga dan 
+pakan 
+Status dan alasan 
+Uji kolam baru, data 
+kosong 
+dan 
+pergantian siklus 
+Tabel 3.3 Keterlacakan kebutuhan, data, keluaran, dan pengujian 
+  
+ 
+ 
+ 
+ 
+19 
+
+===== PAGE 20 =====
+BAB IV IMPLEMENTASI SISTEM 
+4.1 Lingkungan Implementasi 
+SmartAqua dikembangkan sebagai aplikasi web menggunakan Laravel 13 pada sisi backend serta 
+Svelte 5 dan Inertia.js pada sisi frontend. TypeScript digunakan untuk mendukung pengembangan 
+antarmuka, sedangkan Eloquent digunakan sebagai ORM untuk mengelola interaksi antara aplikasi 
+dan basis data. Penyimpanan data menggunakan MariaDB sebagai basis data relasional. 
+Pengembangan model analitik dilakukan menggunakan Python untuk proses eksperimen, pelatihan, 
+dan evaluasi model. Pada aplikasi, perhitungan dan penerapan model panen dijalankan melalui PHP 
+dengan memanfaatkan parameter model yang disimpan dalam berkas JSON. Pemisahan tersebut 
+memungkinkan eksperimen model dilakukan secara terpisah dari proses operasional aplikasi. 
+Secara keseluruhan, lingkungan pengembangan SmartAqua mengintegrasikan frontend, backend, 
+basis data, simulator budidaya, dan modul analitik untuk mendukung pengelolaan serta pengambilan 
+keputusan panen ikan lele. 
+4.2 Implementasi Simulasi Kolam dan Pengelolaan Data 
+Dashboard SmartAqua dikembangkan sebagai halaman utama untuk mengakses informasi dan 
+aktivitas budidaya ikan lele. Aplikasi menyediakan halaman dashboard, daftar kolam, detail kolam, 
+dan pengaturan yang terintegrasi dengan layanan backend melalui API. 
+Pengelolaan kolam memungkinkan pengguna mengakses informasi kolam dan siklus budidaya yang 
+digunakan dalam proses simulasi maupun pemantauan. Setiap kolam memiliki data pendukung yang 
+mencakup konfigurasi kolam, zona, perangkat, populasi ikan, dan aktivitas pemeliharaan. 
+Pada halaman detail kolam, sistem menyediakan informasi yang berkaitan dengan perkembangan 
+budidaya, meliputi pembacaan sensor, riwayat pemberian pakan, pencatatan sampling, peringatan 
+kondisi kolam, dan rekomendasi panen. Informasi tersebut menjadi dasar bagi pengguna untuk 
+memantau kondisi pemeliharaan dan meninjau hasil analisis yang dihasilkan SmartAqua. 
+Dengan adanya dashboard dan pengelolaan kolam, informasi budidaya dapat diakses melalui satu 
+aplikasi sehingga proses pemantauan dan pengambilan keputusan menjadi lebih terstruktur. 
+4.2.1 Implementasi Basis Data 
+Gambar menunjukkan Entity Relationship Diagram (ERD) yang menggambarkan struktur basis data 
+SmartAqua beserta hubungan antarentitas. Entitas Kolam menjadi pusat pengelolaan data yang 
+terhubung dengan entitas Zona, Perangkat, Ikan, Sampling, Siklus, Alert, dan Rekomendasi. 
+Entitas Zona dan Perangkat digunakan untuk mendukung pemantauan kondisi kolam, sedangkan 
+entitas PembacaanSensor menyimpan nilai parameter kualitas air beserta waktu pengukurannya. 
+Entitas Ikan, Sampling, dan Siklus digunakan untuk menyimpan data individu ikan, riwayat 
+penimbangan, serta informasi siklus budidaya. Data tersebut menjadi dasar analisis pertumbuhan, 
+estimasi biomassa, dan pencapaian target bobot panen. 
+Entitas Alert digunakan untuk menyimpan informasi peringatan berdasarkan kondisi parameter 
+pemantauan, sedangkan entitas Rekomendasi menyimpan status kesiapan panen, skor kesiapan, dan 
+estimasi waktu pencapaian target bobot. 
+20 
+
+===== PAGE 21 =====
+Struktur basis data tersebut mendukung keterhubungan antara data pemantauan kualitas air, 
+pertumbuhan ikan, dan hasil analisis sehingga informasi budidaya dapat dikelola secara terstruktur 
+sebagai dasar pendukung keputusan panen. 
+ 
+ 
+Gambar 4.1. Entity Relationship Diagram (ERD) SmartAqua. 
+ 
+4.2.2 Implementasi Alur Simulasi Budidaya 
+Gambar menunjukkan diagram aktivitas proses simulasi budidaya ikan lele pada sistem 
+SmartAqua. Proses dimulai dengan pemilihan kolam dan siklus budidaya aktif, kemudian sistem 
+menjalankan simulasi dengan interval 10 menit waktu virtual. 
+Pada setiap interval, sistem memperbarui kondisi lingkungan kolam yang meliputi suhu, oksigen 
+terlarut (DO), pH, amonia, dan ketinggian air. Simulator juga memperbarui pergerakan dan 
+pertumbuhan ikan berdasarkan laju pertumbuhan spesifik (Specific Growth Rate atau SGR), serta 
+menjalankan pemberian pakan sesuai jadwal. Selanjutnya, sensor virtual melakukan pembacaan 
+kondisi lingkungan dan mengevaluasi nilai parameter berdasarkan ambang batas yang ditetapkan. 
+Sistem kemudian mengevaluasi pencapaian target bobot ikan. Apabila target telah tercapai, kolam 
+ditandai siap panen. Apabila target belum tercapai, sistem memperbarui rekomendasi dan informasi 
+pada dashboard, kemudian menyimpan hasil pembacaan sensor, log harian, dan peringatan kondisi 
+kolam ke dalam basis data. 
+Alur simulasi tersebut memungkinkan sistem menghasilkan data budidaya secara dinamis dan 
+menyediakan informasi perkembangan pertumbuhan serta kondisi lingkungan kolam sebagai dasar 
+evaluasi kesiapan panen oleh pengelola. 
+21 
+
+===== PAGE 22 =====
+ 
+Gambar 4.2. Diagram Aktivitas Simulasi Budidaya SmartAqua. 
+   
+4.3 Implementasi Dashboard dan Pengelolaan Kolam 
+Antarmuka pengguna SmartAqua Lele diimplementasikan dalam bentuk aplikasi berbasis web yang 
+dirancang untuk membantu pengelola budidaya dalam memantau kondisi kolam, mengamati 
+perkembangan pertumbuhan ikan, dan memperoleh rekomendasi kesiapan panen. Implementasi 
+antarmuka mengacu pada kebutuhan pengguna dan rancangan sistem dalam proposal, dengan 
+pengembangan fitur berupa pemantauan sensor virtual, simulasi operasional kolam, serta penyajian 
+informasi pendukung keputusan panen. 
+Antarmuka mengintegrasikan data lingkungan, populasi, dan hasil penimbangan ikan sehingga 
+pengelola dapat memperoleh informasi budidaya secara terpusat. Berikut merupakan hasil 
+implementasi antarmuka aplikasi SmartAqua Lele. 
+4.3.1 Halaman Beranda (Dashboard) 
+Halaman beranda merupakan halaman utama yang menyajikan ringkasan kondisi operasional seluruh 
+kolam budidaya. Informasi yang ditampilkan meliputi jumlah kolam aktif, populasi ikan hidup, 
+volume air, jumlah peringatan baru, serta persentase capaian sampling terhadap target bobot panen. 
+Halaman ini juga menampilkan kinerja setiap kolam, peringatan kondisi lingkungan, dan ringkasan 
+rekomendasi kesiapan panen. Penyajian informasi tersebut membantu pengelola mengidentifikasi 
+kolam yang memerlukan perhatian lebih lanjut tanpa harus membuka halaman detail setiap kolam. 
+Implementasi halaman beranda mendukung kebutuhan pengguna dalam memperoleh informasi 
+perkembangan budidaya dan rekomendasi kesiapan panen secara ringkas sebagaimana direncanakan 
+dalam proposal. 
+ 
+22 
+
+===== PAGE 23 =====
+ 
+Gambar 4.3. Antarmuka halaman beranda SmartAqua Lele. 
+ 
+4.3.2 Halaman Daftar Kolam 
+Halaman daftar kolam digunakan untuk mengelola dan memantau kolam budidaya yang terdaftar 
+dalam sistem. Setiap kolam ditampilkan dalam bentuk kartu yang memuat identitas kolam, jenis ikan, 
+status operasional, populasi ikan hidup, volume air, dan tinggi air. 
+Pengelola dapat menambahkan kolam baru, mengubah informasi kolam, mengakses halaman detail, 
+mencatat hasil penimbangan, serta menghapus kolam. Pada skenario implementasi yang ditampilkan, 
+sistem menggunakan Kolam C07 dengan komoditas ikan lele Sangkuriang sebagai objek simulasi 
+budidaya. 
+Halaman ini mendukung pengelolaan data budidaya berdasarkan masing-masing kolam sehingga 
+pemantauan dan analisis dapat dilakukan secara lebih terstruktur. 
+ 
+ 
+Gambar 4.4. Antarmuka halaman daftar kolam budidaya. 
+23 
+
+===== PAGE 24 =====
+ 
+4.3.3 Halaman Pengaturan 
+Halaman pengaturan menyediakan fasilitas bagi pengelola untuk menentukan parameter operasional 
+yang digunakan dalam pemantauan dan evaluasi kesiapan panen. Parameter tersebut meliputi target 
+bobot ikan, batas minimum oksigen terlarut (DO), serta batas minimum dan maksimum pH air. 
+Pada skenario yang ditampilkan, target bobot panen ditetapkan sebesar 100 gram per ekor, batas 
+minimum DO sebesar 3 mg/L, dan rentang pH sebesar 6,5–8,5. Parameter target bobot digunakan 
+sebagai acuan dalam menghitung persentase pencapaian pertumbuhan ikan, sedangkan batas kualitas 
+air digunakan dalam pemantauan kondisi lingkungan kolam. 
+Fitur ini memberikan fleksibilitas kepada pengelola dalam menentukan target budidaya dan parameter 
+pemantauan sesuai kebutuhan operasional. 
+ 
+Gambar 4.5. Antarmuka pengaturan parameter budidaya. 
+ 
+4.3.4 Halaman Detail Kolam dan Simulasi Operasional 
+Halaman detail kolam menyajikan informasi operasional secara lebih terperinci, meliputi identitas 
+kolam, jumlah perangkat aktif, zona pemantauan, volume air, populasi ikan hidup, dan waktu virtual 
+simulasi. 
+Pada halaman ini terdapat fitur sandbox operasional yang memungkinkan proses budidaya 
+disimulasikan tanpa harus menunggu waktu pemeliharaan sebenarnya. Simulasi memperbarui kondisi 
+lingkungan, pertumbuhan ikan, pemberian pakan, serta pembacaan sensor berdasarkan interval waktu 
+virtual. 
+Berdasarkan hasil implementasi, simulasi berjalan dengan interval 10 menit virtual dan menyediakan 
+pengaturan percepatan waktu hingga 10 kali. Fitur auto-pilot digunakan untuk menjalankan proses 
+simulasi, termasuk pemberian pakan, penimbangan, dan kelanjutan siklus budidaya. 
+24 
+
+===== PAGE 25 =====
+Pengembangan fitur ini memungkinkan pengujian aliran data dan mekanisme rekomendasi kesiapan 
+panen dilakukan tanpa menggunakan kolam maupun perangkat IoT fisik. 
+ 
+ 
+Gambar 4.6. Antarmuka detail kolam dan kontrol simulasi operasional. 
+ 
+4.4 Implementasi Monitoring Sensor dan Kualitas Air 
+Visualisasi topologi kolam menampilkan representasi kondisi kolam, distribusi perangkat sensor, dan 
+populasi ikan dalam satu tampilan. Pemantauan lingkungan dibagi menjadi dua zona, yaitu zona atas 
+dan zona bawah, untuk menggambarkan kemungkinan perbedaan kondisi kualitas air pada kedalaman 
+yang berbeda. 
+Parameter yang dipantau meliputi suhu, pH, oksigen terlarut (DO), amonia (NH₃), dan ketinggian air. 
+Selain itu, visualisasi menampilkan perangkat pemberi pakan virtual dan informasi jumlah ikan hidup. 
+Status perangkat dan kondisi lingkungan dibedakan melalui indikator warna dan keterangan normal, 
+waspada, serta kritis. Penyajian tersebut membantu pengelola mengidentifikasi parameter lingkungan 
+yang memerlukan perhatian serta mengetahui zona tempat kondisi tersebut terjadi. 
+Visualisasi ini merupakan pengembangan dari rancangan awal proposal yang sebelumnya berfokus 
+pada penyajian informasi kualitas air sebagai indikator pendukung keputusan. 
+ 
+ 
+25 
+
+===== PAGE 26 =====
+ 
+Gambar 4.7. Antarmuka visualisasi topologi kolam dan sensor virtual. 
+ 
+ 
+Halaman riwayat kualitas air dan populasi menyajikan perkembangan parameter lingkungan dan 
+kondisi budidaya dalam bentuk grafik deret waktu. Informasi yang ditampilkan mencakup suhu, pH, 
+oksigen terlarut, amonia, ketinggian air, dan bobot rata-rata ikan. 
+Grafik menyediakan pilihan rentang waktu pengamatan serta fasilitas untuk menampilkan atau 
+menyembunyikan parameter tertentu. Garis utuh merepresentasikan pengamatan pada zona atas, 
+sedangkan garis putus-putus merepresentasikan pengamatan pada zona bawah. 
+Nilai pada grafik dinormalisasi agar parameter dengan satuan dan rentang pengukuran berbeda dapat 
+ditampilkan secara bersamaan. Nilai aktual setiap parameter tetap disajikan pada bagian indikator 
+operasional. 
+Fitur ini membantu pengelola mengamati perubahan kondisi lingkungan selama pemeliharaan dan 
+mengidentifikasi anomali yang berpotensi berkaitan dengan kondisi pertumbuhan ikan. Sistem juga 
+menyediakan fasilitas ekspor dataset untuk mendukung evaluasi dan analisis lebih lanjut. 
+26 
+
+===== PAGE 27 =====
+ 
+Gambar 4.8. Antarmuka grafik riwayat kualitas air dan populasi ikan. 
+ 
+4.5 Implementasi Analisis Pertumbuhan 
+Antarmuka ini menyajikan riwayat siklus budidaya dan perkembangan bobot rata-rata ikan 
+berdasarkan hasil penimbangan berkala. Grafik menampilkan hubungan antara waktu penimbangan 
+dan bobot rata-rata ikan, disertai garis target bobot panen sebagai acuan evaluasi. 
+Pada skenario simulasi yang ditampilkan, terdapat empat sesi penimbangan dengan bobot rata-rata 
+terakhir sebesar 88,4 gram per ekor dan target panen sebesar 100 gram per ekor. Hasil tersebut 
+menunjukkan bahwa ikan telah mencapai 88,4% dari target bobot yang ditetapkan. 
+27 
+
+===== PAGE 28 =====
+ 
+Gambar 4.9. Antarmuka riwayat siklus dan grafik hasil penimbangan ikan. 
+ 
+ 
+4.6 Implementasi Prediksi dan Rekomendasi Kesiapan Panen 
+Antarmuka rekomendasi kesiapan panen merupakan keluaran utama sistem pendukung keputusan 
+SmartAqua Lele. Sistem menyajikan status kesiapan panen, perkiraan waktu pencapaian target bobot, 
+alasan rekomendasi, serta grafik perkembangan dan estimasi pertumbuhan ikan. Status Pencapaian 
+target bobot Belum siap Kurang dari 85% Hampir siap 85% hingga kurang dari 100% Siap panen 
+Minimal 100% 
+28 
+
+===== PAGE 29 =====
+ 
+Gambar 4.10. Rekomendasi kesiapan panen dan estimasi pencapaian target bobot. 
+ 
+4.7 Implementasi Analisis Ekonomis Panen 
+Antarmuka ini dirancang untuk mendukung pengambilan keputusan panen dengan 
+mempertimbangkan aspek ekonomi dan kondisi operasional. Bagian pertama menyajikan harga jual, 
+estimasi biomassa, dan perkiraan pendapatan kotor melalui perbandingan skenario panen sekarang 
+atau menunggu hingga target bobot tercapai. Bagian kedua menyajikan kondisi kualitas air, meliputi 
+suhu, DO, pH, dan amonia, serta daftar persiapan panen. 
+Antarmuka informasi harga dan persiapan panen pada gambar ini masih berupa mockup dan 
+belum sepenuhnya terintegrasi dengan tampilan aplikasi. Perhitungan ekonomi panen dijelaskan 
+dan diuji sebagai modul analitik tersendiri; karena itu, mockup tersebut tidak diperlakukan 
+sebagai bukti bahwa seluruh alur ekonomi telah tersedia pada antarmuka operasional. 
+29 
+
+===== PAGE 30 =====
+ 
+Gambar 4.11. Antarmuka informasi harga jual dan persiapan panen. 
+4.8 Perubahan Implementasi dari Proposal 
+Tabel berikut membedakan rancangan awal dari implementasi yang dapat dibuktikan dalam 
+dokumen. Alasan yang tidak tercatat dinyatakan demikian dan tidak disimpulkan dari hasil akhir. 
+Aspek 
+Proposal Awal 
+Implementasi 
+Akhir 
+Alasan 
+Perubahan 
+Dampak 
+Sumber data 
+450 baris, 30 
+siklus, 
+kolam 
+K01/K02; 
+generator 
+Gompertz. 
+350 
+sampling 
+dari 32 siklus 
+K04/K05, 8.520 
+pembacaan 
+lingkungan, dan 
+seri harga Info 
+Pangan Jakarta. 
+Alasan 
+perpindahan 
+dataset 
+tidak 
+tercatat; laporan 
+menyatakan data 
+final berasal dari 
+ekspor sandbox. 
+Hasil 
+proposal 
+awal 
+tidak 
+digabungkan 
+dengan evaluasi 
+akhir. 
+Prediksi 
+pertumbuhan 
+Ekstrapolasi 
+linear tiga sesi 
+dan 
+log-linear 
+diuji 
+pada 
+dataset proposal. 
+Regresi 
+linear 
+terpilih 
+setelah 
+pembandingan 
+fitur dan validasi 
+bertingkat 
+per 
+siklus; aplikasi 
+memakai 
+parameter model 
+JSON 
+melalui 
+PHP. 
+Dataset 
+dan 
+protokol 
+evaluasi 
+akhir 
+berbeda 
+dari 
+proposal. 
+MAE/RMSE 
+akhir mengukur 
+prediksi 
+bobot 
+sampling 
+berikutnya pada 
+data sintetis. 
+Pemantauan 
+Rancangan 
+pemantauan 
+kualitas 
+air 
+sebagai 
+informasi 
+pendukung. 
+Simulator 
+C07 
+memakai sensor 
+virtual di zona 
+atas dan bawah; 
+belum 
+menggunakan 
+IoT fisik. 
+Perluasan 
+fitur 
+implementasi; 
+alasan 
+khusus 
+tidak tercatat. 
+Sistem 
+mendemonstrasi
+kan alur sensor 
+tanpa 
+validasi 
+perangkat fisik. 
+Ekonomi panen 
+Proposal 
+awal 
+berfokus 
+pada 
+Modul 
+analitik 
+membandingkan 
+Dokumen 
+menyebut 
+Analisis 
+ekonomi 
+dapat 
+30 
+
+===== PAGE 31 =====
+kesiapan panen 
+berdasarkan 
+pertumbuhan 
+dan 
+waktu 
+target. 
+panen sekarang 
+dan menunggu, 
+menggunakan 
+harga 
+acuan, 
+biaya pakan, dan 
+harga 
+impas; 
+sebagian 
+tampilan 
+ekonomi masih 
+mockup. 
+pengembangan 
+untuk 
+memasukkan 
+harga 
+jual, 
+waktu, 
+dan 
+persiapan; 
+masukan dosen 
+spesifik 
+tidak 
+terdokumentasi. 
+ditelusuri tetapi 
+harga lokal dan 
+biaya 
+lengkap 
+belum terwakili. 
+Validasi 
+Rencana 
+pengujian 
+prototipe 
+dan 
+data sintetis. 
+Evaluasi 
+memakai 
+pasangan 
+sampling 
+dan 
+siklus tertahan, 
+uji 
+kesetaraan 
+rumus 
+314 
+kasus, 
+serta 
+demonstrasi 
+kolam C07. 
+Pengujian aktual 
+dicatat 
+setelah 
+implementasi. 
+Belum 
+membuktikan 
+kinerja 
+pada 
+budidaya nyata. 
+Tabel 4.1 Perubahan implementasi dari proposal awal 
+ 
+ 
+BAB V PENGUJIAN DAN EVALUASI 
+5.1 Hasil Analisis Data dan Pemodelan 
+5.1.1 Rancangan Analitik yang Dievaluasi 
+Sistem membandingkan nilai panen pada sampling terakhir dengan nilai menunggu hingga bobot 
+target. Regresi pertumbuhan memperkirakan bobot sampling berikutnya; model harga 
+memperkirakan tingkat harga pasar; aturan ekonomi menghitung harga impas. Target bobot 
+ditetapkan pengelola, dan hasil analitik merupakan bahan pertimbangan, bukan perintah panen. 
+5.1.2 Data dan Hasil Audit 
+Bab II mendokumentasikan sumber awal, masalah kualitas yang perlu diperiksa, dan rencana 
+penanganannya. Bagian ini mendokumentasikan hasil setelah prapemrosesan: ekspor sandbox 
+disusun menjadi seri sampling dan lingkungan bersih; seri harga diringkas per tanggal dan 
+ditangani untuk celah serta lonjakan. Jumlah observasi berikut adalah cakupan analisis setelah 
+penyiapan, bukan hitungan dump mentah. 
+ 
+Data 
+Cakupan dan sumber 
+Peran 
+Pertumbuhan 
+350 sampling, K04 dan K05, 
+32 siklus sandbox 
+318 
+pasangan 
+sampling 
+berurutan berlabel 
+31 
+
+===== PAGE 32 =====
+Lingkungan 
+8.520 pembacaan sandbox: 
+suhu, DO, pH, amonia 
+Eksperimen tambahan dan 
+pemantauan air 
+Harga 
+Info Pangan Jakarta; lele 
+eceran DKI Jakarta, Rp/kg 
+1.068 hari kalender bersih 
+untuk eksperimen hingga 3 
+Des 2026; 1.071 hari di 
+aplikasi hingga 6 Des 2026 
+Tabel 5.1 Data yang dipakai pada implementasi akhir 
+Eksperimen memakai CSV bersih dari sandbox. Pada data pertumbuhan 312 dari 318 pasangan 
+berjarak tujuh hari, sisanya 10, 11, atau 15 hari. Tiga kematian tercatat dalam 32 siklus; nol 
+berarti tidak ada kematian tercatat. Harga mentah memuat 1.065 baris, satu tanggal ganda, empat 
+tanggal kosong, dan dua lonjakan ekstrem yang ditandai pada 7 dan 9 Mei 2025. Notebook 
+mengambil median untuk tanggal ganda, menginterpolasi tanggal kosong dan mengganti lonjakan 
+dengan median lokal. Harga pasar berasal dari catatan nyata; nilai hasil pengolahan perlu 
+dibedakan dari observasi langsung. 
+ 
+Masukan 
+Arti 
+W (g/ekor) 
+Bobot rata-rata sampel saat evaluasi 
+Umur (hari) 
+Selisih dari awal siklus + 1 
+Jeda (hari) 
+Hari sejak sampling sebelumnya 
+Pakan (g) 
+Total log pakan pada interval, bukan dosis 
+harian 
+Mati (ekor) 
+Kematian pada interval berdasarkan tanggal 
+tercatat 
+Tabel 5.2 Masukan regresi dan satuan 
+  
+32 
+
+===== PAGE 33 =====
+ 
+ 
+Gambar 5.1. Bobot sampel meningkat seiring umur dalam sandbox. 
+ 
+Berkas 
+Baris 
+Kolom 
+Sel 
+kosong 
+Kunci 
+ganda 
+growth_management_lele_sandbox_v5_cleaned.csv 
+350 
+15 
+0 
+0 
+environment_lele_sandbox_v5_cleaned.csv 
+8520 
+10 
+0 
+0 
+harga_lele_jakarta_harian_cleaned.csv 
+1068 
+7 
+0 
+0 
+Tabel 5.3 Audit keluaran prapemrosesan 
+5.2 Evaluasi Model Pertumbuhan 
+5.2.1 Eksperimen 1 — Penyaringan Fitur dan Baseline 
+Proposal membandingkan linear tiga sesi dengan log-linear pada data generator K01/K02. MAE 
+bobot yang dilaporkan saat itu masing-masing 5,56 g dan 65,25 g. Angka proposal tidak dapat 
+dibandingkan langsung dengan hasil akhir karena data, horizon evaluasi, dan protokol pemisahan 
+berbeda. Eksperimen akhir dimulai ulang pada sandbox K04/K05 dengan pertanyaan: apakah 
+riwayat pertumbuhan cukup dan apakah pembacaan air menambah daya prediksi? 
+Empat konfigurasi diuji: persistence, Ridge α = 1 dengan fitur pertumbuhan, Ridge dengan fitur 
+air saja, dan Ridge dengan kedua kelompok fitur. Semua dibandingkan pada target bobot 
+sampling berikutnya dan pemisahan lima lipatan per siklus. Air diringkas dari pembacaan tujuh 
+hari terakhir sampai waktu sampling; suhu, DO, pH dan amonia tidak boleh berasal dari 
+sesudahnya. 
+Konfigurasi awal 
+MAE (g) 
+RMSE (g) 
+R² 
+Growth saja 
+2,316 
+3,667 
+0,9895 
+33 
+
+===== PAGE 34 =====
+Growth + environment 2,379 
+3,751 
+0,9890 
+Persistence 
+11,271 
+13,792 
+0,8514 
+Environment saja 
+15,747 
+20,340 
+0,6768 
+  
+Pertumbuhan saja menghasilkan galat terkecil pada penyaringan; air saja bahkan kalah dari 
+persistence. Agar perbandingan tidak bergantung pada satu nilai regularisasi, dua konfigurasi 
+berbasis pertumbuhan diteruskan ke validasi bertingkat. 
+5.2.2 Eksperimen 2 — Validasi Bertingkat dan Konsistensi Antar-Siklus 
+Baris 
+terakhir 
+tiap 
+siklus tidak mempunyai target sampling berikutnya. Evaluasi 
+mengelompokkan baris berdasarkan siklus agar siklus uji tidak ikut melatih model. Pada nested 
+validation, konfigurasi dipilih di lipatan dalam dan galat dihitung pada lipatan luar. Baseline 
+persistence menggunakan bobot terakhir. MAE mengukur selisih absolut rata-rata, RMSE 
+memberi bobot lebih besar pada kesalahan besar, dan R² menilai variasi yang dijelaskan relatif 
+terhadap prediksi rata-rata. 
+ 
+Fitur 
+MAE (g) 
+RMSE (g) 
+R² 
+Pertumbuhan 
+2,311 
+3,693 
+0,9893 
+Pertumbuhan + air 
+2,369 
+3,782 
+0,9888 
+Persistence 
+11,271 
+13,792 
+0,8514 
+Tabel 5.4 Evaluasi utama pada siklus yang ditahan 
+  
+Model pertumbuhan saja unggul pada empat dari lima lipatan. Variasi kondisi air terbatas 
+merupakan kemungkinan penjelas, bukan hasil uji sebab-akibat. Sensor tetap berguna untuk 
+pemantauan; suhu, DO, pH dan amonia tidak mengubah rumus harga impas. MAE kelompok 
+bobot aktual terendah 0,52 g dan kelompok tertinggi 4,95 g. Karena validasi menahan siklus dari 
+dua kolam yang sama, hasilnya belum menunjukkan ketepatan pada kolam baru di lapangan. 
+Lipatan luar 
+Growth (g) 
+Growth + air (g) 
+Selisih gabungan − 
+Growth (g) 
+1 
+2,016 
+2,068 
+0,053 
+2 
+2,133 
+2,176 
+0,044 
+3 
+2,890 
+2,935 
+0,045 
+4 
+2,190 
+2,343 
+0,153 
+5 
+2,283 
+2,282 
+-0,001 
+Tabel 5.5 Perbandingan galat lipatan luar pada nested validation 
+  
+5.2.3 Eksperimen 3 — Pemilihan Konfigurasi dan Pemeriksaan Galat 
+Konfigurasi 
+MAE (g) 
+RMSE (g) 
+34 
+
+===== PAGE 35 =====
+LinearRegression 
+(tanpa 
+regularisasi) 
+2,306 
+3,694 
+Ridge (alpha=1e-06) 
+2,306 
+3,694 
+Ridge (alpha=0.0001) 
+2,306 
+3,694 
+Ridge (alpha=0.01) 
+2,306 
+3,693 
+Ridge (alpha=0.1) 
+2,307 
+3,690 
+Ridge (alpha=1) 
+2,316 
+3,667 
+Ridge (alpha=10) 
+2,446 
+3,703 
+Ridge (alpha=100) 
+4,304 
+5,797 
+Ridge (alpha=1000) 
+17,560 
+20,829 
+Tabel 5.6 Hasil seleksi parameter regularisasi model regresi 
+  
+Seleksi ini menggunakan GroupKFold pada seluruh pasangan untuk menentukan konfigurasi 
+akhir. Regresi linear tanpa regularisasi dipilih; Ridge dengan α kecil memberikan MAE hampir 
+sama, sedangkan regularisasi besar meningkatkan galat. Skor seleksi bukan evaluasi independen; 
+angka utama tetap berasal dari lipatan luar nested validation. Pemeriksaan residual menunjukkan 
+rata-rata bias hanya +0,038 g, tetapi bias kecil tidak menjamin tiap prediksi tepat: MAE per 
+kelompok bobot berturut-turut 0,52; 1,10; 2,67; dan 4,95 g. 
+5.2.4 Rumus dan Contoh Substitusi 
+Pipeline akhir menggunakan imputasi median, standardisasi, dan regresi linear. Koefisien di 
+bawah sudah dikembalikan ke satuan asli. PHP memakai parameter presisi penuh; batas fitur latih 
+di aplikasi adalah pengaman ekstrapolasi. 
+W berikutnya = 14,5061 + 0,504893W − 2,130701 × jeda + 0,257441 × umur + 0,0155533 × 
+pakan + 3,987009 × mati 
+Contoh: W = 106,769 g; jeda = 7 hari; umur = 78 hari; pakan tercatat = 4.131,46 g, dibatasi 
+menjadi 3.945,82 g untuk regresi; mati = 0. Substitusi menghasilkan sekitar 134,95 g. Tanda 
+positif koefisien kematian bukan bukti bahwa kematian meningkatkan pertumbuhan. 
+Laju log-harian = ln(134,95 ÷ 106,769) ÷ 7 ≈ 0,03346 per hari 
+Hari menuju target = ln(133,5 ÷ 106,769) ÷ 0,03346 ≈ 6,68 hari sandbox 
+Laju dianggap konstan untuk estimasi tersebut. Model dilatih untuk satu sampling berikutnya 
+(jeda teramati 7–15 hari), sehingga tanggal menuju target merupakan ekstrapolasi yang dibatasi 
+hingga 60 hari dalam implementasi. Ketika bobot tidak diperkirakan naik, estimasi waktu tidak 
+diberikan. Bobot akhir sampling rata-rata 86,9% dari target; galat tanggal mencapai target belum 
+divalidasi secara terpisah. 
+5.3 Evaluasi Prakiraan Harga 
+5.3.1 Eksperimen 4 — Perbandingan Pendekatan Harga 
+Model diuji pada 89 tanggal asal berjarak tujuh hari. Pada masing-masing asal, target berada 1, 7, 
+14, 30, atau 45 hari kemudian. Harga terakhir menjadi baseline. Rata-rata tujuh dan 30 hari 
+menguji kompromi antara respons dan kestabilan; seasonal naive menguji acuan mingguan; drift 
+35 
+
+===== PAGE 36 =====
+meneruskan perubahan level; Ridge menguji fitur kalender dan lag. Tabel menunjukkan MAPE 
+dari artefak backtest, dalam persen. 
+Model 
+1 
+7 
+14 
+30 
+45 
+Drift 30 hari 
+1,43 
+1,83 
+2,32 
+3,44 
+4,06 
+Naive (harga 
+terakhir) 
+1,39 
+1,64 
+1,77 
+2,06 
+1,95 
+Rata-rata 
+30 
+hari 
+1,35 
+1,31 
+1,39 
+1,70 
+1,58 
+Rata-rata 
+7 
+hari 
+1,32 
+1,35 
+1,38 
+1,66 
+1,53 
+Ridge 
+kalender 
+3,29 
+3,68 
+3,87 
+4,26 
+4,44 
+Seasonal naive 
+(7 hari) 
+1,84 
+1,89 
+1,88 
+2,26 
+1,90 
+Tabel 5.7 Perbandingan MAPE model prakiraan harga 
+  
+Rata-rata bergerak lebih baik daripada harga terakhir pada horizon yang diuji. Jendela tujuh hari 
+sedikit unggul pada beberapa horizon; jendela 30 hari dipilih agar proyeksi level lebih stabil, 
+bukan karena selalu memiliki MAPE terendah. Hasil Ridge hanya bersifat diagnostik: fitur lag 
+pada tanggal target dan pembersihan berpusat pada notebook harus diaudit ulang terhadap tanggal 
+asal sebelum menganggap perbandingan ini sepenuhnya bebas kebocoran waktu. 
+5.3.2 Eksperimen 5 — Kalibrasi Rentang dan Skenario Musiman 
+Pembaruan mengambil harga dari Info Pangan Jakarta, menyimpan atau memperbarui baris per 
+tanggal, lalu menggeser jendela rata-rata. Tersedia tombol manual; jadwal harian Laravel hanya 
+berjalan jika scheduler aktif. Prakiraan level dihitung dengan menjumlahkan 30 harga terakhir 
+dan membaginya dengan 30. Rentang empiris menggunakan kuantil 5% dan 95% perubahan log-
+harga historis untuk horizon yang relevan. 
+Batas bawah/atas = rata-rata 30 hari × exp(kuantil perubahan log-harga) 
+ 
+Horizon (hari) 
+MAE (Rp/kg) 
+MAPE 
+Cakupan empiris 
+1 
+398 
+1,35% 
+86,5% 
+7 
+393 
+1,31% 
+89,9% 
+14 
+418 
+1,39% 
+93,3% 
+30 
+507 
+1,70% 
+88,8% 
+45 
+475 
+1,58% 
+87,6% 
+Tabel 5.8 Backtest rolling origin rata-rata 30 hari 
+  
+Rata-rata 30 hari dipilih untuk stabilitas. Pada horizon 7 hari MAPE-nya 1,31%, dibanding harga 
+terakhir 1,64% dan Ridge kalender 3,68%; rata-rata 7 hari sedikit unggul pada beberapa horizon 
+lain. Angka di tabel berasal dari backtest awal; selisih antarmodel kecil bukan jaminan 
+36 
+
+===== PAGE 37 =====
+keunggulan di pasar baru. Pembersihan berpusat dan keselarasan waktu fitur harus diperiksa 
+ulang sebelum mengklaim validasi prospektif. Evaluasi operasional membandingkan prakiraan 
+yang benar-benar dicatat sebelum target dengan observasi yang terbit kemudian, per horizon dan 
+terhadap baseline. 
+ 
+ 
+Gambar 5.2. Seri harga eceran dan pola bulanan dalam data pemodelan. 
+Sampling dan pertumbuhan berjalan pada tanggal sandbox; pengunduhan harga mengikuti 
+tanggal nyata. Evaluasi historis memakai riwayat sampai tanggal sampling jika tercakup. Jika 
+sandbox lebih maju, harga terakhir dipakai sebagai acuan bertanggal. Jarak untuk memilih 
+rentang dihitung dari harga terakhir yang dipakai sampai tanggal target; dalam batas 45 hari 
+sistem memakai prakiraan, sedangkan di atasnya memakai skenario musiman tanpa rentang. 
+Contoh: target virtual 8 Des dengan harga terakhir 5 Des berjarak tiga hari; target 9 Feb 2027 
+dengan acuan yang sama berjarak 66 hari, sehingga memakai skenario. 
+5.4 Evaluasi Analisis Ekonomi Panen 
+5.4.1 Eksperimen 6 — Reproduksi Keputusan dan Sensitivitas Harga 
+Biomassa = bobot rata-rata per ekor × jumlah ikan hidup ÷ 1.000. Harga impas menyetarakan 
+pendapatan sekarang dengan pendapatan saat target setelah biaya pakan tambahan. Biaya tersebut 
+diproyeksikan dari laju pakan tercatat, lama menunggu, dan asumsi Rp13.000/kg pakan; biaya 
+panen, transportasi, dan perubahan populasi selama menunggu belum dimodelkan. 
+Harga impas = (biomassa sekarang × harga acuan + biaya pakan menunggu) ÷ biomassa target 
+Pada contoh dengan 120 ikan hidup, biomassa sekarang sekitar 12,81 kg dan pada target 16,02 
+kg. Dengan harga acuan Rp31.225/kg pada 5 Des 2026, nilai sekarang sekitar Rp400.063 dan 
+perkiraan biaya tunggu Rp51.234. Harga impas sekitar Rp28.171/kg, atau 9,8% di bawah harga 
+acuan. Pada harga impas kedua pilihan setara menurut asumsi. Jika seluruh rentang harga di atas 
+impas, hasil mendukung menunggu; jika di bawah, panen sekarang; jika melintasi, belum pasti. 
+37 
+
+===== PAGE 38 =====
+Harga skenario dibaca sebagai ilustrasi. Harga eceran bukan tawaran harga di tingkat 
+pembudidaya. 
+  
+Gambar 5.3. Uji sensitivitas pada titik keputusan terakhir delapan siklus. 
+Jika harga turun 5%, enam dari delapan skenario lebih baik menunggu; jika turun 10%, tinggal 
+dua. Titik impas rata-rata berada di sekitar penurunan 6% untuk sampel skenario tersebut. Ini 
+bukan ambang umum. Uji retrospektif 79 titik menghasilkan kecocokan 97,5%, tetapi strategi 
+selalu menunggu juga cocok pada 77 dari 79 titik; evaluasi memakai biomassa dan pakan interval 
+berikutnya dari sandbox, sehingga bukan validasi keputusan langsung di lapangan. 
+Perubahan harga 
+Menunggu dari 8 
+Selisih rata-rata menunggu 
+− sekarang (Rp) 
+-20% 
+0 
+-56502 
+-15% 
+0 
+-36246 
+-10% 
+2 
+-15990 
+-5% 
+6 
+4266 
+0% 
+8 
+24522 
+5% 
+8 
+44778 
+10% 
+8 
+65034 
+Tabel 5.9 Analisis sensitivitas perubahan harga terhadap keputusan panen 
+  
+Uji sensitivitas hanya mengubah harga tunggu; biomassa dan biaya pakan dipertahankan untuk 
+melihat pengaruh harga secara terpisah. Uji 79 titik memakai harga historis nyata dan hasil 
+pertumbuhan simulasi pada interval berikutnya. Penjumlahan nilai antar-titik bukan omzet karena 
+keputusan pada siklus yang sama saling bertumpang tindih. 
+5.5 Konsistensi Implementasi dan Batas Klaim 
+38 
+
+===== PAGE 39 =====
+5.5.1 Eksperimen 7 — Kesetaraan Perhitungan dan Kondisi Batas 
+Laravel membaca sampling, siklus yang sesuai, pakan dan kematian. ModelPanen menjalankan 
+rumus PHP dan parameter JSON tanpa Python pada server. Halaman Rencana Panen 
+menampilkan riwayat dan proyeksi bobot, tanggal dan sumber harga, serta hitungan impas. Saat 
+belum ada sampling, rekomendasi belum tersedia; timbang pertama minimal tujuh hari setelah 
+tebar. Ketika biaya tunggu tidak dapat diperkirakan karena catatan pakan tidak tersedia, hasil 
+ekonomi harus dibaca sesuai status ketersediaan data. 
+Pengujian yang terdokumentasi mencakup kesetaraan PHP dan referensi Python pada 314 kasus, 
+pemilihan siklus berdasarkan tanggal sampling, serta pergantian prakiraan ke skenario saat 
+horizon melewati batas. Kesetaraan implementasi membuktikan reproduksi perhitungan. Kinerja 
+ekonomi di lapangan tetap memerlukan sampling nyata, harga jual lokal dan biaya aktual. 
+ 
+Skenario 
+Hasil yang diperiksa 
+Makna 
+Porting rumus ke PHP 
+314 
+kasus 
+pembanding 
+dengan 
+referensi 
+Python; 
+hasil cocok pada kasus uji 
+Memeriksa 
+perhitungan, 
+bukan akurasi prediksi 
+Kolam baru 
+Tanpa hasil timbang, sistem 
+memberi alasan data belum 
+tersedia 
+Tidak 
+membuat 
+perkiraan 
+dari bobot tebar saja 
+Pergantian siklus 
+Sampling 
+lama mengikuti 
+siklus 
+1; 
+sampling 
+baru 
+mengikuti siklus 2 
+Target dan umur mengikuti 
+konteks sampling 
+Pembaruan harga 
+Uji dari data awal 3 Des ke 
+observasi 5 Des: Rp31.458 
+menjadi Rp31.225/kg 
+Data 
+baru 
+masuk 
+tanpa 
+melatih 
+ulang 
+regresi 
+pertumbuhan 
+Sandbox 
+melampaui 
+kalender harga 
+Target setelah horizon 45 hari 
+memakai 
+skenario 
+tanpa 
+rentang prakiraan 
+Rumus tetap dapat ditelusuri 
+tanpa menyajikan skenario 
+sebagai observasi 
+Tabel 5.10 Pengujian implementasi dan hasil pengamatan 
+  
+5.5.2 Sumber Data dan Reproduksi 
+Sumber harga: Info Pangan Jakarta, komoditas ikan lele, harga eceran DKI Jakarta. Sumber 
+pertumbuhan: ekspor sandbox K04/K05 yang diringkas pada Bab II. 
+5.6 Sintesis Hasil Analitik 
+ 
+ 
+ 
+ 
+39 
+
+===== PAGE 40 =====
+Hasil pemodelan menunjukkan bahwa konfigurasi berbasis riwayat pertumbuhan menghasilkan 
+MAE 2,311 g, RMSE 3,693 g, dan R² 0,9893 pada 318 pasangan sampling dari 32 siklus 
+simulasi. MAE lebih rendah sekitar 79,5% dibanding baseline persistence. Namun, penambahan 
+parameter kualitas air tidak memperbaiki skor pada dataset ini, dan galat antarkelompok bobot 
+berbeda. Hasil tersebut mendukung prediksi satu sampling berikutnya pada data simulasi; hasil 
+itu belum mengukur ketepatan tanggal panen dan belum membuktikan kinerja pada kolam nyata. 
+Modul ekonomi menyediakan cara membandingkan dua alternatif waktu panen dengan 
+memasukkan biomassa, harga acuan, dan tambahan biaya pakan. Contoh harga impas dan uji 
+sensitivitas menunjukkan bahwa kesimpulan dapat berubah saat harga berubah. Evaluasi 
+retrospektif 79 titik juga hampir sama dengan strategi selalu menunggu (97,5% dibanding 77 dari 
+79 titik), sehingga belum cukup untuk menyatakan strategi rekomendasi unggul secara umum. 
+Harga eceran Jakarta dan cakupan biaya yang terbatas membatasi interpretasi hasil sebagai nilai 
+pembanding, bukan keuntungan bersih. 
+Pada demonstrasi C07, simulator menghasilkan catatan sensor virtual dan empat sesi sampling 
+dalam tiga hari; tangkapan layar menunjukkan bobot terakhir 88,4 g/ekor terhadap target 100 g/
+ekor. Demonstrasi ini memperlihatkan alur pemantauan dan penyajian informasi, tetapi berbeda 
+dari dataset K04/K05 yang digunakan untuk evaluasi model. Secara keseluruhan, sistem 
+menjawab kebutuhan integrasi pencatatan, pertumbuhan, prediksi, dan pertimbangan ekonomi 
+pada tingkat prototipe. Pengujian fungsional masih bersumber dari dokumentasi antarmuka, 
+ekspor, dan audit kode; uji end-to-end serta validasi lapangan masih diperlukan. 
+5.7 Pengujian Fungsional dan Sistem 
+5.7.1 Pengujian Fungsional Sistem 
+Pengujian fungsional dilakukan untuk mengevaluasi kemampuan sistem SmartAqua dalam 
+menjalankan fungsi utama yang telah dirancang. Pemeriksaan dilakukan berdasarkan dokumentasi 
+antarmuka, hasil ekspor data simulasi, dan hasil audit kode program. Pengujian mencakup 
+pengelolaan kolam, simulasi budidaya, pemantauan kualitas air, pencatatan pertumbuhan, 
+rekomendasi kesiapan panen, serta ekspor data. 
+ 
+Tabel 5.11 Hasil pengujian fungsional sistem SmartAqua 
+Berdasarkan hasil pengamatan, fungsi utama sistem telah tersedia untuk mendukung pemantauan dan 
+pengelolaan budidaya. Namun, pengujian menyeluruh terhadap penyimpanan sampling, penanganan 
+masukan tidak valid, serta konsistensi keluaran frontend dan backend masih diperlukan. 
+ 
+5.7.2 Pengujian Simulasi Budidaya 
+Pengujian simulasi dilakukan menggunakan kolam C07 dengan komoditas ikan lele Sangkuriang. 
+Skenario ini digunakan untuk mengamati kemampuan simulator dalam menghasilkan data 
+pertumbuhan ikan, populasi, dan kondisi lingkungan selama siklus pemeliharaan. 
+ 
+Parameter 
+Nilai 
+Kode kolam 
+C07 
+Komoditas 
+Lele Sangkuriang 
+Jenis kolam 
+Terpal 
+Volume kolam 
+9 m³ 
+40 
+
+===== PAGE 41 =====
+Jumlah tebar awal 
+1.300 ekor 
+Padat tebar awal 
+144,44 ekor/m³ 
+Target bobot panen 100 g/ekor 
+Interval simulasi 
+10 menit waktu virtual 
+Tabel 5.12 Konfigurasi skenario pengujian kolam 
+ 
+ 
+5.7.3 Pengujian Sensor dan Kualitas Air 
+Pengujian pemantauan kualitas air dilakukan untuk mengetahui kemampuan sistem dalam 
+menampilkan hasil pembacaan sensor virtual dan memberikan informasi peringatan kepada pengelola. 
+Sensor ditempatkan pada dua zona kolam, yaitu zona atas dan zona bawah. 
+ 
+Parameter 
+Satuan 
+Fungsi pemantauan 
+Suhu 
+°C 
+Memantau kondisi termal air. 
+Dissolved Oxygen (DO) mg/L 
+Memantau ketersediaan oksigen terlarut. 
+pH 
+Skala pH 
+Memantau tingkat keasaman air. 
+Amonia 
+Perlu verifikasi satuan 
+Memantau konsentrasi amonia. 
+Ketinggian air 
+Sesuai konfigurasi sensor 
+Memantau kondisi ketinggian air kolam. 
+Tabel 5.13 Parameter pemantauan kualitas air 
+ 
+Berdasarkan hasil ekspor terbaru tanggal 6 Desember 2026, simulasi C07 menghasilkan 9.090 
+rekaman pembacaan sensor, empat sesi sampling pertumbuhan, dan 33 rekaman individu ikan dari 11 
+identitas ikan selama tiga hari. Secara rinci, data yang terkumpul mencakup 9.090 rekaman 
+pembacaan sensor, 4 sesi sampling, serta 33 rekaman individu ikan. Hasil tersebut menunjukkan 
+bahwa simulator mampu menghasilkan dan menyediakan riwayat data budidaya yang dapat 
+digunakan untuk pemantauan dan analisis. Meskipun demikian, karakteristik pertumbuhan dan 
+perubahan lingkungan yang dihasilkan masih merupakan hasil simulasi dan belum divalidasi 
+menggunakan kondisi kolam nyata. 
+Berdasarkan dokumentasi pengujian, pembacaan DO pada zona atas sebesar 2,6 mg/L menghasilkan 
+status kritis, sedangkan pembacaan amonia pada zona bawah sebesar 0,55 menghasilkan status 
+waspada. Secara rinci, parameter DO zona atas tercatat pada angka 2,6 mg/L dengan indikator status 
+kritis, sementara parameter amonia zona bawah berada pada nilai 0,55 dengan indikator status 
+waspada. Hasil pengamatan menunjukkan bahwa sistem dapat menyajikan informasi peringatan 
+kondisi lingkungan. Namun, kesesuaian seluruh ambang batas dan satuan pengukuran masih 
+memerlukan verifikasi lebih lanjut. 
+ 
+BAB VI Kesimpulan dan Saran 
+6.1 Kesimpulan 
+Pengembangan SmartAqua menghasilkan prototipe sistem pendukung keputusan panen ikan lele 
+berbasis aplikasi web yang mengintegrasikan simulasi budidaya, pemantauan kualitas air, 
+pencatatan pertumbuhan, prediksi bobot, serta analisis ekonomi panen. Sistem dikembangkan 
+41 
+
+===== PAGE 42 =====
+untuk membantu pengelola memperoleh informasi mengenai perkembangan ikan dan 
+mempertimbangkan waktu panen berdasarkan kondisi pertumbuhan serta potensi nilai ekonomi. 
+Berdasarkan hasil implementasi dan pengujian, diperoleh beberapa kesimpulan sebagai berikut. 
+1.​ Implementasi sistem budidaya berbasis simulasi. SmartAqua berhasil dikembangkan 
+dengan fitur pengelolaan kolam, simulator operasional, sensor virtual, visualisasi kualitas 
+air, pencatatan sampling, dan pengelolaan siklus budidaya. Sistem dapat menghasilkan 
+data lingkungan dan pertumbuhan ikan secara virtual untuk mendukung proses 
+pemantauan dan pengujian fungsi aplikasi tanpa menggunakan perangkat IoT fisik. 
+2.​ Implementasi analisis dan prediksi pertumbuhan. Sistem mengintegrasikan pencatatan 
+bobot rata-rata ikan dan estimasi perkembangan pertumbuhan untuk mendukung 
+penilaian kesiapan panen. Evaluasi model menggunakan 318 pasangan sampling dari 32 
+siklus budidaya sintetis menghasilkan MAE sebesar 2,311 gram, RMSE sebesar 3,693 
+gram, dan koefisien determinasi (
+) sebesar 0,9893. Hasil tersebut menunjukkan 
+𝑅
+2
+kemampuan model dalam memprediksi bobot pada sampling berikutnya berdasarkan data 
+sintetis yang digunakan. 
+3.​ Implementasi rekomendasi kesiapan panen. SmartAqua menyediakan informasi status 
+kesiapan panen berdasarkan pencapaian target bobot, dilengkapi estimasi waktu 
+pencapaian target dan informasi kualitas air. Sistem membedakan status belum siap, 
+hampir siap, dan siap panen sehingga pengelola dapat menggunakan hasil analisis sebagai 
+bahan pertimbangan sebelum menentukan tindakan. 
+4.​ Implementasi 
+Analisis 
+Ekonomi 
+Panen. 
+Sistem 
+dikembangkan 
+dengan 
+mempertimbangkan harga pasar ikan lele dari Info Pangan Jakarta sebagai salah satu 
+sumber acuan. Analisis membandingkan skenario panen sekarang dengan menunggu 
+hingga target bobot tercapai melalui estimasi biomassa, prakiraan harga, biaya pakan 
+tambahan, dan perhitungan harga impas. Pengembangan ini memperluas pertimbangan 
+keputusan panen agar tidak hanya berorientasi pada pencapaian bobot, tetapi juga 
+memperhatikan potensi nilai ekonomi. Namun, harga eceran Jakarta belum tentu 
+mencerminkan harga transaksi yang diterima pembudidaya di lokasi usaha. 
+5.​ Pengelolaan dan penyediaan data budidaya. Sistem menyediakan fasilitas ekspor data 
+dalam format CSV dan JSON yang mencakup pembacaan sensor, populasi ikan, 
+sampling, serta ringkasan harian. Hasil ekspor dapat digunakan untuk pemeriksaan data 
+dan analisis lebih lanjut di luar aplikasi. 
+Secara keseluruhan, SmartAqua telah menghasilkan prototipe yang mengintegrasikan 
+pemantauan budidaya, analisis pertumbuhan, prediksi bobot, dan pertimbangan ekonomi dalam 
+satu sistem. Meskipun demikian, hasil pengembangan saat ini masih berada pada tahap prototipe 
+berbasis simulasi. Akurasi prediksi pada kondisi budidaya nyata, ketepatan rekomendasi 
+ekonomi, dan kinerja sistem secara menyeluruh masih memerlukan pengujian serta validasi lebih 
+lanjut. 
+ 
+6.2 Saran Pengembangan 
+Berdasarkan hasil implementasi dan keterbatasan yang ditemukan, beberapa pengembangan 
+lanjutan yang disarankan adalah sebagai berikut. 
+42 
+
+===== PAGE 43 =====
+1. Validasi menggunakan data budidaya nyata. Pengembangan selanjutnya perlu menggunakan 
+data pertumbuhan, pemberian pakan, mortalitas, dan kualitas air dari kolam budidaya ikan lele 
+untuk menguji kesesuaian simulator serta meningkatkan kemampuan prediksi model. 
+2. Integrasi perangkat IoT. Sensor fisik dapat diintegrasikan untuk memperoleh pembacaan 
+kualitas air secara langsung sehingga informasi pemantauan tidak hanya bergantung pada data 
+simulasi. 
+43 
+
+===== PAGE 44 =====
+Daftar Pustaka 
+Diatin, I., Shafruddin, D., Hude, N., Sholihah, M., & Mutsmir, I. (2021). Production performance 
+and financial feasibility analysis of farming catfish (Clarias gariepinus) utilizing water exchange 
+system, aquaponic, and biofloc technology. Journal of the Saudi Society of Agricultural Sciences, 
+20(5), 344–351. https://doi.org/10.1016/j.jssas.2021.04.001 
+Ekasari, J., Handayani, T. N., Fauzi, I. A., Maulana, F., & Vinasyiam, A. (2023). Kontribusi 
+bioflok terhadap pertumbuhan ikan lele yang diberi pakan dengan tingkat berbeda. Jurnal Riset 
+Akuakultur, 17(2), 59–70. Laman artikel 
+Hany, R. C. R. (2025). Kinerja produksi, manajemen panen, analisis finansial dan rantai pasok 
+budidaya ikan lele (Clarias sp.) di Kapetakan, Kabupaten Cirebon [Tesis, IPB University]. IPB 
+Repository. http://repository.ipb.ac.id/handle/123456789/171932 
+Haryasakti, A., & Wahyudi, M. H. (2023). Pengaruh frekuensi pemberian pakan terhadap laju 
+pertumbuhan dan tingkat kelangsungan hidup ikan lele sangkuriang (Clarias gariepinus) di 
+kolam terpal. Jurnal Pertanian Terpadu, 11(2), 149–160. Laman artikel 
+Herdiyeni, Y. (2026). Panduan penugasan project Smart Aquaculture: Proposal pengganti UTS 
+dan implementasi project akhir [Panduan mata kuliah Pertanian Cerdas]. IPB University. 
+Indriani, Y., & Saselah, J. T. (2025). Pengaruh padat penebaran berbeda terhadap peningkatan 
+produksi budidaya ikan lele (Clarias gariepinus) di kolam terpal. e-Journal Budidaya Perairan, 
+13(1), 23–31. Laman artikel 
+Kusuma, N. P. D., Tangguda, S., & Lau, J. R. (2024). Analisis kualitas air dan hubungannya 
+dengan pertumbuhan ikan lele sangkuriang (Clarias gariepinus) pada padat tebar berbeda. Jurnal 
+Galung Tropika, 13(2), 256–267. https://doi.org/10.31850/jgt.v13i2.1219 
+Musa, B. O., Hernández-Flores, A., Adeogun, O. A., & Oresegun, A. (2021). Determination of a 
+predictive growth model for cultivated African catfish Clarias gariepinus (Burchell, 1882). 
+Aquaculture Research, 52(9), 4434–4444. https://doi.org/10.1111/are.15282 
+Patriono, E., Amalia, R., & Sitia, M. (2021). Kualitas air kolam budidaya dan kolam terpal untuk 
+pertumbuhan ikan lele sangkuriang (Clarias gariepinus) pada kelompok pembudidaya ikan lele 
+di Kabupaten PALI Sumatera Selatan. Sriwijaya Bioscientia, 2(3), 83–88. https://doi.org/
+10.24233/sribios.2.3.2021.378 
+Wulandari, N. B., Zaidy, A. B., Sunaryo, A., & Setiyono, F. R. (2026). Potensi perikanan di 
+wilayah Kecamatan Kuwarasan, Kabupaten Kebumen, Provinsi Jawa Tengah. Prosiding Seminar 
+Nasional Perikanan Indonesia ke-26, 779–787. https://doi.org/10.15578/psnp.18353 
+Zaidy, A. B., Eliyani, Y., & Ruchimat, T. (2022). Effects of feed reduction on growth 
+performance, water quality, and hematology status of African catfish, Clarias gariepinus reared 
+in biofloc pond system. Indonesian Aquaculture Journal, 17(1), 37–43. https://doi.org/10.15578/
+iaj.17.1.2022.37-43 
+ 
+44 
