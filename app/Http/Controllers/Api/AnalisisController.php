@@ -138,54 +138,29 @@ class AnalisisController extends Controller
      */
     public function ringkasanValidasi(int $id): JsonResponse
     {
-        $ikan = Ikan::query()
-            ->where('kolam_id', $id)
-            ->get(['status', 'bobot_g', 'panjang_cm', 'penyebab_mati']);
-
-        $total = $ikan->count();
-        $hidup = $ikan->where('status', 'hidup')->values();
-
-        $bobotRata = $hidup->isEmpty()
-            ? null
-            : round((float) $hidup->avg('bobot_g'), 2);
-
-        $panjangRata = $hidup->isEmpty()
-            ? null
-            : round((float) $hidup->avg('panjang_cm'), 2);
-
-        $bobotSd = null;
-
-        if ($hidup->isNotEmpty()) {
-            $rata = (float) $hidup->avg('bobot_g');
-            $jumlahKuadrat = $hidup->sum(
-                fn (Ikan $item): float => ((float) $item->bobot_g - $rata) ** 2,
-            );
-
-            $bobotSd = round(sqrt($jumlahKuadrat / $hidup->count()), 2);
-        }
+        $r = IkanController::ringkas($id);
+        $ada = $r['hidup'] > 0;
 
         $ringkasan = [
-            'awal' => $total,
-            'hidup' => $hidup->count(),
-            'sr_persen' => $total > 0
-                ? round($hidup->count() / $total * 100, 2)
-                : null,
-            'bobot_rata_g' => $bobotRata,
-            'bobot_sd_g' => $bobotSd,
-            'panjang_rata_cm' => $panjangRata,
-            'biomassa_g' => $hidup->isEmpty()
-                ? null
-                : round((float) $hidup->sum('bobot_g'), 1),
+            'awal' => $r['total'],
+            'hidup' => $r['hidup'],
+            'sr_persen' => $r['total'] > 0 ? round($r['hidup'] / $r['total'] * 100, 2) : null,
+            'bobot_rata_g' => $ada ? round($r['bobot_rata_g'], 2) : null,
+            // Simpangan baku populasi: akar dari rata-rata kuadrat dikurangi kuadrat rata-rata.
+            'bobot_sd_g' => $ada ? round(sqrt(max(0.0, $r['bobot_kuadrat_rata'] - $r['bobot_rata_g'] ** 2)), 2) : null,
+            'panjang_rata_cm' => $ada ? round($r['panjang_rata_cm'], 2) : null,
+            'biomassa_g' => $ada ? round($r['biomassa_g'], 1) : null,
         ];
 
-        $sebab = $ikan
+        $sebab = Ikan::query()
+            ->where('kolam_id', $id)
             ->where('status', 'mati')
-            ->groupBy(fn (Ikan $item): string => $item->penyebab_mati ?? '')
-            ->map(fn ($rows, $cause): array => [
-                'penyebab_mati' => $cause === '' ? null : $cause,
-                'n' => $rows->count(),
-            ])
-            ->values();
+            ->groupBy('penyebab_mati')
+            ->orderByRaw('MIN(id)')
+            ->selectRaw('penyebab_mati, COUNT(*) AS n')
+            ->toBase()
+            ->get()
+            ->map(fn (object $baris): array => ['penyebab_mati' => $baris->penyebab_mati, 'n' => (int) $baris->n]);
 
         return response()->json([
             'ringkasan' => $ringkasan,

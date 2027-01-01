@@ -48,7 +48,9 @@ export async function ambil<T>(url: string, { method = 'GET', body, signal }: Op
     if (!respons.ok) {
         const pesan = respons.status === 401 || respons.status === 419
             ? 'Sesi sudah berakhir. Muat ulang halaman, lalu masuk lagi.'
-            : ((isi?.message ?? isi?.pesan ?? isi?.error) as string | undefined);
+            : respons.status >= 500
+                ? 'Server sedang bermasalah. Coba lagi sebentar lagi.'
+                : ((isi?.message ?? isi?.pesan ?? isi?.error) as string | undefined);
         throw new GalatApi(pesan ?? 'Permintaan gagal diproses. Coba lagi.', respons.status, isi);
     }
 

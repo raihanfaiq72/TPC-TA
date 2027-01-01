@@ -46,7 +46,7 @@ test('api can show fish summary for a pond', function () {
         ->assertJsonPath('ringkasan.jumlah_total', 120)
         ->assertJsonPath('ringkasan.jumlah_hidup', 119)
         ->assertJsonPath('ringkasan.jumlah_mati', 1)
-        ->assertJsonCount(120, 'ikan')
+        ->assertJsonCount(60, 'ikan')
         ->assertJsonStructure([
             'kolam' => ['id', 'kode', 'nama', 'volume_air_m3', 'waktu_sandbox_sekarang'],
             'ringkasan' => [
@@ -84,7 +84,7 @@ test('api can run fish movement and daily process', function () {
         ->assertOk()
         ->assertJsonPath('kolam.id', $kolam->id)
         ->assertJsonPath('ringkasan.jumlah_hidup', 119)
-        ->assertJsonCount(120, 'ikan');
+        ->assertJsonCount(60, 'ikan');
 
     $ikanHidup = Ikan::query()
         ->where('kolam_id', $kolam->id)

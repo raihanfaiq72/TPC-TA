@@ -102,7 +102,7 @@ class StatusPanenService
         $tanggal = $terakhir === null ? null : Carbon::parse($terakhir->tanggal)->startOfDay();
         $umur = $tanggal === null ? null : (int) $tanggal->diffInDays($sekarang->copy()->startOfDay());
         $jadwal = ($tanggal ?? Carbon::parse($siklus->tanggal_mulai ?? $kolam->waktu_mulai_sandbox)->startOfDay())
-            ->copy()->addDays((int) config('sandbox.sampling.jarak_minimal_hari'));
+            ->copy()->addDays($kolam->jarakTimbangHari());
         $biomassa = $bobot === null ? null : $bobot * $hidup / 1000;
         $biomassaKurang = $targetBiomassa !== null && $biomassa !== null && round($biomassa, 4) < $targetBiomassa;
 

@@ -74,6 +74,9 @@ class SensorController extends Controller
 
         $turunBaterai = (float) config('sandbox.sensor.baterai_turun_per_baca', 0);
 
+        $baris = [];
+        $dibaca = [];
+
         foreach ($perangkat as $alat) {
             $jenis = $alat->jenisPerangkat;
 
@@ -118,7 +121,7 @@ class SensorController extends Controller
 
             $baterai = (int) round((float) $alat->baterai_persen);
 
-            PembacaanSensor::query()->create([
+            $baris[] = [
                 'perangkat_id' => $alat->id,
                 'kolam_id' => $kolamId,
                 'zona_id' => $alat->zona_id,
@@ -130,11 +133,18 @@ class SensorController extends Controller
                 'kualitas_data' => $kualitas,
                 'baterai_persen' => $baterai,
                 'sinyal_rssi' => -55 - mt_rand(0, 20),
-            ]);
+            ];
+            $dibaca[] = $alat->id;
+        }
 
-            $alat->update([
+        if ($baris !== []) {
+            PembacaanSensor::query()->insert($baris);
+            Perangkat::query()->whereKey($dibaca)->update([
                 'terakhir_baca' => $waktuCarbon,
-                'baterai_persen' => max(0.0, (float) $alat->baterai_persen - $turunBaterai),
+                'baterai_persen' => DB::raw(sprintf(
+                    'CASE WHEN baterai_persen > %1$.8F THEN baterai_persen - %1$.8F ELSE 0 END',
+                    $turunBaterai,
+                )),
             ]);
         }
 

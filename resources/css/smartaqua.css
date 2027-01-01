@@ -5762,3 +5762,28 @@ body {
 .aqua-app .dialog-kolam .peringatan { display: grid; gap: 8px; justify-items: start; padding: 14px; border-radius: var(--r3); background: var(--warn-bg); color: #6b3f03; }
 .aqua-app .dialog-kolam footer { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; }
 .aqua-app .dialog-kolam .btn { min-height: 46px; }
+
+/* ===== HALAMAN BARU: susunan, keadaan memuat/kosong/gagal ===== */
+.aqua-app .tumpuk { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); }
+.aqua-app .tumpuk[hidden] { display: none; }
+.aqua-app .kerangka { border-radius: var(--r); background: linear-gradient(90deg, #e9eef8 25%, #f6f8fc 50%, #e9eef8 75%) 0 0 / 200% 100%; animation: kerangka 1.4s linear infinite; }
+.aqua-app .keadaan { display: grid; gap: 12px; justify-items: start; padding: 28px 22px; }
+.aqua-app .keadaan p { max-width: 55ch; color: var(--text2); }
+.aqua-app .btn.danger { background: var(--bad); border-color: var(--bad); color: #fff; }
+.aqua-app :is(a, button, input, select, summary, [tabindex]):focus-visible { outline: 3px solid #1b6fe0; outline-offset: 2px; }
+@keyframes kerangka { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) {
+    .aqua-app *, .aqua-app *::before, .aqua-app *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+.aqua-app .topbar :is(.icon-btn, .help-btn, .av) { min-width: 44px; height: 44px; }
+.aqua-app .top-title { white-space: nowrap; }
+.aqua-app .nav { min-height: 44px; }
+@media (max-width: 860px) {
+    .aqua-app .content { padding-bottom: 104px; }
+    .aqua-app .nav { font-size: 12px; }
+}
+@media (max-width: 520px) {
+    .aqua-app .help-btn { padding: 0; justify-content: center; }
+    .aqua-app .help-btn span { display: none; }
+}

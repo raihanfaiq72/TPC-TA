@@ -1,14 +1,17 @@
 <script lang="ts">
     import { Link, page, router } from '@inertiajs/svelte';
-    import type { Snippet } from 'svelte';
+    import { untrack, type Snippet } from 'svelte';
     import { Toaster } from '@/components/ui/sonner';
     import {
         aquaUi,
         closeHelp,
         openHelp,
-        say,
     } from '@/lib/aqua-ui.svelte';
+    import { ambil } from '@/lib/api';
     import { getInitials } from '@/lib/initials';
+    import { angka, TAMPILAN_AIR } from '@/lib/panen';
+    import { buatPenjadwal } from '@/lib/penjadwal';
+    import { formatWaktu, TANGGAL_JAM } from '@/lib/waktu';
     import { cn } from '@/lib/utils';
 
     let { children }: { children?: Snippet } = $props();
@@ -29,11 +32,8 @@
     let alertOpen = $state(false);
     let alertLoading = $state(false);
 
-    const PAGES: Record<string, [string, string]> = {
-        '/dashboard': ['Beranda', 'Semua kolam kamu hari ini'],
-        '/kolam': ['Daftar kolam', '3 kolam aktif'],
-        '/pengaturan': ['Pengaturan', 'Target panen dan batas aman air'],
-    };
+    const NAMA: Record<string, string> = { suhu: 'Suhu', do: 'Oksigen', ph: 'pH', amonia: 'Amonia', level: 'Tinggi air' };
+    const HALAMAN: Record<string, string> = { '/dashboard': 'Beranda', '/kolam': 'Daftar kolam', '/pengaturan': 'Pengaturan' };
 
     const path = $derived.by(() => {
         try {
@@ -45,11 +45,7 @@
         }
     });
 
-    const info = $derived(
-        path.startsWith('/kolam/')
-            ? ['Detail kolam', 'Pantauan perangkat dan kondisi air']
-            : (PAGES[path] ?? ['SmartAqua', 'Bantuan panen lele']),
-    );
+    const judul = $derived(path.startsWith('/kolam/') ? 'Detail kolam' : (HALAMAN[path] ?? 'SmartAqua'));
 
     const pondId = $derived.by(() => {
         const match = path.match(/^\/kolam\/(\d+)/);
@@ -61,43 +57,37 @@
         alerts.filter((alert) => alert.status === 'baru').length,
     );
 
-    async function loadAlerts(id: number): Promise<void> {
-        alertLoading = true;
+    async function loadAlerts(id: number, signal?: AbortSignal): Promise<void> {
+        alertLoading = alerts.length === 0;
 
         try {
-            const response = await fetch(`/api/kolam/${id}/alert`, {
-                headers: { Accept: 'application/json' },
-            });
-
-            if (!response.ok) {
-                alerts = [];
-                return;
-            }
-
-            const rows = (await response.json()) as AlertRow[];
+            const rows = await ambil<AlertRow[]>(`/api/kolam/${id}/alert`, { signal });
             alerts = rows.filter((alert) => alert.tingkat !== 'aman').slice(0, 20);
         } catch {
-            alerts = [];
+            // Daftar terakhir tetap ditampilkan.
         } finally {
             alertLoading = false;
         }
     }
 
     $effect(() => {
-        if (pondId === null) {
+        const id = pondId;
+
+        // Hanya perpindahan kolam yang boleh memulai ulang, bukan isi daftarnya.
+        return untrack(() => {
             alerts = [];
-            return;
-        }
+            if (id === null) return;
 
-        void loadAlerts(pondId);
-        const timer = setInterval(() => void loadAlerts(pondId), 30000);
-        const refresh = (): void => void loadAlerts(pondId);
-        window.addEventListener('aqua:refresh-alerts', refresh);
+            void loadAlerts(id);
+            const jadwal = buatPenjadwal((sinyal) => loadAlerts(id, sinyal), 60000);
+            const refresh = (): void => void jadwal.segarkan(true);
+            window.addEventListener('aqua:refresh-alerts', refresh);
 
-        return () => {
-            clearInterval(timer);
-            window.removeEventListener('aqua:refresh-alerts', refresh);
-        };
+            return () => {
+                jadwal.hentikan();
+                window.removeEventListener('aqua:refresh-alerts', refresh);
+            };
+        });
     });
 
     function isActive(href: string): boolean {
@@ -162,7 +152,7 @@
             </Link>
             <Link
                 href="/pengaturan"
-                class={cn('nav hide-m', isActive('/pengaturan') && 'on')}
+                class={cn('nav', isActive('/pengaturan') && 'on')}
             >
                 <svg viewBox="0 0 24 24"
                     ><circle cx="12" cy="12" r="3" /><path
@@ -173,11 +163,6 @@
             </Link>
 
             <div class="grow"></div>
-
-            <div class="side-note">
-                <b>Kolam C07</b>
-                <p>Panen sekitar 5 hari lagi. Tetap beri pakan seperti biasa.</p>
-            </div>
 
             <Link class="user" href="/pengaturan">
                 <span class="av">{initials}</span>
@@ -193,17 +178,17 @@
         <div class="main">
             <header class="topbar">
                 <div class="grow">
-                    <div class="top-title">{info[0]}</div>
-                    <div class="top-sub">{info[1]}</div>
+                    <div class="top-title">{judul}</div>
                 </div>
-                <button class="help-btn" onclick={openHelp}>
+                <button class="help-btn" aria-label="Bantuan" onclick={openHelp}>
                     <svg viewBox="0 0 24 24"
                         ><circle cx="12" cy="12" r="9" /><path
                             d="M9.6 9.2a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2 1-1.2 1.9"
                         /><path d="M12 17h.01" /></svg
                     >
-                    Bantuan
+                    <span>Bantuan</span>
                 </button>
+                {#if pondId !== null}
                 <div class="alert-menu-wrap">
                     <button
                         class="icon-btn"
@@ -231,27 +216,25 @@
                                 <span class="alert-menu-count">{alerts.length}</span>
                             </div>
                             {#if alertLoading}
-                                <div class="alert-empty">Memuat alert...</div>
+                                <div class="alert-empty">Memuat peringatan…</div>
                             {:else if alerts.length === 0}
                                 <div class="alert-empty">Tidak ada peringatan aktif.</div>
                             {:else}
                                 {#each alerts.slice(0, 8) as alert}
-                                    <button class="alert-row {alert.tingkat}" onclick={() => say(`Alert ${alert.parameter} · ${alert.tingkat}`)}>
+                                    <div class="alert-row {alert.tingkat}">
                                         <span class="alert-status"></span>
                                         <span class="alert-copy">
-                                            <b>{alert.parameter.toUpperCase()} · {alert.zona ?? 'kolam'}</b>
-                                            <small>{alert.waktu} · nilai {alert.nilai}</small>
+                                            <b>{NAMA[alert.parameter] ?? alert.parameter}{alert.zona ? `, zona ${alert.zona}` : ''}</b>
+                                            <small>{formatWaktu(alert.waktu, TANGGAL_JAM)}, nilai {angka(alert.nilai, 2)}</small>
                                         </span>
-                                        <em>{alert.tingkat}</em>
-                                    </button>
+                                        <em>{TAMPILAN_AIR[alert.tingkat]?.teks ?? alert.tingkat}</em>
+                                    </div>
                                 {/each}
                             {/if}
-                            <Link class="alert-menu-foot" href={pondId ? `/kolam/${pondId}` : '/kolam'}>
-                                Buka detail kolam →
-                            </Link>
                         </div>
                     {/if}
                 </div>
+                {/if}
                 <button class="icon-btn" aria-label="Keluar" onclick={logout}>
                     <svg viewBox="0 0 24 24"
                         ><path d="M14.5 12H4.5" /><path d="m8.5 8-4 4 4 4" /><path
@@ -307,9 +290,8 @@
                         <div>
                             <b>Timbang ikan, lalu catat</b>
                             <p>
-                                Buka menu "Daftar kolam", tekan "Catat dan
-                                timbang" pada kartu kolam, isi jumlah ikan dan
-                                berat rata-ratanya, lalu simpan.
+                                Buka kolam, tekan "Timbang ikan", lalu isi
+                                jumlah ikan dan berat semuanya.
                             </p>
                         </div>
                     </div>
@@ -318,18 +300,19 @@
                         <div>
                             <b>Lihat hasilnya</b>
                             <p>
-                                Grafik dan ringkasan pertumbuhan tersedia di
-                                detail kolam. Kamu tidak perlu menghitung.
+                                Kartu paling atas menjawab apakah ikan siap
+                                panen, lengkap dengan alasannya.
                             </p>
                         </div>
                     </div>
                     <div class="how-i">
                         <span class="n">3</span>
                         <div>
-                            <b>Ikuti rekomendasi panen</b>
+                            <b>Ikuti sarannya</b>
                             <p>
-                                Rekomendasi panen muncul di detail kolam.
-                                Kamu yang memutuskan, sistem hanya membantu.
+                                Tombol di kartu itu adalah langkah
+                                berikutnya. Kamu yang memutuskan, sistem hanya
+                                membantu.
                             </p>
                         </div>
                     </div>
@@ -343,21 +326,17 @@
                         Rata-rata berat satu ekor dari ikan yang kamu timbang.
                         Ini patokan utama menuju panen.
                     </dd>
-                    <dt>Pakan jadi daging (FCR)</dt>
+                    <dt>Harga impas</dt>
                     <dd>
-                        Berapa kilo pakan yang habis untuk menghasilkan 1 kilo
-                        ikan. Makin kecil, makin untung.
+                        Harga jual per kilo saat menunggu sampai target sama
+                        untungnya dengan menjual sekarang.
                     </dd>
-                    <dt>Oksigen (DO)</dt>
-                    <dd>
-                        Jumlah oksigen di dalam air. Kalau di bawah 3 mg/L, ikan
-                        bisa lemas dan berhenti makan.
-                    </dd>
-                    <dt>Keasaman (pH)</dt>
-                    <dd>
-                        Tingkat asam-basa air. Untuk lele, angka 6,5 sampai 8,5
-                        masih aman.
-                    </dd>
+                    <dt>Oksigen</dt>
+                    <dd>Oksigen di dalam air. Kalau rendah, ikan bisa lemas dan berhenti makan.</dd>
+                    <dt>pH</dt>
+                    <dd>Tingkat asam-basa air. Batas amannya bisa diatur di Pengaturan.</dd>
+                    <dt>Amonia</dt>
+                    <dd>Racun dari kotoran dan sisa pakan. Makin rendah makin baik.</dd>
                 </dl>
 
                 <div class="note acc" style="margin-top:16px">
@@ -367,8 +346,8 @@
                         /></svg
                     >
                     <div>
-                        Semua angka di aplikasi ini masih data contoh untuk
-                        pengujian.
+                        Data kolam berasal dari simulasi. Harga adalah harga
+                        eceran Jakarta.
                     </div>
                 </div>
 

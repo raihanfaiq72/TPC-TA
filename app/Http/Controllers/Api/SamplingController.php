@@ -93,7 +93,7 @@ class SamplingController extends Controller
 
         $siklus = $kolam->siklusBerjalan();
         $waktu = $kolam->waktuVirtual();
-        $jarak = (int) config('sandbox.sampling.jarak_minimal_hari');
+        $jarak = $kolam->jarakTimbangHari();
         $tanggal = Carbon::parse($data['tanggal'])->toDateString();
         $tanggalTebar = Carbon::parse($kolam->waktu_mulai_sandbox)->toDateString();
         $tanggalMinimalPertama = Carbon::parse($tanggalTebar)->addDays($jarak)->toDateString();

@@ -114,7 +114,7 @@
         </header>
 
         {#if belumWaktunya}
-            <p class="info">Timbangan berikutnya paling cepat {teksTanggal(paling, true)}, tujuh hari setelah timbangan terakhir atau tebar. Hari ini di kolam: {teksTanggal(hariIni, true)}.</p>
+            <p class="info">Timbangan berikutnya paling cepat {teksTanggal(paling, true)}. Hari ini di kolam: {teksTanggal(hariIni, true)}. Untuk memajukan waktu, buka tab Simulasi di halaman kolam.</p>
         {:else}
             {#if memuat}
                 <p class="info" role="status">Mengambil sampel ikan simulasi…</p>

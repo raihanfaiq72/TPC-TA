@@ -120,6 +120,15 @@ class Kolam extends Model
     }
 
     /**
+     * Jarak minimal antar-timbangan. Saat simulasi selesai jam kolam berhenti,
+     * jadi timbangan panen cukup berjarak satu hari dari yang terakhir.
+     */
+    public function jarakTimbangHari(): int
+    {
+        return $this->status === 'selesai' ? 1 : (int) config('sandbox.sampling.jarak_minimal_hari');
+    }
+
+    /**
      * Siklus yang sedang dinilai: yang aktif, atau yang terakhir selesai.
      */
     public function siklusBerjalan(): ?SiklusKolam

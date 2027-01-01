@@ -10,6 +10,7 @@ use App\Models\KeadaanZona;
 use App\Models\Kolam;
 use App\Models\ZonaKolam;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -19,6 +20,13 @@ use RuntimeException;
 class IkanController extends Controller
 {
     private const TICK_PER_JAM = 6.0;
+
+    private const BARIS_PER_POTONG = 500;
+
+    /** Cukup untuk menggambar kolam; ringkasan tetap dari seluruh ikan. */
+    private const IKAN_KANVAS = 60;
+
+    private const KOLOM_LAYAR = ['id', 'kode', 'zona_id', 'bobot_g', 'panjang_cm', 'isi_lambung_persen', 'stres', 'status', 'tanggal_mati', 'penyebab_mati'];
 
     public function __construct(private LingkunganController $lingkungan) {}
 
@@ -157,6 +165,7 @@ class IkanController extends Controller
         $daftarIkan = Ikan::query()
             ->where('kolam_id', $kolamId)
             ->where('status', 'hidup')
+            ->toBase()
             ->get([
                 'id',
                 'zona_id',
@@ -284,7 +293,7 @@ class IkanController extends Controller
             throw new RuntimeException("Koefisien a kolam {$kolamId} tidak valid.");
         }
 
-        $tanggalLog = Carbon::parse($tanggal)->startOfDay();
+        $tanggalLog = Carbon::parse($tanggal)->startOfDay()->toDateTimeString();
 
         $kebutuhanPakan = (float) $c['kebutuhan_pakan_harian'];
         $sgrRef = (float) $c['sgr_ref'];
@@ -299,6 +308,7 @@ class IkanController extends Controller
                 $query->where('hari_tick_atas', '>', 0)
                     ->orWhere('hari_tick_bawah', '>', 0);
             })
+            ->toBase()
             ->get([
                 'id',
                 'bobot_g',
@@ -411,31 +421,27 @@ class IkanController extends Controller
             ];
         }
 
-        // 1) simpan log harian dan terapkan hasil pertumbuhan ke ikan
+        // 1) simpan log harian secara massal, lalu salin hasilnya ke ikan dengan
+        //    satu UPDATE. Presisi kolom kedua tabel sama, jadi nilainya sama.
+        foreach (array_chunk($logRows, self::BARIS_PER_POTONG) as $potongan) {
+            IkanLogHarian::query()->upsert($potongan, ['ikan_id', 'tanggal_sandbox']);
+        }
+
         if ($logRows !== []) {
-            foreach ($logRows as $row) {
-                $ikanId = (int) $row['ikan_id'];
-                $tanggalLogRow = $row['tanggal_sandbox'];
-                unset($row['ikan_id'], $row['tanggal_sandbox']);
+            $dariLog = fn (string $kolom): QueryBuilder => DB::table('ikan_log_harians as l')
+                ->select("l.{$kolom}")
+                ->whereColumn('l.ikan_id', 'ikans.id')
+                ->where('l.tanggal_sandbox', $tanggalLog);
 
-                IkanLogHarian::query()->updateOrCreate(
-                    [
-                        'ikan_id' => $ikanId,
-                        'tanggal_sandbox' => $tanggalLogRow,
-                    ],
-                    $row,
-                );
-            }
-
-            foreach ($hasil as $ikanId => $row) {
-                Ikan::query()
-                    ->whereKey($ikanId)
-                    ->update([
-                        'bobot_g' => $row['bobot_g'],
-                        'panjang_cm' => $row['panjang_cm'],
-                        'stres' => $row['stres'],
-                    ]);
-            }
+            Ikan::query()
+                ->where('kolam_id', $kolamId)
+                ->where('status', 'hidup')
+                ->whereExists($dariLog('id'))
+                ->update([
+                    'bobot_g' => $dariLog('bobot_g'),
+                    'panjang_cm' => $dariLog('panjang_cm'),
+                    'stres' => $dariLog('stres'),
+                ]);
         }
 
         // 2) kematian
@@ -448,7 +454,7 @@ class IkanController extends Controller
         $ambangStres = (float) $c['ambang_stres_mati'];
         $denomStres = max(0.0001, 100 - $ambangStres);
 
-        $matiRows = [];
+        $mati = [];
 
         foreach ($hasil as $ikanId => $row) {
             $kecil = $row['bobot_g'] < $ambangKecil;
@@ -476,22 +482,16 @@ class IkanController extends Controller
                 $penyebab = 'stres_kualitas_air';
             }
 
-            $matiRows[] = [
-                'id' => $ikanId,
-                'status' => 'mati',
-                'tanggal_mati' => $tanggalLog,
-                'penyebab_mati' => $penyebab,
-            ];
+            $mati[$penyebab][] = $ikanId;
         }
 
-        if ($matiRows !== []) {
-            foreach ($matiRows as $row) {
-                $ikanId = (int) $row['id'];
-                unset($row['id']);
-
-                Ikan::query()
-                    ->whereKey($ikanId)
-                    ->update($row);
+        foreach ($mati as $penyebab => $ids) {
+            foreach (array_chunk($ids, self::BARIS_PER_POTONG) as $potongan) {
+                Ikan::query()->whereKey($potongan)->update([
+                    'status' => 'mati',
+                    'tanggal_mati' => $tanggalLog,
+                    'penyebab_mati' => $penyebab,
+                ]);
             }
         }
 
@@ -499,7 +499,7 @@ class IkanController extends Controller
         $bobotMati = (float) Ikan::query()
             ->where('kolam_id', $kolamId)
             ->where('status', 'mati')
-            ->whereDate('tanggal_mati', $tanggalLog)
+            ->where('tanggal_mati', $tanggalLog)
             ->sum('bobot_g');
 
         $amoniaDariBangkai = (float) config('sandbox.lingkungan.amonia_dari_bangkai', 0);
@@ -535,27 +535,77 @@ class IkanController extends Controller
             ], 404);
         }
 
-        $ikan = Ikan::query()
-            ->where('kolam_id', $kolamId)
-            ->with('zona:id,nama')
-            ->orderBy('id')
-            ->get();
-
-        $hidup = $ikan->where('status', 'hidup');
-        $mati = $ikan->where('status', 'mati');
+        $r = self::ringkas($kolamId);
 
         return response()->json([
             'kolam' => $kolam,
             'ringkasan' => [
-                'jumlah_total' => $ikan->count(),
-                'jumlah_hidup' => $hidup->count(),
-                'jumlah_mati' => $mati->count(),
-                'biomassa_hidup_g' => round((float) $hidup->sum('bobot_g'), 3),
-                'bobot_rata_hidup_g' => round((float) ($hidup->avg('bobot_g') ?? 0), 3),
-                'stres_rata_hidup' => round((float) ($hidup->avg('stres') ?? 0), 2),
+                'jumlah_total' => $r['total'],
+                'jumlah_hidup' => $r['hidup'],
+                'jumlah_mati' => $r['mati'],
+                'biomassa_hidup_g' => round($r['biomassa_g'], 3),
+                'bobot_rata_hidup_g' => round($r['bobot_rata_g'] ?? 0, 3),
+                'stres_rata_hidup' => round($r['stres_rata'] ?? 0, 2),
             ],
-            'ikan' => $ikan,
+            'ikan' => Ikan::query()
+                ->where('kolam_id', $kolamId)
+                ->where('status', 'hidup')
+                ->with('zona:id,nama')
+                ->orderBy('id')
+                ->limit(self::IKAN_KANVAS)
+                ->get(self::KOLOM_LAYAR),
         ]);
+    }
+
+    /**
+     * Daftar lengkap ikan, per halaman.
+     */
+    public function daftar(Request $request, int $kolamId): JsonResponse
+    {
+        $data = $request->validate([
+            'status' => ['sometimes', 'in:hidup,mati'],
+            'per_halaman' => ['sometimes', 'integer', 'min:1', 'max:100'],
+        ]);
+
+        if (! Kolam::query()->whereKey($kolamId)->exists()) {
+            return response()->json(['message' => 'Kolam tidak ditemukan.'], 404);
+        }
+
+        return response()->json(Ikan::query()
+            ->where('kolam_id', $kolamId)
+            ->when($data['status'] ?? null, fn (Builder $q, string $status) => $q->where('status', $status))
+            ->with('zona:id,nama')
+            ->orderBy('id')
+            ->paginate((int) ($data['per_halaman'] ?? 50), self::KOLOM_LAYAR, 'halaman'));
+    }
+
+    /**
+     * Ringkasan seluruh populasi sebuah kolam dalam satu query.
+     *
+     * @return array{total: int, hidup: int, mati: int, biomassa_g: float, bobot_rata_g: float|null, panjang_rata_cm: float|null, stres_rata: float|null, bobot_kuadrat_rata: float|null}
+     */
+    public static function ringkas(int $kolamId): array
+    {
+        $hidup = fn (string $kolom): string => "CASE WHEN status = 'hidup' THEN {$kolom} END";
+        $r = DB::table('ikans')
+            ->where('kolam_id', $kolamId)
+            ->selectRaw("COUNT(*) AS total, COUNT({$hidup('1')}) AS hidup, COUNT(CASE WHEN status = 'mati' THEN 1 END) AS mati, "
+                ."SUM({$hidup('bobot_g')}) AS biomassa_g, AVG({$hidup('bobot_g * 1e0')}) AS bobot_rata_g, "
+                ."AVG({$hidup('panjang_cm * 1e0')}) AS panjang_rata_cm, AVG({$hidup('stres * 1e0')}) AS stres_rata, "
+                ."AVG({$hidup('bobot_g * 1e0 * bobot_g')}) AS bobot_kuadrat_rata")
+            ->first();
+        $angka = fn (mixed $nilai): ?float => $nilai === null ? null : (float) $nilai;
+
+        return [
+            'total' => (int) $r->total,
+            'hidup' => (int) $r->hidup,
+            'mati' => (int) $r->mati,
+            'biomassa_g' => (float) $r->biomassa_g,
+            'bobot_rata_g' => $angka($r->bobot_rata_g),
+            'panjang_rata_cm' => $angka($r->panjang_rata_cm),
+            'stres_rata' => $angka($r->stres_rata),
+            'bobot_kuadrat_rata' => $angka($r->bobot_kuadrat_rata),
+        ];
     }
 
     public function riwayat(int $kolamId): JsonResponse
@@ -564,47 +614,51 @@ class IkanController extends Controller
             return response()->json(['message' => 'Kolam tidak ditemukan.'], 404);
         }
 
-        $logs = IkanLogHarian::query()
-            ->whereHas('ikan', fn (Builder $query) => $query->where('kolam_id', $kolamId))
-            ->orderBy('tanggal_sandbox')
-            ->get();
-
-        $kematian = Ikan::query()
+        $kematian = DB::table('ikans')
             ->where('kolam_id', $kolamId)
             ->where('status', 'mati')
-            ->get(['tanggal_mati', 'penyebab_mati']);
+            ->groupBy('tanggal_mati', 'penyebab_mati')
+            ->orderByRaw('MIN(id)')
+            ->selectRaw('tanggal_mati, penyebab_mati, COUNT(*) AS jumlah')
+            ->get()
+            ->map(fn (object $r): array => [
+                'tanggal' => substr((string) $r->tanggal_mati, 0, 10),
+                'penyebab' => $r->penyebab_mati ?? 'tidak diketahui',
+                'jumlah' => (int) $r->jumlah,
+            ]);
+        $perHari = $kematian->groupBy('tanggal');
 
-        $rows = $logs
-            ->groupBy(fn (IkanLogHarian $log): string => $log->tanggal_sandbox->toDateString())
-            ->map(function ($daily, string $tanggal) use ($kematian): array {
-                $matiHariIni = $kematian->filter(
-                    fn (Ikan $ikan): bool => $ikan->tanggal_mati?->toDateString() === $tanggal,
-                );
+        $rows = DB::table('ikan_log_harians as l')
+            ->join('ikans as i', 'i.id', '=', 'l.ikan_id')
+            ->where('i.kolam_id', $kolamId)
+            ->groupBy('l.tanggal_sandbox')
+            ->orderBy('l.tanggal_sandbox')
+            ->selectRaw('l.tanggal_sandbox AS tanggal, AVG(l.bobot_g * 1e0) AS bobot, SUM(l.bobot_g) AS biomassa, AVG(l.stres * 1e0) AS stres')
+            ->get()
+            ->map(function (object $r) use ($perHari): array {
+                $tanggal = substr((string) $r->tanggal, 0, 10);
+                $mati = $perHari->get($tanggal, collect());
 
                 return [
                     'tanggal' => $tanggal,
-                    'bobot_rata_g' => round((float) $daily->avg('bobot_g'), 2),
-                    'biomassa_g' => round((float) $daily->sum('bobot_g'), 2),
-                    'stres_rata' => round((float) $daily->avg('stres'), 2),
-                    'jumlah_mati' => $matiHariIni->count(),
-                    'penyebab_mati' => $matiHariIni
-                        ->groupBy(fn (Ikan $ikan): string => $ikan->penyebab_mati ?? 'tidak diketahui')
-                        ->map(fn ($rows, string $penyebab): array => [
-                            'penyebab' => $penyebab,
-                            'jumlah' => $rows->count(),
-                        ])
-                        ->values(),
+                    'bobot_rata_g' => round((float) $r->bobot, 2),
+                    'biomassa_g' => round((float) $r->biomassa, 2),
+                    'stres_rata' => round((float) $r->stres, 2),
+                    'jumlah_mati' => $mati->sum('jumlah'),
+                    'penyebab_mati' => $mati->map(fn (array $m): array => [
+                        'penyebab' => $m['penyebab'],
+                        'jumlah' => $m['jumlah'],
+                    ])->values(),
                 ];
-            })
-            ->values();
+            });
 
         return response()->json([
             'riwayat' => $rows,
             'kematian' => $kematian
-                ->groupBy(fn (Ikan $ikan): string => $ikan->penyebab_mati ?? 'tidak diketahui')
-                ->map(fn ($rows, string $penyebab): array => [
+                ->groupBy('penyebab')
+                ->map(fn ($baris, string $penyebab): array => [
                     'penyebab' => $penyebab,
-                    'jumlah' => $rows->count(),
+                    'jumlah' => $baris->sum('jumlah'),
                 ])
                 ->values(),
         ]);

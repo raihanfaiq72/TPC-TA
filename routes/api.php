@@ -26,6 +26,7 @@ Route::middleware('throttle:600,1')->group(function () {
         ->controller(KolamController::class)
         ->group(function () {
             Route::get('/', 'index')->name('index');
+            Route::get('/ringkasan', 'ringkasan')->name('ringkasan');
             Route::post('/', 'store')->name('store');
             Route::get('/{id}', 'show')->whereNumber('id')->name('show');
             Route::put('/{id}', 'update')->whereNumber('id')->name('update');
@@ -49,6 +50,7 @@ Route::middleware('throttle:600,1')->group(function () {
         ->controller(IkanController::class)
         ->group(function () {
             Route::get('/', 'show')->whereNumber('kolamId')->name('show');
+            Route::get('/daftar', 'daftar')->whereNumber('kolamId')->name('daftar');
             Route::get('/riwayat', 'riwayat')->whereNumber('kolamId')->name('riwayat');
             Route::post('/gerak', 'gerakIkan')->whereNumber('kolamId')->name('gerak');
             Route::post('/proses-harian', 'prosesHarianIkan')->whereNumber('kolamId')->name('prosesHarian');

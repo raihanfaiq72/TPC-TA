@@ -116,8 +116,9 @@ class SimulasiController extends Controller
                 $this->pakan->jalankanJadwal($id, $waktuTick);
 
                 // 3. Baca sensor dan evaluasi alert dari pembacaan baru.
-                $this->sensor->bacaSemua($id, $waktuTick);
-                $jumlahAlert += $this->analisis->evaluasiAlert($id, $waktuTick);
+                if ($this->sensor->bacaSemua($id, $waktuTick) > 0) {
+                    $jumlahAlert += $this->analisis->evaluasiAlert($id, $waktuTick);
+                }
 
                 // 4. Pergerakan ikan dan akumulasi paparan.
                 $this->ikan->gerak($id, $waktuTick);
@@ -284,16 +285,9 @@ class SimulasiController extends Controller
             ], 404);
         }
 
-        $ikan = Ikan::query()
-            ->where('kolam_id', $id)
-            ->get(['status', 'bobot_g']);
-
-        $hidup = $ikan->where('status', 'hidup');
-        $mati = $ikan->where('status', 'mati');
+        $ikan = IkanController::ringkas($id);
         $targetBobot = (float) $kolam->bobot_target_panen_g;
-        $bobotRataHidup = $hidup->isEmpty()
-            ? null
-            : (float) $hidup->avg('bobot_g');
+        $bobotRataHidup = $ikan['bobot_rata_g'];
         $targetTercapai = $kolam->status === 'selesai'
             || ($targetBobot > 0 && $bobotRataHidup !== null && $bobotRataHidup >= $targetBobot);
 
@@ -307,10 +301,10 @@ class SimulasiController extends Controller
         $kolam->auto_pilot_aktif = ! $targetTercapai && $kolam->auto_pilot_aktif;
 
         $ringkasanIkan = [
-            'jumlah_awal' => $ikan->count(),
-            'jumlah_hidup' => $hidup->count(),
-            'jumlah_mati' => $mati->count(),
-            'biomassa_hidup_g' => round((float) $hidup->sum('bobot_g'), 2),
+            'jumlah_awal' => $ikan['total'],
+            'jumlah_hidup' => $ikan['hidup'],
+            'jumlah_mati' => $ikan['mati'],
+            'biomassa_hidup_g' => round($ikan['biomassa_g'], 2),
             'bobot_rata_hidup_g' => $bobotRataHidup === null ? null : round($bobotRataHidup, 2),
             'target_bobot_g' => $targetBobot,
             'target_tercapai' => $targetTercapai,

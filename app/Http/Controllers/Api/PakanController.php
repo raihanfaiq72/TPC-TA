@@ -13,6 +13,7 @@ use App\Models\ZonaKolam;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class PakanController extends Controller
 {
@@ -152,11 +153,6 @@ class PakanController extends Controller
             return;
         }
 
-        $ikan = Ikan::query()
-            ->where('kolam_id', $kolamId)
-            ->where('status', 'hidup')
-            ->get(['id', 'bobot_g', 'isi_lambung_persen', 'hari_pakan_g']);
-
         $kapasitasLambung = (float) config('sandbox.ikan.kapasitas_lambung_bobot', 0.035);
 
         $zonaAtas = ZonaKolam::query()
@@ -199,33 +195,9 @@ class PakanController extends Controller
                 continue;
             }
 
-            $dimakan = 0.0;
-
-            if ($kapasitasLambung > 0) {
-                foreach ($ikan as $itemIkan) {
-                    $bobot = (float) $itemIkan->bobot_g;
-                    $kapasitas = $kapasitasLambung * $bobot;
-
-                    if ($kapasitas <= 0) {
-                        continue;
-                    }
-
-                    $bagian = $jumlah * ($bobot / $biomassa);
-                    $isiSekarang = ((float) $itemIkan->isi_lambung_persen / 100) * $kapasitas;
-                    $masuk = min($bagian, max(0.0, $kapasitas - $isiSekarang));
-
-                    if ($masuk <= 0) {
-                        continue;
-                    }
-
-                    $itemIkan->update([
-                        'isi_lambung_persen' => min(100.0, (($isiSekarang + $masuk) / $kapasitas) * 100),
-                        'hari_pakan_g' => (float) $itemIkan->hari_pakan_g + $masuk,
-                    ]);
-
-                    $dimakan += $masuk;
-                }
-            }
+            $dimakan = $kapasitasLambung > 0
+                ? $this->beriMakan($kolamId, $jumlah / $biomassa, $kapasitasLambung)
+                : 0.0;
 
             $sisa = max(0.0, $jumlah - $dimakan);
             $zonaAtas->keadaanZona->increment('sisa_pakan_g', round($sisa, 3));
@@ -240,5 +212,36 @@ class PakanController extends Controller
                 'pemicu' => 'jadwal',
             ]);
         }
+    }
+
+    /**
+     * Membagi pakan ke semua ikan hidup menurut bobotnya dalam satu UPDATE.
+     *
+     * Per gram bobot, tiap ikan mendapat $ransum dan menampung paling banyak
+     * $kapasitas dikurangi isi lambungnya. Angka ditulis sebagai literal
+     * berpangkat (e0) supaya MariaDB menghitung dengan presisi ganda.
+     *
+     * @return float gram pakan yang termakan
+     */
+    private function beriMakan(int $kolamId, float $ransum, float $kapasitas): float
+    {
+        $r = sprintf('%.17e', $ransum);
+        $k = sprintf('%.17e', $kapasitas);
+        $muat = "({$k} * (1 - isi_lambung_persen / 1e2))";
+        $masuk = "(CASE WHEN {$muat} <= 0 THEN 0 WHEN {$muat} < {$r} THEN {$muat} ELSE {$r} END)";
+        $ikan = Ikan::query()->where('kolam_id', $kolamId)->where('status', 'hidup')->where('bobot_g', '>', 0);
+
+        $dimakan = (float) (clone $ikan)->sum(DB::raw("bobot_g * {$masuk}"));
+
+        // MariaDB memakai nilai kolom yang baru saja diubah, jadi kolom yang
+        // bergantung pada isi lambung harus diperbarui lebih dulu.
+        $ikan->update([
+            'hari_pakan_g' => DB::raw("hari_pakan_g + bobot_g * {$masuk}"),
+            'isi_lambung_persen' => DB::raw(
+                "CASE WHEN isi_lambung_persen + {$masuk} / {$k} * 1e2 > 100 THEN 100 ELSE isi_lambung_persen + {$masuk} / {$k} * 1e2 END",
+            ),
+        ]);
+
+        return $dimakan;
     }
 }

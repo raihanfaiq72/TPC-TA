@@ -20,8 +20,14 @@ use RuntimeException;
  */
 class HargaPasarService
 {
-    /** @var array<int, array{tanggal: string, harga_rp: float, diambil_pada: string|null}>|null */
-    private ?array $seri = null;
+    /**
+     * Isi CSV cadangan; hanya dimuat bila tabel harga masih kosong.
+     *
+     * @var list<array{tanggal: string, harga_rp: float, diambil_pada: string|null}>|null
+     */
+    private ?array $cadangan = null;
+
+    private ?bool $adaDiBasisData = null;
 
     public function __construct(
         private readonly ?string $berkas,
@@ -36,9 +42,7 @@ class HargaPasarService
      */
     public function terakhir(): array
     {
-        $seri = $this->seri();
-
-        return end($seri);
+        return $this->ambil(null, 1)[0];
     }
 
     /**
@@ -48,10 +52,7 @@ class HargaPasarService
      */
     public function nTerakhir(?int $n = null): array
     {
-        $n ??= $this->jendela;
-        $dipakai = array_slice($this->seri(), -$n);
-
-        return array_map(static fn (array $baris): float => $baris['harga_rp'], $dipakai);
+        return $this->nTerakhirSampai(null, $n);
     }
 
     /**
@@ -64,21 +65,7 @@ class HargaPasarService
      */
     public function terakhirSampai(?string $tanggal): ?array
     {
-        if ($tanggal === null) {
-            return $this->terakhir();
-        }
-
-        $batas = substr($tanggal, 0, 10);
-        $dipakai = null;
-
-        foreach ($this->seri() as $baris) {
-            if ($baris['tanggal'] > $batas) {
-                break;
-            }
-            $dipakai = $baris;
-        }
-
-        return $dipakai;
+        return $this->ambil($tanggal, 1)[0] ?? null;
     }
 
     /**
@@ -88,23 +75,7 @@ class HargaPasarService
      */
     public function nTerakhirSampai(?string $tanggal, ?int $n = null): array
     {
-        $n ??= $this->jendela;
-
-        if ($tanggal === null) {
-            return $this->nTerakhir($n);
-        }
-
-        $batas = substr($tanggal, 0, 10);
-        $dipakai = [];
-
-        foreach ($this->seri() as $baris) {
-            if ($baris['tanggal'] > $batas) {
-                break;
-            }
-            $dipakai[] = $baris['harga_rp'];
-        }
-
-        return array_slice($dipakai, -$n);
+        return array_column($this->ambil($tanggal, $n ?? $this->jendela), 'harga_rp');
     }
 
     /**
@@ -114,9 +85,7 @@ class HargaPasarService
      */
     public function pertama(): array
     {
-        $seri = $this->seri();
-
-        return $seri[0];
+        return $this->ambil(null, 1, 'asc')[0];
     }
 
     public function tanggalTerakhir(): string
@@ -128,16 +97,19 @@ class HargaPasarService
      * Membuang cache dalam memori.
      *
      * Dipanggil setelah data harga diperbarui, karena service ini singleton dan
-     * menyimpan seri di properti.
+     * mengingat apakah tabel harga sudah berisi.
      */
     public function segarkanCache(): void
     {
-        $this->seri = null;
+        $this->cadangan = null;
+        $this->adaDiBasisData = null;
     }
 
     public function jumlahHari(): int
     {
-        return count($this->seri());
+        return $this->adaDiBasisData()
+            ? DB::table('harga_pasars')->count()
+            : count($this->dariBerkas());
     }
 
     /**
@@ -188,37 +160,43 @@ class HargaPasarService
     }
 
     /**
-     * @return array<int, array{tanggal: string, harga_rp: float, diambil_pada: string|null}>
+     * Paling banyak $n baris harga, terlama lebih dulu. Urutan `desc` berarti
+     * diambil dari yang terbaru pada atau sebelum $sampai.
+     *
+     * @return list<array{tanggal: string, harga_rp: float, diambil_pada: string|null}>
      */
-    private function seri(): array
+    private function ambil(?string $sampai, int $n, string $urut = 'desc'): array
     {
-        if ($this->seri !== null) {
-            return $this->seri;
+        $batas = $sampai === null ? null : substr($sampai, 0, 10);
+
+        if (! $this->adaDiBasisData()) {
+            $seri = $this->dariBerkas();
+            if ($batas !== null) {
+                $seri = array_values(array_filter($seri, static fn (array $b): bool => $b['tanggal'] <= $batas));
+            }
+
+            return $urut === 'asc' ? array_slice($seri, 0, $n) : array_slice($seri, -$n);
         }
 
-        $dariBasisData = $this->dariBasisData();
-
-        return $this->seri = $dariBasisData !== [] ? $dariBasisData : $this->dariBerkas();
-    }
-
-    /**
-     * @return array<int, array{tanggal: string, harga_rp: float, diambil_pada: string|null}>
-     */
-    private function dariBasisData(): array
-    {
-        if (! DB::getSchemaBuilder()->hasTable('harga_pasars')) {
-            return [];
-        }
-
-        return DB::table('harga_pasars')
-            ->orderBy('tanggal')
+        $baris = DB::table('harga_pasars')
+            ->when($batas !== null, fn ($q) => $q->where('tanggal', '<=', $batas.' 23:59:59'))
+            ->orderBy('tanggal', $urut)
+            ->limit($n)
             ->get(['tanggal', 'harga_rp', 'diambil_pada'])
-            ->map(fn (object $baris): array => [
-                'tanggal' => substr((string) $baris->tanggal, 0, 10),
-                'harga_rp' => (float) $baris->harga_rp,
-                'diambil_pada' => $baris->diambil_pada === null ? null : (string) $baris->diambil_pada,
+            ->map(fn (object $b): array => [
+                'tanggal' => substr((string) $b->tanggal, 0, 10),
+                'harga_rp' => (float) $b->harga_rp,
+                'diambil_pada' => $b->diambil_pada === null ? null : (string) $b->diambil_pada,
             ])
             ->all();
+
+        return $urut === 'asc' ? $baris : array_reverse($baris);
+    }
+
+    private function adaDiBasisData(): bool
+    {
+        return $this->adaDiBasisData ??= DB::getSchemaBuilder()->hasTable('harga_pasars')
+            && DB::table('harga_pasars')->exists();
     }
 
     /**
@@ -226,6 +204,10 @@ class HargaPasarService
      */
     private function dariBerkas(): array
     {
+        if ($this->cadangan !== null) {
+            return $this->cadangan;
+        }
+
         if ($this->berkas === null || ! is_readable($this->berkas)) {
             throw new RuntimeException(
                 'Data harga belum tersedia. Jalankan `php artisan harga:perbarui` '
@@ -270,6 +252,6 @@ class HargaPasarService
 
         usort($seri, static fn (array $a, array $b): int => strcmp($a['tanggal'], $b['tanggal']));
 
-        return $seri;
+        return $this->cadangan = $seri;
     }
 }

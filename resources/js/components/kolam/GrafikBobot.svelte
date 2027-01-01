@@ -4,7 +4,9 @@
     type Titik = { tanggal: string; bobot_g: number };
     let { riwayat, prakiraan = [], target }: { riwayat: Titik[]; prakiraan?: Titik[]; target: number } = $props();
 
-    const L = 640;
+    /** Mengikuti lebar layar supaya tulisan grafik tidak ikut mengecil di HP. */
+    let lebar = $state(640);
+    const L = $derived(Math.max(260, lebar));
     const T = 240;
     const PAD = { kiri: 44, kanan: 18, atas: 18, bawah: 30 };
 
@@ -38,6 +40,7 @@
 </script>
 
 {#if model}
+    <div bind:clientWidth={lebar}>
     <svg viewBox={`0 0 ${L} ${T}`} role="img" aria-label={`Grafik bobot ikan menuju target ${angka(target)} gram. ${riwayat.map((t) => `${tanggal(t.tanggal)}: ${angka(t.bobot_g)} gram`).join(', ')}.`}>
         {#each model.sumbuY as s}
             <line class="kisi" x1={PAD.kiri} x2={L - PAD.kanan} y1={s.y} y2={s.y} />
@@ -60,6 +63,7 @@
             <circle class="titik-kira" cx={p.x} cy={p.y} r="4"><title>Perkiraan {tanggal(p.tanggal)}: {angka(p.bobot_g)} g</title></circle>
         {/each}
     </svg>
+    </div>
     <p class="legenda">
         <span><i class="l-nyata"></i>Hasil timbang</span>
         {#if model.kira.length > 0}<span><i class="l-kira"></i>Perkiraan</span>{/if}

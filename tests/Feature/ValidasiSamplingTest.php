@@ -75,3 +75,19 @@ test('pesan validasi berbahasa Indonesia dan menyebut nilai yang diharapkan', fu
         ->and($galat['bobot_total_sampel_g'][0])->toBe('Bobot total sampel harus berupa angka dalam gram.')
         ->and($galat['panjang_rata_cm'][0])->toBe('Panjang rata-rata harus lebih dari 0 cm.');
 });
+
+test('setelah simulasi selesai, timbangan panen boleh dicatat tanpa menunggu 7 hari', function () {
+    // Jam kolam berhenti saat ikan simulasi mencapai target, jadi tanggal
+    // timbang berikutnya tidak akan pernah datang bila jarak 7 hari dipaksakan.
+    $kolam = kolamUji(empatTimbang(90), ['sekarang' => '2026-10-25 00:00:00']);
+    $isi = ['tanggal' => '2026-10-25', 'jumlah_sampel' => 20, 'bobot_total_sampel_g' => 2020, 'panjang_rata_cm' => 20];
+    $this->postJson("/api/kolam/{$kolam->id}/sampling", $isi)->assertUnprocessable();
+
+    $kolam->update(['status' => 'selesai']);
+    $this->getJson("/api/kolam/{$kolam->id}")
+        ->assertJsonPath('status_panen.timbang_berikutnya', '2026-10-23')
+        ->assertJsonPath('status_panen.tindakan', 'Timbang lagi hari ini.');
+    $this->postJson("/api/kolam/{$kolam->id}/sampling", $isi)
+        ->assertSuccessful()->assertJsonPath('rekomendasi.status', 'siap panen');
+    $this->postJson("/api/kolam/{$kolam->id}/sampling", $isi)->assertUnprocessable();
+});

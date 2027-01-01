@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Alert;
 use App\Models\Ikan;
 use App\Models\IkanLogHarian;
 use App\Models\JenisPakan;
@@ -12,6 +13,7 @@ use App\Models\Kolam;
 use App\Models\PembacaanSensor;
 use App\Models\ProfilLingkungan;
 use App\Models\SiklusKolam;
+use App\Services\AmbangAirService;
 use App\Services\KolamCycleService;
 use App\Services\StatusPanenService;
 use Illuminate\Database\Eloquent\Builder;
@@ -47,6 +49,40 @@ class KolamController extends Controller
         return response()->json($kolam->map(fn (Kolam $item): array => $item->toArray() + [
             'status_panen' => $status[$item->id],
         ]));
+    }
+
+    /**
+     * Data Beranda untuk semua kolam. Jumlah query tetap, berapa pun kolamnya.
+     */
+    public function ringkasan(): JsonResponse
+    {
+        $kolam = Kolam::query()->orderByDesc('id')->get();
+        $status = $this->status->evaluasiBanyak($kolam);
+        $alert = Alert::query()->where('status', 'baru');
+        $jumlahAlert = (clone $alert)->groupBy('kolam_id')->selectRaw('kolam_id, COUNT(*) AS n')->pluck('n', 'kolam_id');
+
+        return response()->json([
+            'kolam' => $kolam->map(fn (Kolam $item): array => $item->only(['id', 'kode', 'nama', 'foto_url']) + [
+                'alert_baru' => (int) ($jumlahAlert[$item->id] ?? 0),
+                'status_panen' => $status[$item->id],
+            ]),
+            'alert_terbaru' => $alert
+                ->with(['zona:id,nama', 'kolam:id,kode,nama'])
+                ->orderByDesc('waktu')
+                ->orderByDesc('id')
+                ->limit(5)
+                ->get()
+                ->map(fn (Alert $a): array => [
+                    'id' => $a->id,
+                    'kolam_id' => $a->kolam_id,
+                    'kolam' => $a->kolam?->nama,
+                    'parameter' => AmbangAirService::NAMA[$a->parameter] ?? $a->parameter,
+                    'zona' => $a->zona?->nama,
+                    'nilai' => (float) $a->nilai,
+                    'tingkat' => $a->tingkat,
+                    'waktu' => $a->waktu->toDateTimeString(),
+                ]),
+        ]);
     }
 
     public function store(Request $request): JsonResponse
