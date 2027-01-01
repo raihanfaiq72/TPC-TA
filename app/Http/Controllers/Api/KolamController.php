@@ -26,6 +26,47 @@ use Illuminate\Support\Facades\Storage;
 
 class KolamController extends Controller
 {
+    private const PESAN = [
+        'required' => ':attribute wajib diisi.',
+        'numeric' => ':attribute harus berupa angka.',
+        'integer' => ':attribute harus bilangan bulat.',
+        'gt' => ':attribute harus lebih dari :value.',
+        'min' => ['numeric' => ':attribute paling sedikit :min.', 'array' => ':attribute paling sedikit :min.'],
+        'max' => [
+            'numeric' => ':attribute paling banyak :max.',
+            'string' => ':attribute paling panjang :max huruf.',
+            'array' => ':attribute paling banyak :max.',
+            'file' => ':attribute paling besar :max KB.',
+        ],
+        'unique' => ':attribute sudah dipakai kolam lain.',
+        'date' => ':attribute harus berupa tanggal, misalnya 2026-10-22.',
+        'string' => ':attribute harus berupa teks.',
+        'array' => ':attribute harus berupa daftar.',
+        'image' => ':attribute harus berupa gambar JPG, PNG, atau WebP.',
+        'mimes' => ':attribute harus berupa gambar JPG, PNG, atau WebP.',
+        'uploaded' => ':attribute gagal diunggah. Coba berkas yang lebih kecil.',
+    ];
+
+    private const LABEL = [
+        'kode' => 'Kode kolam',
+        'nama' => 'Nama kolam',
+        'panjang_m' => 'Panjang kolam',
+        'lebar_m' => 'Lebar kolam',
+        'tinggi_air_m' => 'Tinggi air',
+        'jumlah_ikan_awal' => 'Jumlah ikan',
+        'bobot_awal_rata_g' => 'Bobot bibit rata-rata',
+        'bobot_awal_sd_g' => 'Sebaran bobot bibit',
+        'panjang_awal_rata_cm' => 'Panjang bibit rata-rata',
+        'kecepatan_waktu' => 'Kecepatan waktu',
+        'waktu_mulai' => 'Waktu mulai',
+        'dosis_harian_persen' => 'Dosis pakan harian',
+        'bobot_target_panen_g' => 'Target bobot panen',
+        'siklus' => 'Rencana siklus',
+        'siklus.*.jumlah_tebar' => 'Jumlah ikan siklus',
+        'siklus.*.target_bobot_g' => 'Target bobot siklus',
+        'foto' => 'Foto kolam',
+    ];
+
     public function __construct(private readonly StatusPanenService $status) {}
 
     private function gauss(): float
@@ -104,7 +145,7 @@ class KolamController extends Controller
             'siklus' => 'nullable|array|min:1|max:200',
             'siklus.*.jumlah_tebar' => 'required|integer|min:1|max:20000',
             'siklus.*.target_bobot_g' => 'required|numeric|gt:0',
-        ]);
+        ], self::PESAN, self::LABEL);
 
         $mulai = isset($data['waktu_mulai']) ? Carbon::parse($data['waktu_mulai']) : Carbon::today()->setTime(6, 0);
 
@@ -125,7 +166,7 @@ class KolamController extends Controller
                 'panjang_awal_rata_cm' => $data['panjang_awal_rata_cm'],
                 'koef_a' => round($koefisien_a, 8),
                 'dosis_harian_persen' => $data['dosis_harian_persen'] ?? 5.0,
-                'bobot_target_panen_g' => $data['bobot_target_panen_g'] ?? 100.0,
+                'bobot_target_panen_g' => $data['bobot_target_panen_g'] ?? app(AmbangAirService::class)->targetBawaan(),
                 'waktu_mulai_sandbox' => $mulai,
                 'waktu_sandbox_sekarang' => $mulai,
                 'waktu_sandbox_sinkron' => Carbon::now(),
@@ -285,7 +326,7 @@ class KolamController extends Controller
 
         $siklus = $data['siklus'] ?? [[
             'jumlah_tebar' => (int) $data['jumlah_ikan_awal'],
-            'target_bobot_g' => (float) ($data['bobot_target_panen_g'] ?? 100),
+            'target_bobot_g' => (float) $kolam->bobot_target_panen_g,
         ]];
         // Siklus pertama selalu memakai populasi awal yang benar-benar ditebar.
         $siklus[0]['jumlah_tebar'] = (int) $data['jumlah_ikan_awal'];
@@ -345,7 +386,7 @@ class KolamController extends Controller
             'siklus' => ['sometimes', 'array', 'min:1', 'max:200'],
             'siklus.*.jumlah_tebar' => ['required', 'integer', 'min:1', 'max:20000'],
             'siklus.*.target_bobot_g' => ['required', 'numeric', 'gt:0'],
-        ]);
+        ], self::PESAN, self::LABEL);
 
         $siklus = $data['siklus'] ?? null;
         unset($data['siklus']);
@@ -479,7 +520,7 @@ class KolamController extends Controller
 
         $data = $request->validate([
             'foto' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
-        ]);
+        ], self::PESAN, self::LABEL);
 
         $path = $data['foto']->store('kolam', 'public');
 

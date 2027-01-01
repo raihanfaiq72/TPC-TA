@@ -219,7 +219,9 @@
     </dl>
 
     {#if galat}<p class="galat" role="alert">{galat}</p>{/if}
-    {#if selesai && !pilot}
+    {#if selesai && !pilot && panen.status === 'siap panen'}
+        <p class="pesan">Siklus ini sudah mencapai target dan siap panen. Tekan "Mulai ulang" untuk siklus baru.</p>
+    {:else if selesai && !pilot}
         <p class="pesan">Ikan simulasi sudah mencapai target, jadi waktunya berhenti. Timbang ikan untuk memastikan status panen, atau mulai ulang.</p>
     {:else if pesan}
         <p class="pesan" role="status">{pesan}</p>

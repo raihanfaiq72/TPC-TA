@@ -2,6 +2,12 @@
 
 return [
 
+    /*
+    | Target bobot kolam baru (g per ekor) sebelum diubah di halaman Pengaturan.
+    | ASUMSI: mengikuti nilai bawaan aplikasi sejak awal.
+    */
+    'target_bawaan_g' => 100,
+
     // 1 tick = 10 menit waktu virtual
     'tick_menit' => 10,
     'maks_tick_per_eksekusi' => 720,

@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\KolamController;
 use App\Http\Controllers\Api\LingkunganController;
 use App\Http\Controllers\Api\PakanController;
 use App\Http\Controllers\Api\PanenController;
+use App\Http\Controllers\Api\PengaturanController;
 use App\Http\Controllers\Api\SamplingController;
 use App\Http\Controllers\Api\SensorController;
 use App\Http\Controllers\Api\SiklusController;
@@ -116,6 +117,9 @@ Route::middleware('throttle:600,1')->group(function () {
     Route::get('/kolam/{kolamId}/panen', [PanenController::class, 'show'])
         ->whereNumber('kolamId')
         ->name('api.kolam.panen');
+
+    Route::get('/pengaturan', [PengaturanController::class, 'show'])->name('api.pengaturan');
+    Route::put('/pengaturan', [PengaturanController::class, 'update'])->name('api.pengaturan.update');
 
     Route::prefix('harga')
         ->name('api.harga.')

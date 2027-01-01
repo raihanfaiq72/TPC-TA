@@ -95,14 +95,14 @@ Ini bagian yang paling sering ditanyakan. Model pertumbuhan **tidak** dipakai un
 ### 3.1 Menentukan berapa lama lagi menuju target
 
 ```
-W_berikutnya = 14,5061
-             + 0,504893 × bobot_sekarang
-             − 2,130701 × jeda_sampling
-             + 0,257441 × umur_hari
-             + 0,0155533 × pakan_interval
-             + 3,987009 × kematian_interval
+W_berikutnya = 26,940881
+             + 0,110277 × bobot_sekarang
+             + 0,262829 × umur_hari
+             − 3,861779 × jeda_sampling
+             + 2,981175 × pakan_per_ekor
+             + 1,120423 × kematian_persen
 
-SGR            = ln(W_berikutnya / W_sekarang) / jeda_sampling
+SGR            = ln(W_berikutnya / W_sekarang) / 7   # jarak timbang berikutnya
 hari_ke_target = ln(W_target / W_sekarang) / SGR
 ```
 
@@ -118,13 +118,13 @@ biaya_pakan       = pakan_per_hari × hari_ke_target × harga_pakan
 
 `hari_ke_target` berasal dari model pertumbuhan, jadi biaya pakan **tidak mungkin** dihitung tanpa model itu.
 
-### 3.3 Menentukan harga break-even
+### 3.3 Menentukan harga impas (break-even)
 
 ```
 break_even = (biomassa_sekarang × harga_sekarang + biaya_pakan) / biomassa_target
 ```
 
-Pembilang memuat hasil model pertumbuhan (biomassa, biaya pakan) dan model harga (harga sekarang). Penyebut juga dari model pertumbuhan. Jadi **break-even adalah titik temu kedua model**.
+Pembilang memuat hasil model pertumbuhan (biomassa, biaya pakan) dan model harga (harga sekarang). Penyebut juga dari model pertumbuhan. Jadi **harga impas adalah titik temu kedua model**.
 
 ## 4. Contoh satu permintaan HTTP
 

@@ -150,4 +150,5 @@
     .aksi { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 18px 18px; }
     .aksi :global(.btn) { padding: 0 15px; }
     .teks { border-color: transparent; background: none; color: var(--bad); }
+    h2 :global(a) { display: inline-flex; align-items: center; min-height: 44px; }
 </style>

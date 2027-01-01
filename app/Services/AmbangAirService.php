@@ -19,9 +19,95 @@ class AmbangAirService
     public const URUTAN = ['aman' => 0, 'waspada' => 1, 'kritis' => 2];
 
     /**
+     * Pita rujukan dengan batas oksigen dan pH dari halaman Pengaturan.
+     *
      * @return Collection<string, Collection<int, AturanAmbang>> pita per parameter
      */
     public function pita(): Collection
+    {
+        $pita = $this->pitaRujukan();
+        $atur = $this->tersimpan();
+
+        if ($atur === null) {
+            return $pita;
+        }
+
+        $batas = [
+            'do' => [null, $atur['do_kritis'], $atur['do_aman'], null],
+            'ph' => [null, $atur['ph_kritis_min'], $atur['ph_aman_min'], $atur['ph_aman_maks'], $atur['ph_kritis_maks'], null],
+        ];
+
+        foreach ($batas as $parameter => $tepi) {
+            foreach ($this->berurut($pita, $parameter) as $i => $aturan) {
+                $aturan->batas_min = $tepi[$i];
+                $aturan->batas_maks = $tepi[$i + 1];
+            }
+        }
+
+        return $pita;
+    }
+
+    /**
+     * Pengaturan yang berlaku: yang disimpan pengguna, atau rujukan bawaan.
+     *
+     * @return array<string, float>
+     */
+    public function pengaturan(): array
+    {
+        return $this->tersimpan() ?? $this->bawaan();
+    }
+
+    /**
+     * @return array<string, float>
+     */
+    public function bawaan(): array
+    {
+        $pita = $this->pitaRujukan();
+        $do = $this->berurut($pita, 'do');
+        $ph = $this->berurut($pita, 'ph');
+
+        return [
+            'target_bobot_g' => (float) config('sandbox.target_bawaan_g'),
+            'do_kritis' => (float) $do[0]->batas_maks,
+            'do_aman' => (float) $do[1]->batas_maks,
+            'ph_kritis_min' => (float) $ph[0]->batas_maks,
+            'ph_aman_min' => (float) $ph[1]->batas_maks,
+            'ph_aman_maks' => (float) $ph[2]->batas_maks,
+            'ph_kritis_maks' => (float) $ph[3]->batas_maks,
+        ];
+    }
+
+    /** Target bobot (g) untuk kolam baru yang tidak mengisinya. */
+    public function targetBawaan(): float
+    {
+        return $this->tersimpan()['target_bobot_g'] ?? (float) config('sandbox.target_bawaan_g');
+    }
+
+    /**
+     * @return array<string, float>|null
+     */
+    private function tersimpan(): ?array
+    {
+        $baris = DB::table('pengaturans')->first(['target_bobot_g', 'do_kritis', 'do_aman', 'ph_kritis_min', 'ph_aman_min', 'ph_aman_maks', 'ph_kritis_maks']);
+
+        return $baris === null ? null : array_map(floatval(...), (array) $baris);
+    }
+
+    /**
+     * Pita sebuah parameter dari nilai terendah ke tertinggi.
+     *
+     * @param  Collection<string, Collection<int, AturanAmbang>>  $pita
+     * @return Collection<int, AturanAmbang>
+     */
+    private function berurut(Collection $pita, string $parameter): Collection
+    {
+        return $pita->get($parameter, collect())->sortBy(fn (AturanAmbang $a): float => $a->batas_min ?? -INF)->values();
+    }
+
+    /**
+     * @return Collection<string, Collection<int, AturanAmbang>>
+     */
+    private function pitaRujukan(): Collection
     {
         return AturanAmbang::query()
             ->whereIn('parameter', self::PARAMETER)

@@ -1,397 +1,140 @@
 <script lang="ts">
     import { Link, router } from '@inertiajs/svelte';
+    import { onMount } from 'svelte';
     import AppHead from '@/components/AppHead.svelte';
+    import { ambil, GalatApi } from '@/lib/api';
     import { aquaUi, say, toggleWire } from '@/lib/aqua-ui.svelte';
+    import { angka } from '@/lib/panen';
 
-    type Preferences = {
-        target: string;
-        minOxygen: string;
-        phMin: string;
-        phMax: string;
-        remind: boolean;
-        whatsapp: boolean;
-        phone: string;
-    };
+    type Kunci = 'target_bobot_g' | 'do_kritis' | 'do_aman' | 'ph_kritis_min' | 'ph_aman_min' | 'ph_aman_maks' | 'ph_kritis_maks';
+    type Nilai = Record<Kunci, number | null>;
 
-    const BATAS_PH = { min: 4, maks: 10 };
-    const STORAGE_KEY = 'aqua-pengaturan';
+    let isian = $state<Nilai | null>(null);
+    let tersimpan = $state<Nilai | null>(null);
+    let bawaan = $state<Nilai | null>(null);
+    let galatMuat = $state('');
+    let pesan = $state('');
+    let galat = $state<Record<string, string>>({});
+    let menyimpan = $state(false);
 
-    const defaults: Preferences = {
-        target: '100',
-        minOxygen: '3',
-        phMin: '6,5',
-        phMax: '8,5',
-        remind: true,
-        whatsapp: false,
-        phone: '',
-    };
+    const berubah = $derived(JSON.stringify(isian) !== JSON.stringify(tersimpan));
+    const sudahBawaan = $derived(JSON.stringify(isian) === JSON.stringify(bawaan));
 
-    function readNumber(value: string): number {
-        const clean = value.trim().replace(',', '.');
-
-        return clean === '' ? NaN : Number(clean);
+    function pasang(r: { nilai: Nilai; bawaan: Nilai }): void {
+        tersimpan = r.nilai;
+        bawaan = r.bawaan;
+        isian = { ...r.nilai };
     }
 
-    function loadPreferences(): Preferences {
-        if (typeof window === 'undefined') {
-            return { ...defaults };
-        }
-
+    async function muat(): Promise<void> {
+        galatMuat = '';
         try {
-            const raw = window.localStorage.getItem(STORAGE_KEY);
-
-            if (!raw) {
-                return { ...defaults };
-            }
-
-            const data = JSON.parse(raw) as Partial<Preferences>;
-
-            return {
-                target:
-                    typeof data.target === 'string'
-                        ? data.target
-                        : defaults.target,
-                minOxygen:
-                    typeof data.minOxygen === 'string'
-                        ? data.minOxygen
-                        : defaults.minOxygen,
-                phMin:
-                    typeof data.phMin === 'string'
-                        ? data.phMin
-                        : defaults.phMin,
-                phMax:
-                    typeof data.phMax === 'string'
-                        ? data.phMax
-                        : defaults.phMax,
-                remind:
-                    typeof data.remind === 'boolean'
-                        ? data.remind
-                        : defaults.remind,
-                whatsapp:
-                    typeof data.whatsapp === 'boolean'
-                        ? data.whatsapp
-                        : defaults.whatsapp,
-                phone:
-                    typeof data.phone === 'string'
-                        ? data.phone
-                        : defaults.phone,
-            };
-        } catch {
-            return { ...defaults };
+            pasang(await ambil<{ nilai: Nilai; bawaan: Nilai }>('/api/pengaturan'));
+        } catch (alasan) {
+            galatMuat = alasan instanceof Error ? alasan.message : 'Pengaturan gagal dimuat.';
         }
     }
 
-    // Data disimpan di perangkat ini karena aplikasi contoh belum punya API preferensi.
-    const initial = loadPreferences();
-    let form = $state<Preferences>({ ...initial });
-    let saved = $state<Preferences>({ ...initial });
-
-    const dirty = $derived(JSON.stringify(form) !== JSON.stringify(saved));
-
-    const error = $derived.by(() => {
-        const target = readNumber(form.target);
-        const oxygen = readNumber(form.minOxygen);
-        const phMin = readNumber(form.phMin);
-        const phMax = readNumber(form.phMax);
-        const phone = form.phone.replace(/[\s-]/g, '');
-
-        if (!Number.isFinite(target) || target < 20 || target > 1000) {
-            return 'Berat target diisi antara 20 sampai 1000 gram.';
-        }
-        if (!Number.isFinite(oxygen) || oxygen < 0 || oxygen > 14) {
-            return 'Oksigen minimal diisi antara 0 sampai 14 mg/L.';
-        }
-        if (
-            !Number.isFinite(phMin) ||
-            !Number.isFinite(phMax) ||
-            phMin < BATAS_PH.min ||
-            phMax > BATAS_PH.maks ||
-            phMin >= phMax
-        ) {
-            return 'Rentang pH harus 4–10, dengan batas bawah lebih kecil dari batas atas.';
-        }
-        if (form.whatsapp && !/^0\d{8,13}$/.test(phone)) {
-            return 'Nomor WhatsApp diawali 0 dan berisi 9–14 angka.';
-        }
-
-        return '';
-    });
-
-    function selectWire(): void {
-        toggleWire();
-        say(aquaUi.wire ? 'Mode hitam-putih aktif' : 'Mode berwarna aktif');
-    }
-
-    function saveSettings(): void {
-        if (error || !dirty) {
-            return;
-        }
-
-        const next: Preferences = {
-            target: String(readNumber(form.target)).replace('.', ','),
-            minOxygen: String(readNumber(form.minOxygen)).replace('.', ','),
-            phMin: form.phMin.trim().replace('.', ','),
-            phMax: form.phMax.trim().replace('.', ','),
-            remind: form.remind,
-            whatsapp: form.whatsapp,
-            phone: form.phone.trim(),
-        };
-
-        form = next;
-        saved = { ...next };
-
+    async function simpan(event: SubmitEvent): Promise<void> {
+        event.preventDefault();
+        if (menyimpan) return;
+        menyimpan = true;
+        galat = {};
+        pesan = '';
         try {
-            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-        } catch {
-            // localStorage bisa diblokir; pengaturan tetap dipakai selama halaman dibuka.
+            pasang(await ambil<{ nilai: Nilai; bawaan: Nilai }>('/api/pengaturan', { method: 'PUT', body: isian }));
+            say('Pengaturan tersimpan dan langsung dipakai');
+        } catch (alasan) {
+            if (alasan instanceof GalatApi && Object.keys(alasan.kolom).length > 0) galat = alasan.kolom;
+            else pesan = alasan instanceof Error ? alasan.message : 'Pengaturan gagal disimpan. Coba lagi.';
+        } finally {
+            menyimpan = false;
         }
-
-        say('Pengaturan tersimpan');
     }
 
-    function resetChanges(): void {
-        form = { ...saved };
-        say('Perubahan dibatalkan');
-    }
-
-    function logout(): void {
-        router.post('/logout');
-    }
+    onMount(() => void muat());
 </script>
+
+{#snippet bilangan(kunci: Kunci, label: string, satuan: string)}
+    {#if isian}
+        <label>
+            {label}
+            <span class="isi"><input type="number" step="any" min="0" inputmode="decimal" bind:value={isian[kunci]} aria-invalid={Boolean(galat[kunci])} aria-describedby={`galat-${kunci}`} /> {satuan}</span>
+            <small>Bawaan {angka(bawaan?.[kunci], 2)}</small>
+            {#if galat[kunci]}<span class="galat" id={`galat-${kunci}`} role="alert">{galat[kunci]}</span>{/if}
+        </label>
+    {/if}
+{/snippet}
 
 <AppHead title="Pengaturan" />
 
-<div class="head">
+<div class="tumpuk">
     <h1>Pengaturan</h1>
-    <p class="lead">
-        Atur target panen, batas aman air, dan tampilan laporan. Perubahan
-        disimpan di perangkat ini.
-    </p>
-</div>
-
-<div class="grid g2">
-    <div class="card">
-        <div class="card-head">
-            <div class="grow">
-                <h3>Target panen</h3>
-                <p>Dipakai untuk menghitung perkiraan tanggal panen.</p>
-            </div>
-            <span class="badge acc">{saved.target} gram</span>
+    {#if galatMuat}
+        <div class="card keadaan" role="alert">
+            <h2>Pengaturan belum bisa dimuat</h2>
+            <p>{galatMuat}</p>
+            <button type="button" class="btn pri" onclick={() => void muat()}>Coba lagi</button>
         </div>
-
-        <div class="field">
-            <label for="s-target">Berat ikan yang kamu mau</label>
-            <div class="unit">
-                <input
-                    id="s-target"
-                    class="big"
-                    inputmode="numeric"
-                    bind:value={form.target}
-                />
-                <em>gram</em>
-            </div>
-            <span class="hint"
-                >Umumnya 100–150 gram untuk lele siap panen.</span
-            >
-        </div>
-
-        <div class="divider"></div>
-
-        <div class="set">
-            <div class="t">
-                <b>Ingatkan saya</b>
-                <span>Notifikasi 1 hari sebelum tanggal panen.</span>
-            </div>
-            <button
-                class="toggle"
-                class:on={form.remind}
-                role="switch"
-                aria-checked={form.remind}
-                aria-label="Ingatkan saya"
-                onclick={() => (form.remind = !form.remind)}
-            ></button>
-        </div>
-        <div class="set">
-            <div class="t">
-                <b>Pesan lewat WhatsApp</b>
-                <span>Pengingat dikirim ke nomor yang kamu isi.</span>
-            </div>
-            <button
-                class="toggle"
-                class:on={form.whatsapp}
-                role="switch"
-                aria-checked={form.whatsapp}
-                aria-label="Pesan lewat WhatsApp"
-                onclick={() => (form.whatsapp = !form.whatsapp)}
-            ></button>
-        </div>
-        {#if form.whatsapp}
-            <div class="field spaced">
-                <label for="s-phone">Nomor WhatsApp</label>
-                <input
-                    id="s-phone"
-                    type="tel"
-                    inputmode="tel"
-                    placeholder="0812-xxxx-xxxx"
-                    autocomplete="tel"
-                    bind:value={form.phone}
-                />
-                <span class="hint">Mulai dengan 0, tanpa kode negara.</span>
-            </div>
-        {/if}
-    </div>
-
-    <div class="card">
-        <div class="card-head">
-            <div class="grow">
-                <h3>Batas aman air</h3>
-                <p>Sistem memberi peringatan saat angka di luar batas.</p>
-            </div>
-        </div>
-
-        <div class="form">
-            <div class="field">
-                <label for="s-do">Oksigen minimal</label>
-                <div class="unit">
-                    <input
-                        id="s-do"
-                        inputmode="decimal"
-                        bind:value={form.minOxygen}
-                    />
-                    <em>mg/L</em>
+    {:else if isian === null}
+        <div class="kerangka" style="height:420px" role="status" aria-label="Memuat pengaturan"></div>
+    {:else}
+        <form class="tumpuk" novalidate onsubmit={(e) => void simpan(e)}>
+            <section class="card">
+                <h2>Target panen</h2>
+                <p>Terisi otomatis saat membuat kolam baru. Target kolam yang sudah ada tidak berubah.</p>
+                <div class="kisi">{@render bilangan('target_bobot_g', 'Target bobot', 'gram per ekor')}</div>
+            </section>
+            <section class="card">
+                <h2>Batas oksigen</h2>
+                <p>Di bawah batas kritis, status kolam menjadi "Perlu evaluasi" dan perkiraan panen ditahan.</p>
+                <div class="kisi">
+                    {@render bilangan('do_aman', 'Aman mulai dari', 'mg/L')}
+                    {@render bilangan('do_kritis', 'Kritis di bawah', 'mg/L')}
                 </div>
-                <span class="hint">Di bawah ini ikan bisa lemas.</span>
+            </section>
+            <section class="card">
+                <h2>Batas pH</h2>
+                <p>Di antara batas aman dan batas kritis, pH dinilai waspada.</p>
+                <div class="kisi">
+                    {@render bilangan('ph_aman_min', 'Aman mulai dari', '')}
+                    {@render bilangan('ph_aman_maks', 'Aman sampai', '')}
+                    {@render bilangan('ph_kritis_min', 'Kritis di bawah', '')}
+                    {@render bilangan('ph_kritis_maks', 'Kritis mulai dari', '')}
+                </div>
+            </section>
+            {#if pesan}<p class="galat" role="alert">{pesan}</p>{/if}
+            <div class="aksi">
+                <button type="submit" class="btn pri" disabled={!berubah || menyimpan}>{menyimpan ? 'Menyimpan…' : 'Simpan pengaturan'}</button>
+                <button type="button" class="btn" disabled={sudahBawaan} onclick={() => { if (bawaan) isian = { ...bawaan }; }}>Isi nilai bawaan</button>
             </div>
-            <div class="field">
-                <label for="s-ph-min">pH terendah</label>
-                <input
-                    id="s-ph-min"
-                    inputmode="decimal"
-                    bind:value={form.phMin}
-                />
-                <span class="hint">Batas bawah yang masih dianggap aman.</span>
-            </div>
-            <div class="field">
-                <label for="s-ph-max">pH tertinggi</label>
-                <input
-                    id="s-ph-max"
-                    inputmode="decimal"
-                    bind:value={form.phMax}
-                />
-                <span class="hint">Batas atas yang masih dianggap aman.</span>
-            </div>
-        </div>
-
-        <div class="note acc" style="margin-top:16px">
-            <svg viewBox="0 0 24 24"
-                ><circle cx="12" cy="12" r="9" /><path
-                    d="M12 11v5.5M12 8h.01"
-                /></svg
-            >
-            <div>
-                Kalau ragu, biarkan nilai bawaan. Angka ini sudah sesuai
-                standar budidaya lele.
-            </div>
-        </div>
-
-        <div class="divider"></div>
-        <h3 style="margin-bottom:6px">Tampilan untuk laporan</h3>
-        <div class="set">
-            <div class="t">
-                <b>Mode hitam-putih</b>
-                <span>Untuk dicetak di laporan atau skripsi.</span>
-            </div>
-            <button
-                class="toggle"
-                class:on={aquaUi.wire}
-                role="switch"
-                aria-checked={aquaUi.wire}
-                aria-label="Mode hitam-putih"
-                onclick={selectWire}
-            ></button>
-        </div>
-    </div>
-</div>
-
-{#if error}
-    <div class="note bad" style="margin-top:16px">
-        <svg viewBox="0 0 24 24"
-            ><path d="M12 8v5.5M12 16.5h.01" /><circle
-                cx="12"
-                cy="12"
-                r="9"
-            /></svg
-        >
-        <div>{error}</div>
-    </div>
-{/if}
-
-<div class="card" style="margin-top:16px">
-    <div class="card-head">
-        <div class="grow">
-            <h3>Akun</h3>
-            <p>Profil, keamanan, dan tampilan akunmu.</p>
-        </div>
-    </div>
-    <div class="rows">
-        <div class="row-i">
-            <div class="t"><b>Profil</b><span>Nama dan alamat email</span></div>
-            <Link class="btn sm" href="/settings/profile" aria-label="Buka pengaturan profil"
-                >Buka</Link
-            >
-            <svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" /></svg>
-        </div>
-        <div class="row-i">
-            <div class="t">
-                <b>Keamanan</b><span>Kata sandi dan verifikasi dua langkah</span>
-            </div>
-            <Link class="btn sm" href="/settings/security" aria-label="Buka pengaturan keamanan"
-                >Buka</Link
-            >
-            <svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" /></svg>
-        </div>
-        <div class="row-i">
-            <div class="t">
-                <b>Tampilan</b><span>Mode terang atau gelap</span>
-            </div>
-            <Link class="btn sm" href="/settings/appearance" aria-label="Buka pengaturan tampilan"
-                >Buka</Link
-            >
-            <svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" /></svg>
-        </div>
-        <div class="row-i">
-            <div class="t"><b>Keluar</b><span>Akhiri sesi di perangkat ini</span></div>
-            <button class="btn sm" onclick={logout}>Keluar</button>
-        </div>
-    </div>
-</div>
-
-<div class="stickybar">
-    <div class="t">
-        <b
-            >{dirty
-                ? 'Ada perubahan yang belum disimpan'
-                : error
-                  ? 'Periksa lagi isian kamu'
-                  : 'Semua pengaturan tersimpan'}</b
-        >
-        <span
-            >{dirty
-                ? 'Tekan simpan agar dipakai saat membuka aplikasi lagi.'
-                : error
-                  ? error
-                  : 'Pengaturan tersimpan di browser perangkat ini.'}</span
-        >
-    </div>
-    {#if dirty}
-        <button class="btn" onclick={resetChanges}>Batalkan</button>
+            <p class="kecil">Batas berlaku untuk semua kolam dan semua pengguna. Nilai bawaan berasal dari rujukan budidaya lele di tabel aturan ambang.</p>
+        </form>
     {/if}
-    <button
-        class="btn pri"
-        disabled={!dirty || Boolean(error)}
-        onclick={saveSettings}
-    >
-        <svg viewBox="0 0 24 24"><path d="M4.5 12.5 9 17l10.5-10.5" /></svg>
-        Simpan pengaturan
-    </button>
+
+    <section class="card">
+        <h2>Akun dan tampilan</h2>
+        <ul>
+            <li><Link href="/settings/profile">Profil: nama dan email</Link></li>
+            <li><Link href="/settings/security">Keamanan: kata sandi dan verifikasi dua langkah</Link></li>
+            <li><button type="button" role="switch" aria-checked={aquaUi.wire} onclick={toggleWire}>Mode hitam-putih untuk dicetak: <b>{aquaUi.wire ? 'aktif' : 'mati'}</b></button></li>
+            <li><button type="button" onclick={() => router.post('/logout')}>Keluar</button></li>
+        </ul>
+    </section>
 </div>
+
+<style>
+    h2 { font-size: 18px; }
+    section > p, small, .kecil { color: var(--muted); font-size: 14px; font-weight: 400; }
+    .kisi { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 16px; margin-top: 14px; }
+    label { display: grid; gap: 5px; align-content: start; font-weight: 600; font-size: 14px; }
+    .isi { display: flex; align-items: center; gap: 10px; font-weight: 400; color: var(--text2); }
+    input { width: 120px; min-height: 46px; padding: 0 12px; border: 1px solid #8090ab; border-radius: var(--r3); background: var(--card); font-size: 16px; }
+    input[aria-invalid='true'] { border-color: var(--bad); background: var(--bad-bg); }
+    .galat { color: var(--bad); font-weight: 600; font-size: 14px; }
+    .aksi { display: flex; flex-wrap: wrap; gap: 10px; }
+    ul { list-style: none; margin-top: 8px; }
+    li { border-top: 1px solid var(--line); }
+    li :global(a), li button { display: flex; gap: 5px; align-items: center; width: 100%; min-height: 48px; font-weight: 600; text-align: left; }
+    li :global(a:hover), li button:hover { color: var(--green); text-decoration: underline; }
+</style>

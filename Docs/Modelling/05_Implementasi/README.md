@@ -85,7 +85,7 @@ Berkas berikut sudah dipasang di aplikasi Laravel (`TPC-TA/`), bukan lagi sekada
 | `config/modelling.php` | baru — lokasi parameter dan berkas harga |
 | `app/Providers/AppServiceProvider.php` | singletons untuk kedua service |
 | `database/migrations/2026_12_04_000000_add_harga_to_rekomendasi_panens_table.php` | baru — kolom harga & keputusan |
-| `resources/js/components/HarvestPlanMockup.svelte` | menerima prop `hasil`; jatuh ke data contoh bila kosong |
+| `resources/js/components/RencanaPanen.svelte` | menampilkan hasil model; tanpa data contoh |
 | `resources/js/pages/KolamDetail.svelte` | memuat `/api/kolam/{id}/panen` dan meneruskannya |
 | `tests/Unit/ModelPanenTest.php` | 9 tes rumus |
 | `tests/Feature/PanenRecommendationTest.php` | 9 tes penyusunan fitur + endpoint |
@@ -99,11 +99,11 @@ GET /api/kolam/{kolamId}/panen
 GET /api/kolam/{kolamId}/panen?tanggal=2027-02-06   # evaluasi sampling historis
 ```
 
-Mengembalikan hasil model lengkap ditambah data untuk tampilan: `riwayat_sampling`, `prakiraan_bobot`, `lingkungan`, `harga_terakhir`, dan `sumber_harga`. Hasil juga disimpan ke `rekomendasi_panens` pada tanggal sampling.
+Mengembalikan hasil model lengkap ditambah data untuk tampilan: `riwayat_sampling`, `prakiraan_bobot`, `lingkungan`, `harga_terakhir`, dan `sumber_harga`. Endpoint ini hanya membaca. Hasil disimpan ke `rekomendasi_panens` saat timbangan dicatat atau diubah, dan saat hari virtual berganti.
 
 ### Antarmuka
 
-Komponen `HarvestPlanMockup.svelte` sekarang menerima prop `hasil`. Bila `KolamDetail` berhasil memuat endpoint di atas, kartu "Rencana panen" menampilkan angka model: status keputusan, harga terakhir beserta sumbernya, tabel panen sekarang vs menunggu target, harga break-even, dan kondisi air terakhir. Bila endpoint mengembalikan `tidak_tersedia` (misalnya belum ada sampling), komponen kembali menampilkan data contoh dengan label "Data contoh".
+Komponen `RencanaPanen.svelte` menampilkan hasil endpoint di atas: harga terakhir beserta tanggalnya, nilai jual sekarang dibanding menunggu target, dan rincian harga impas di "Lihat cara hitung". Bila data kurang, kualitas air kritis, atau timbangan kedaluwarsa, komponen menampilkan alasan penahanan, bukan angka contoh.
 
 ### Mencoba di aplikasi
 

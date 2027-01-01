@@ -6,10 +6,9 @@
 
     type Rencana = { jumlah_tebar: number | null; target_bobot_g: number | null };
     type KolamLama = { id: number; nama: string; bobot_target_panen_g: number; foto_url?: string | null };
-    let { kolam = null, targetBawaan = 100, ontutup, ontersimpan }: {
+    let { kolam = null, ontutup, ontersimpan }: {
         /** Kosong berarti membuat kolam baru. */
         kolam?: KolamLama | null;
-        targetBawaan?: number;
         ontutup: () => void;
         ontersimpan: (id: number) => void;
     } = $props();
@@ -24,7 +23,7 @@
     // svelte-ignore state_referenced_locally
     let isian = $state({
         nama: kolam?.nama ?? '',
-        target: (kolam?.bobot_target_panen_g ?? targetBawaan) as number | null,
+        target: (kolam?.bobot_target_panen_g ?? null) as number | null,
         ikan: 100 as number | null,
         panjang: 3 as number | null,
         lebar: 2 as number | null,
@@ -33,11 +32,19 @@
         panjangAwal: 3.5 as number | null,
     });
 
+    // Kolam yang sudah terbuat tidak dibuat dua kali bila unggah fotonya gagal.
+    let idBaru = 0;
+
     const volume = $derived((isian.panjang ?? 0) * (isian.lebar ?? 0) * (isian.tinggi ?? 0));
 
     onMount(async () => {
         dialog.showModal();
-        if (!kolam) return;
+        if (!kolam) {
+            // Target bawaan dari halaman Pengaturan; tetap bisa diisi sendiri bila gagal dimuat.
+            const atur = await ambil<{ nilai: { target_bobot_g: number } }>('/api/pengaturan').catch(() => null);
+            isian.target ??= atur?.nilai.target_bobot_g ?? null;
+            return;
+        }
         try {
             const semua = await ambil<Array<Rencana & { status: string }>>(`/api/kolam/${kolam.id}/siklus`);
             rencana = semua.filter((s) => s.status !== 'selesai').map((s) => ({ jumlah_tebar: s.jumlah_tebar, target_bobot_g: s.target_bobot_g }));
@@ -72,7 +79,7 @@
         if (menyimpan || !periksa()) return;
         menyimpan = true;
         try {
-            let id = kolam?.id ?? 0;
+            let id = kolam?.id ?? idBaru;
             if (kolam) {
                 await ambil(`/api/kolam/${id}`, {
                     method: 'PUT',
@@ -82,7 +89,7 @@
                         ...(rencanaSiap ? { siklus: rencana.map((r, i) => (i === 0 ? { ...r, target_bobot_g: isian.target } : r)) } : {}),
                     },
                 });
-            } else {
+            } else if (!idBaru) {
                 const baru = await ambil<{ id: number }>('/api/kolam', {
                     method: 'POST',
                     body: {
@@ -100,7 +107,7 @@
                         siklus: [{ jumlah_tebar: isian.ikan, target_bobot_g: isian.target }, ...rencana],
                     },
                 });
-                id = baru.id;
+                id = idBaru = baru.id;
             }
             if (foto?.[0]) {
                 const isi = new FormData();

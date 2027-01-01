@@ -188,7 +188,7 @@ class PanenRecommendationService
         if ($margin > 50) {
             $hasil['fase'] = 'awal';
             $hasil['catatan_fase'] = sprintf(
-                'Ikan masih berada di fase pertumbuhan cepat, sehingga margin break-even %.0f%% — '
+                'Ikan masih berada di fase pertumbuhan cepat, sehingga margin harga impas %.0f%% — '
                 .'harga boleh turun sangat banyak sebelum menunggu merugikan. Pada fase ini keputusan panen '
                 .'ditentukan pertumbuhan, bukan harga; pemantauan harga baru relevan menjelang target.',
                 $margin,
@@ -258,7 +258,7 @@ class PanenRecommendationService
                 'arti' => 'Harga yang dibayar pembeli di pasar eceran, bukan harga yang diterima pembudidaya. '
                     .'Harga ini harga eceran; harga di tingkat pembudidaya biasanya berbeda.',
                 'catatan' => match ($hasil['harga_status'] ?? '') {
-                    'sebelum_data' => "Data harga belum mencakup tanggal sandbox "
+                    'sebelum_data' => 'Data harga belum mencakup tanggal sandbox '
                         ."({$tanggalSampling->toDateString()}). Dipakai harga paling awal yang tersedia "
                         ."({$tanggalHarga->toDateString()}), sehingga angkanya indikatif.",
                     'historis' => "Kalender sandbox sudah berada di {$tanggalSampling->toDateString()}, "
@@ -312,8 +312,8 @@ class PanenRecommendationService
                     default => 'Belum bisa dipastikan; harga berada di sekitar titik impas.',
                 },
                 'arti_kepastian' => match ((string) $hasil['kepastian']) {
-                    'pasti' => 'Seluruh rentang prakiraan berada di satu sisi harga break-even.',
-                    'rentang' => 'Harga break-even berada di dalam rentang prakiraan, jadi arah masih bisa berubah.',
+                    'pasti' => 'Seluruh rentang prakiraan berada di satu sisi harga impas.',
+                    'rentang' => 'Harga impas berada di dalam rentang prakiraan, jadi arah masih bisa berubah.',
                     'skenario' => 'Belum ada harga pasar nyata untuk tanggal target, sehingga angka memakai pola musiman 2024–2026.',
                     default => '',
                 },
